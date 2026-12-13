@@ -43,6 +43,8 @@
       exportJpg: 'Export JPG (92% Quality)',
       addBoxBtn: 'Add Box',
       addBoxTooltip: 'Manually add a new text box (Offline Mode)',
+      editTextBtn: 'Text',
+      editTextTooltip: 'Jump to text editor for selected box (or double-tap box)',
       undoBtn: 'Undo',
       undoTooltip: 'Undo last box edit (Ctrl+Z)',
       deleteBtn: 'Delete',
@@ -182,6 +184,8 @@
       exportJpg: 'Esporta JPG (Qualità 92%)',
       addBoxBtn: 'Nuovo Box',
       addBoxTooltip: 'Aggiungi manualmente un box di testo (Modalità Offline)',
+      editTextBtn: 'Testo',
+      editTextTooltip: 'Vai al testo del box selezionato (oppure doppio tap sul balloon)',
       undoBtn: 'Annulla',
       undoTooltip: 'Annulla ultima modifica ai box (Ctrl+Z)',
       deleteBtn: 'Elimina',
@@ -387,6 +391,7 @@
     exportMenu: document.getElementById('exportMenu'),
 
     btnAddBox: document.getElementById('btnAddBox'),
+    btnEditText: null,
     btnUndo: document.getElementById('btnUndo'),
     btnDeleteSelected: document.getElementById('btnDeleteSelected'),
     chkShowBoxes: document.getElementById('chkShowBoxes'),
@@ -449,6 +454,20 @@
 
     toastContainer: document.getElementById('toastContainer')
   };
+
+  // Inject quick "Edit Text" jump button into canvas toolbar (especially useful on mobile)
+  (function injectEditTextButton() {
+    if (!dom.btnDeleteSelected || !dom.btnDeleteSelected.parentElement) return;
+    const btn = document.createElement('button');
+    btn.id = 'btnEditSelectedText';
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-secondary';
+    btn.disabled = true;
+    btn.setAttribute('data-i18n-title', 'editTextTooltip');
+    btn.innerHTML = '<span>&#9998;</span> <span data-i18n="editTextBtn">Text</span>';
+    dom.btnDeleteSelected.parentElement.insertBefore(btn, dom.btnDeleteSelected);
+    dom.btnEditText = btn;
+  })();
 
   const ctx2d = dom.pageCanvas.getContext('2d', { willReadFrequently: true });
 
@@ -640,6 +659,9 @@
   function updateToolbarButtons() {
     dom.btnUndo.disabled = state.history.length === 0;
     dom.btnDeleteSelected.disabled = !state.selectedId;
+    if (dom.btnEditText) {
+      dom.btnEditText.disabled = !state.selectedId;
+    }
     dom.bubbleCountBadge.textContent = String(state.boxes.length);
   }
 
@@ -1030,15 +1052,68 @@
       }
     }
 
-    const innerW = Math.max(12, bestX1 - bestX0 + 1);
-    const innerH = Math.max(12, bestY1 - bestY0 + 1);
+    // Center the safe rectangle around the centroid of the main balloon body (ignoring narrow tails)
+    let maxSpan = 0;
+    const rowLefts = new Int32Array(th);
+    const rowRights = new Int32Array(th);
+    for (let py = 0; py < th; py++) {
+      let l = tw, r = -1;
+      for (let px = 0; px < tw; px++) {
+        if (erodedMask[py * tw + px]) {
+          if (px < l) l = px;
+          if (px > r) r = px;
+        }
+      }
+      rowLefts[py] = l;
+      rowRights[py] = r;
+      if (r >= l && (r - l + 1) > maxSpan) {
+        maxSpan = r - l + 1;
+      }
+    }
+
+    let sumX = 0, sumY = 0, coreCount = 0;
+    let bodyMinX = tw, bodyMaxX = 0, bodyMinY = th, bodyMaxY = 0;
+    const minBodyWidth = maxSpan * 0.45;
+    for (let py = 0; py < th; py++) {
+      const span = rowRights[py] - rowLefts[py] + 1;
+      if (rowRights[py] >= rowLefts[py] && span >= minBodyWidth) {
+        if (rowLefts[py] < bodyMinX) bodyMinX = rowLefts[py];
+        if (rowRights[py] > bodyMaxX) bodyMaxX = rowRights[py];
+        if (py < bodyMinY) bodyMinY = py;
+        if (py > bodyMaxY) bodyMaxY = py;
+        for (let px = rowLefts[py]; px <= rowRights[py]; px++) {
+          if (erodedMask[py * tw + px]) {
+            sumX += px;
+            sumY += py;
+            coreCount++;
+          }
+        }
+      }
+    }
+
+    let finalX0 = bestX0, finalX1 = bestX1, finalY0 = bestY0, finalY1 = bestY1;
+    if (bestArea > 0 && coreCount > 0 && bodyMaxX > bodyMinX && bodyMaxY > bodyMinY) {
+      const coreCx = sumX / coreCount;
+      const coreCy = sumY / coreCount;
+      const bodyW = bodyMaxX - bodyMinX + 1;
+      const bodyH = bodyMaxY - bodyMinY + 1;
+      const targetW = Math.min(bestX1 - bestX0 + 1, bodyW);
+      const targetH = Math.min(bestY1 - bestY0 + 1, bodyH);
+      finalX0 = clamp(Math.round(coreCx - targetW / 2), bodyMinX, bodyMaxX - targetW + 1);
+      finalX1 = finalX0 + targetW - 1;
+      finalY0 = clamp(Math.round(coreCy - targetH / 2), bodyMinY, bodyMaxY - targetH + 1);
+      finalY1 = finalY0 + targetH - 1;
+    }
+
+    const innerW = Math.max(12, finalX1 - finalX0 + 1);
+    const innerH = Math.max(12, finalY1 - finalY0 + 1);
     const padInnerX = Math.round(innerW * 0.08);
     const padInnerY = Math.round(innerH * 0.07);
 
-    const gxMin = rx0 + bx0 + bestX0 + padInnerX;
-    const gxMax = rx0 + bx0 + bestX1 - padInnerX;
-    const gyMin = ry0 + by0 + bestY0 + padInnerY;
-    const gyMax = ry0 + by0 + bestY1 - padInnerY;
+    const gxMin = rx0 + bx0 + finalX0 + padInnerX;
+    const gxMax = rx0 + bx0 + finalX1 - padInnerX;
+    const gyMin = ry0 + by0 + finalY0 + padInnerY;
+    const gyMax = ry0 + by0 + finalY1 - padInnerY;
 
     const safeNormBox = (bestArea > 0 && gxMax > gxMin + 10 && gyMax > gyMin + 10)
       ? [
@@ -1368,7 +1443,7 @@
     applyStageTransform();
   }
 
-  function selectBox(id, scrollIntoView = false) {
+  function selectBox(id, scrollIntoView = false, focusTextarea = false) {
     state.selectedId = id;
     dom.boxOverlay.querySelectorAll('.bbox').forEach((el) => {
       el.classList.toggle('selected', el.dataset.id === id);
@@ -1378,6 +1453,10 @@
       card.classList.toggle('selected', active);
       if (active && scrollIntoView) {
         card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        if (focusTextarea) {
+          const ta = card.querySelector('.card-textarea');
+          if (ta) setTimeout(() => ta.focus(), 180);
+        }
       }
     });
     updateToolbarButtons();
@@ -1408,13 +1487,15 @@
 
     const handleEl = e.target.closest('.resize-handle');
     const boxEl = e.target.closest('.bbox');
+    // Only auto-scroll sidebar on desktop where sidebar is side-by-side (avoids mobile page jump)
+    const shouldScrollSidebar = window.innerWidth > 980;
 
     if (handleEl && boxEl) {
       e.stopPropagation();
       const id = boxEl.dataset.id;
       const item = state.boxes.find((b) => b.id === id);
       if (!item) return;
-      selectBox(id, true);
+      selectBox(id, shouldScrollSidebar);
       pointerOp = {
         mode: 'resize',
         handle: handleEl.dataset.handle,
@@ -1434,7 +1515,7 @@
       const id = boxEl.dataset.id;
       const item = state.boxes.find((b) => b.id === id);
       if (!item) return;
-      selectBox(id, true);
+      selectBox(id, shouldScrollSidebar);
       pointerOp = {
         mode: 'move',
         id,
@@ -1450,6 +1531,16 @@
 
     // Clicked empty canvas area -> deselect
     selectBox(null, false);
+  });
+
+  // Double-click / double-tap on a balloon jumps directly to its translation text card
+  dom.canvasViewport.addEventListener('dblclick', (e) => {
+    const boxEl = e.target.closest('.bbox');
+    if (!boxEl) return;
+    e.stopPropagation();
+    const id = boxEl.dataset.id;
+    dom.tabBtnTranslations.click();
+    selectBox(id, true, true);
   });
 
   dom.canvasViewport.addEventListener('pointermove', (e) => {
@@ -1563,7 +1654,7 @@
     renderOverlay();
     renderCards();
     updateToolbarButtons();
-    selectBox(newBox.id, true);
+    selectBox(newBox.id, window.innerWidth > 980);
   }
 
   function deleteBoxById(id) {
@@ -2921,6 +3012,13 @@ Return ONLY valid JSON matching this exact structure:
 
     // Canvas Toolbar
     dom.btnAddBox.addEventListener('click', addManualBox);
+    if (dom.btnEditText) {
+      dom.btnEditText.addEventListener('click', () => {
+        if (!state.selectedId) return;
+        dom.tabBtnTranslations.click();
+        selectBox(state.selectedId, true, true);
+      });
+    }
     dom.btnUndo.addEventListener('click', undo);
     dom.btnDeleteSelected.addEventListener('click', () => {
       if (state.selectedId) deleteBoxById(state.selectedId);
@@ -3182,4 +3280,3 @@ Return ONLY valid JSON matching this exact structure:
 
   init();
 })();
-
