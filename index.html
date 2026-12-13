@@ -228,7 +228,7 @@
               </label>
               <label class="field-compact">
                 <span data-i18n="lineHeightLabel">Line H.</span>
-                <input id="globalLineHeight" type="number" min="0.8" max="2.5" step="0.05" value="1.2">
+                <input id="globalLineHeight" type="number" min="0.8" max="2.5" step="0.02" value="1.12">
               </label>
               <label class="field-compact">
                 <span data-i18n="colorLabel">Color</span>
@@ -316,16 +316,25 @@
 
         <div class="form-section">
           <label class="form-label" for="selectModel" data-i18n="modelSelectLabel">Gemini Model</label>
-          <select id="selectModel" class="form-input">
-            <option value="gemini-2.5-flash-lite" data-i18n="modelLite">gemini-2.5-flash-lite (Fast default, ~500 pages/day free tier)</option>
-            <option value="gemini-2.5-flash" data-i18n="modelFlash">gemini-2.5-flash (Higher accuracy for dense/complex pages)</option>
-            <option value="custom" data-i18n="modelCustom">Custom Model ID...</option>
-          </select>
+          <div class="input-with-action">
+            <select id="selectModel" class="form-input">
+              <option value="gemini-4-hydrogen" data-i18n="modelHydrogen">gemini-4-hydrogen (Default — fast, accurate Gemini 4)</option>
+              <option value="gemini-3.5-flash-lite" data-i18n="modelLite">gemini-3.5-flash-lite (Ultra-fast, highest free-tier quota)</option>
+              <option value="gemini-4-neon" data-i18n="modelNeon">gemini-4-neon (Higher reasoning for dense pages)</option>
+              <optgroup id="fetchedModelsGroup" label="Available on Your API Key" hidden></optgroup>
+              <option value="custom" data-i18n="modelCustom">Custom Model ID...</option>
+            </select>
+            <button id="btnRefreshModels" class="btn btn-sm btn-secondary" type="button" data-i18n-title="refreshModelsTooltip">
+              <span aria-hidden="true">&#x21bb;</span>
+              <span data-i18n="refreshModelsBtn">Refresh</span>
+            </button>
+          </div>
+          <p id="modelFetchStatus" class="field-note" hidden></p>
         </div>
 
         <div id="customModelGroup" class="form-section" hidden>
           <label class="form-label" for="inputCustomModel" data-i18n="customModelLabel">Custom Model ID</label>
-          <input id="inputCustomModel" class="form-input mono-input" type="text" placeholder="gemini-2.5-pro">
+          <input id="inputCustomModel" class="form-input mono-input" type="text" placeholder="gemini-4-neon">
         </div>
 
         <div class="api-test-row">
@@ -345,7 +354,7 @@
             </p>
             <ol start="2">
               <li data-i18n="guideStep2">Click "Create API key" (no credit card required for the free tier).</li>
-              <li data-i18n="guideStep3">Copy the key and paste it above. Free tier quotas allow hundreds of page requests per day with gemini-2.5-flash-lite.</li>
+              <li data-i18n="guideStep3">Copy the key and paste it above. Free tier quotas allow hundreds of page requests per day with gemini-3.5-flash-lite or gemini-4-hydrogen.</li>
             </ol>
             <p class="guide-privacy" data-i18n="guidePrivacy">Privacy note: This app has zero backend. Your key and images never touch any third-party server — requests go strictly from your browser to Google's official API.</p>
           </div>

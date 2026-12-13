@@ -1151,11 +1151,17 @@ kbd {
 
 .input-with-action {
   display: flex;
+  align-items: stretch;
   gap: 6px;
 }
 
 .input-with-action .form-input {
   flex: 1;
+  min-width: 0;
+}
+
+.input-with-action .btn {
+  height: auto;
 }
 
 .field-note {
@@ -1163,6 +1169,9 @@ kbd {
   font-size: 11px;
   color: var(--text-muted);
 }
+
+.field-note.ok { color: var(--success); }
+.field-note.err { color: var(--danger); }
 
 .api-test-row {
   display: flex;

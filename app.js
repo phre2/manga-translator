@@ -93,15 +93,20 @@
       hideBtn: 'Hide',
       apiKeyPrivacyNote: "Stored locally in your browser's localStorage only. Sent directly to generativelanguage.googleapis.com.",
       modelSelectLabel: 'Gemini Model',
-      modelLite: 'gemini-2.5-flash-lite (Fast default, ~500 pages/day free tier)',
-      modelFlash: 'gemini-2.5-flash (Higher accuracy for dense/complex pages)',
+      modelHydrogen: 'gemini-4-hydrogen (Default — fast, accurate Gemini 4)',
+      modelLite: 'gemini-3.5-flash-lite (Ultra-fast, highest free-tier quota)',
+      modelNeon: 'gemini-4-neon (Higher reasoning for dense pages)',
       modelCustom: 'Custom Model ID...',
+      fetchedGroupLabel: 'Available on Your API Key',
+      refreshModelsBtn: 'Refresh',
+      refreshModelsTooltip: 'Fetch available Gemini models for your API key',
+      modelsLoadedMsg: 'Loaded {n} models',
       customModelLabel: 'Custom Model ID',
       testApiBtn: 'Test API Key',
       guideSummary: 'How to get a free Gemini API key in 30 seconds',
       guideStep1: 'Open Google AI Studio and sign in with a Google account:',
       guideStep2: 'Click "Create API key" (no credit card required for the free tier).',
-      guideStep3: 'Copy the key and paste it above. Free tier quotas allow hundreds of page requests per day with gemini-2.5-flash-lite.',
+      guideStep3: 'Copy the key and paste it above. Free tier quotas allow hundreds of page requests per day with gemini-3.5-flash-lite or gemini-4-hydrogen.',
       guidePrivacy: "Privacy note: This app has zero backend. Your key and images never touch any third-party server — requests go strictly from your browser to Google's official API.",
       removeKeyBtn: 'Remove Key',
       cancelBtn: 'Cancel',
@@ -116,6 +121,7 @@
       translationLabel: 'Translation (Live Preview)',
       cleanBubbleLabel: 'Clean Bubble',
       showTextLabel: 'Show Text',
+      autoFitLabel: 'Auto-Fit',
       charNamePlaceholder: 'Character name',
       charStylePlaceholder: 'Speech style, pronouns, honorifics...',
       // Toasts & Messages
@@ -135,7 +141,7 @@
       toastInvalidJson: 'Invalid JSON context file.',
       toastExported: 'Exported {fmt} page.',
       errInvalidKey: 'Invalid or unauthorized Gemini API key (HTTP {code}). Check API Settings.',
-      errRateLimit: 'Rate limit reached (HTTP 429). Wait a moment or switch to gemini-2.5-flash-lite.',
+      errRateLimit: 'Rate limit reached (HTTP 429). Wait a moment or switch to gemini-3.5-flash-lite.',
       errModelNotFound: 'Model "{model}" not found (HTTP 404). Check Model ID in API Settings.',
       errBadJson: 'Gemini returned malformed JSON. Partial/raw recovery failed — please retry.',
       errNetwork: 'Network error contacting Google Gemini API. Check your connection.'
@@ -223,15 +229,20 @@
       hideBtn: 'Nascondi',
       apiKeyPrivacyNote: 'Salvata solo nel localStorage del browser. Inviata esclusivamente a generativelanguage.googleapis.com.',
       modelSelectLabel: 'Modello Gemini',
-      modelLite: 'gemini-2.5-flash-lite (Predefinito veloce, ~500 pag/giorno gratis)',
-      modelFlash: 'gemini-2.5-flash (Massima precisione per pagine complesse)',
+      modelHydrogen: 'gemini-4-hydrogen (Predefinito — Gemini 4 veloce e preciso)',
+      modelLite: 'gemini-3.5-flash-lite (Ultra-veloce, quota gratuita massima)',
+      modelNeon: 'gemini-4-neon (Ragionamento avanzato per pagine dense)',
       modelCustom: 'ID Modello Personalizzato...',
+      fetchedGroupLabel: 'Disponibili sulla tua Chiave API',
+      refreshModelsBtn: 'Aggiorna',
+      refreshModelsTooltip: 'Recupera i modelli Gemini disponibili per la tua chiave API',
+      modelsLoadedMsg: 'Caricati {n} modelli',
       customModelLabel: 'ID Modello Personalizzato',
       testApiBtn: 'Testa Chiave API',
       guideSummary: 'Come ottenere una chiave Gemini API gratuita in 30 secondi',
       guideStep1: 'Apri Google AI Studio e accedi con un account Google:',
       guideStep2: 'Clicca su "Create API key" (nessuna carta di credito richiesta per il piano gratuito).',
-      guideStep3: 'Copia la chiave e incollala qui sopra. La quota gratuita consente centinaia di richieste al giorno con gemini-2.5-flash-lite.',
+      guideStep3: 'Copia la chiave e incollala qui sopra. La quota gratuita consente centinaia di richieste al giorno con gemini-3.5-flash-lite o gemini-4-hydrogen.',
       guidePrivacy: 'Nota sulla privacy: questa app non ha alcun backend. La tua chiave e le immagini non passano mai da server terzi: le richieste vanno direttamente dal browser alle API ufficiali Google.',
       removeKeyBtn: 'Rimuovi Chiave',
       cancelBtn: 'Annulla',
@@ -245,6 +256,7 @@
       translationLabel: 'Traduzione (Anteprima Live)',
       cleanBubbleLabel: 'Pulisci Nuvola',
       showTextLabel: 'Mostra Testo',
+      autoFitLabel: 'Adatta',
       charNamePlaceholder: 'Nome personaggio',
       charStylePlaceholder: 'Stile di linguaggio, pronomi, onorifici...',
       toastDemoLoaded: 'Pagina manga demo caricata. Seleziona un box o prova "Pulisci Nuvola"!',
@@ -263,7 +275,7 @@
       toastInvalidJson: 'File JSON del contesto non valido.',
       toastExported: 'Pagina esportata in {fmt}.',
       errInvalidKey: 'Chiave API Gemini non valida o non autorizzata (HTTP {code}). Controlla le impostazioni.',
-      errRateLimit: 'Limite di richieste raggiunto (HTTP 429). Attendi un momento o usa gemini-2.5-flash-lite.',
+      errRateLimit: 'Limite di richieste raggiunto (HTTP 429). Attendi un momento o usa gemini-3.5-flash-lite.',
       errModelNotFound: 'Modello "{model}" non trovato (HTTP 404). Verifica l’ID modello nelle impostazioni.',
       errBadJson: 'Gemini ha restituito un JSON non valido. Riprova.',
       errNetwork: 'Errore di rete nella connessione alle API Google Gemini.'
@@ -279,6 +291,7 @@
     API_KEY: 'scanlate_studio_gemini_key',
     MODEL: 'scanlate_studio_gemini_model',
     CUSTOM_MODEL: 'scanlate_studio_gemini_custom_model',
+    FETCHED_MODELS: 'scanlate_studio_fetched_models',
     CONTEXT: 'scanlate_studio_series_context',
     READING_DIR: 'scanlate_studio_reading_dir',
     SOURCE_LANG: 'scanlate_studio_source_lang',
@@ -304,12 +317,14 @@
     targetLang: localStorage.getItem(STORAGE_KEYS.TARGET_LANG) || 'Italian',
 
     apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || '',
-    model: localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-2.5-flash-lite',
+    model: localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-4-hydrogen',
     customModel: localStorage.getItem(STORAGE_KEYS.CUSTOM_MODEL) || '',
+    fetchedModels: loadFetchedModels(),
 
     context: loadSavedContext(),
 
     image: null,
+    rawImageData: null,
     imageWidth: 0,
     imageHeight: 0,
     imageName: '',
@@ -330,7 +345,7 @@
     globalStyle: {
       fontFamily: 'Comic Neue',
       fontSize: 18,
-      lineHeight: 1.2,
+      lineHeight: 1.12,
       textColor: '#0F172A',
       strokeWidth: 0
     }
@@ -417,6 +432,9 @@
     inputApiKey: document.getElementById('inputApiKey'),
     btnToggleKeyVis: document.getElementById('btnToggleKeyVis'),
     selectModel: document.getElementById('selectModel'),
+    fetchedModelsGroup: document.getElementById('fetchedModelsGroup'),
+    btnRefreshModels: document.getElementById('btnRefreshModels'),
+    modelFetchStatus: document.getElementById('modelFetchStatus'),
     customModelGroup: document.getElementById('customModelGroup'),
     inputCustomModel: document.getElementById('inputCustomModel'),
     btnTestApi: document.getElementById('btnTestApi'),
@@ -455,6 +473,7 @@
     });
     updateThemeUI();
     updatePageMeta();
+    renderFetchedModelsGroup();
     dom.btnToggleEditSummary.textContent = dom.ctxPrevSummary.readOnly ? t('editMemoryBtn') : t('lockMemoryBtn');
     renderCards();
     renderGlossary();
@@ -509,11 +528,41 @@
     }
   }
 
+  function loadFetchedModels() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.FETCHED_MODELS);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter((m) => typeof m === 'string') : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function renderFetchedModelsGroup() {
+    const group = dom.fetchedModelsGroup;
+    if (!group) return;
+    group.label = t('fetchedGroupLabel');
+    group.innerHTML = '';
+    const presets = new Set(['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-4-neon']);
+    const extras = state.fetchedModels.filter((m) => !presets.has(m));
+    if (!extras.length) {
+      group.hidden = true;
+      return;
+    }
+    extras.forEach((id) => {
+      const opt = document.createElement('option');
+      opt.value = id;
+      opt.textContent = id;
+      group.appendChild(opt);
+    });
+    group.hidden = false;
+  }
+
   function getActiveModel() {
     if (state.model === 'custom') {
-      return state.customModel.trim() || 'gemini-2.5-flash-lite';
+      return state.customModel.trim() || 'gemini-4-hydrogen';
     }
-    return state.model || 'gemini-2.5-flash-lite';
+    return state.model || 'gemini-4-hydrogen';
   }
 
   // ------------------------------------------------------------------------
@@ -600,6 +649,18 @@
       state.imageMimeType = mimeType || 'image/png';
       state.imageDataUrl = dataUrl;
       state.isDemo = Boolean(options.isDemo);
+
+      // Cache raw uncleaned pixel buffer for deterministic bubble flood-fill
+      try {
+        const rawCanvas = document.createElement('canvas');
+        rawCanvas.width = state.imageWidth;
+        rawCanvas.height = state.imageHeight;
+        const rawCtx = rawCanvas.getContext('2d', { willReadFrequently: true });
+        rawCtx.drawImage(img, 0, 0, state.imageWidth, state.imageHeight);
+        state.rawImageData = rawCtx.getImageData(0, 0, state.imageWidth, state.imageHeight).data;
+      } catch {
+        state.rawImageData = null;
+      }
 
       dom.pageCanvas.width = state.imageWidth;
       dom.pageCanvas.height = state.imageHeight;
@@ -708,7 +769,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // 10. Bubble Cleaning & Typesetting Canvas Renderer (WYSIWYG)
+  // 10. Smart Bubble Interior Detection, Cleaning & Auto-Fit Typesetting
   // ------------------------------------------------------------------------
   function normToPx(normBox) {
     const [ymin, xmin, ymax, xmax] = normBox;
@@ -717,6 +778,272 @@
     const w = Math.max(8, ((xmax - xmin) / 1000) * state.imageWidth);
     const h = Math.max(8, ((ymax - ymin) / 1000) * state.imageHeight);
     return { x, y, w, h };
+  }
+
+  let reusableMaskCanvas = null;
+
+  function detectBubbleInterior(normBox) {
+    if (!state.rawImageData || !state.imageWidth || !state.imageHeight) return null;
+
+    const W = state.imageWidth;
+    const H = state.imageHeight;
+    const data = state.rawImageData;
+    const { x, y, w, h } = normToPx(normBox);
+
+    const padX = Math.max(Math.round(w * 0.65), 48);
+    const padY = Math.max(Math.round(h * 0.55), 48);
+    const rx0 = clamp(Math.floor(x - padX), 0, W - 1);
+    const ry0 = clamp(Math.floor(y - padY), 0, H - 1);
+    const rx1 = clamp(Math.ceil(x + w + padX), 0, W - 1);
+    const ry1 = clamp(Math.ceil(y + h + padY), 0, H - 1);
+    const rw = rx1 - rx0 + 1;
+    const rh = ry1 - ry0 + 1;
+    if (rw < 8 || rh < 8) return null;
+
+    const isLightPixel = (gx, gy) => {
+      const idx = (gy * W + gx) * 4;
+      const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+      return lum > 215;
+    };
+
+    const mask = new Uint8Array(rw * rh);
+    const queue = new Int32Array(rw * rh);
+    let qHead = 0;
+    let qTail = 0;
+
+    // Seed from light pixels inside the inner 60% of the box
+    const sx0 = clamp(Math.floor(x + w * 0.2), rx0, rx1);
+    const sx1 = clamp(Math.ceil(x + w * 0.8), rx0, rx1);
+    const sy0 = clamp(Math.floor(y + h * 0.2), ry0, ry1);
+    const sy1 = clamp(Math.ceil(y + h * 0.8), ry0, ry1);
+
+    for (let gy = sy0; gy <= sy1; gy += 2) {
+      for (let gx = sx0; gx <= sx1; gx += 2) {
+        if (isLightPixel(gx, gy)) {
+          const lx = gx - rx0;
+          const ly = gy - ry0;
+          const pos = ly * rw + lx;
+          if (!mask[pos]) {
+            mask[pos] = 1;
+            queue[qTail++] = pos;
+          }
+        }
+      }
+    }
+
+    // Fallback seed across full box if center is densely inked
+    if (qTail < 4) {
+      const fx0 = clamp(Math.floor(x), rx0, rx1);
+      const fx1 = clamp(Math.ceil(x + w), rx0, rx1);
+      const fy0 = clamp(Math.floor(y), ry0, ry1);
+      const fy1 = clamp(Math.ceil(y + h), ry0, ry1);
+      for (let gy = fy0; gy <= fy1; gy += 2) {
+        for (let gx = fx0; gx <= fx1; gx += 2) {
+          if (isLightPixel(gx, gy)) {
+            const pos = (gy - ry0) * rw + (gx - rx0);
+            if (!mask[pos]) {
+              mask[pos] = 1;
+              queue[qTail++] = pos;
+            }
+          }
+        }
+      }
+    }
+
+    if (qTail < 6) return null;
+
+    // Bounded 4-way BFS flood-fill on light pixels (stopped by dark ink <= 215)
+    while (qHead < qTail) {
+      const pos = queue[qHead++];
+      const lx = pos % rw;
+      const ly = (pos - lx) / rw;
+
+      if (lx > 0) {
+        const n = pos - 1;
+        if (!mask[n] && isLightPixel(rx0 + lx - 1, ry0 + ly)) {
+          mask[n] = 1;
+          queue[qTail++] = n;
+        }
+      }
+      if (lx < rw - 1) {
+        const n = pos + 1;
+        if (!mask[n] && isLightPixel(rx0 + lx + 1, ry0 + ly)) {
+          mask[n] = 1;
+          queue[qTail++] = n;
+        }
+      }
+      if (ly > 0) {
+        const n = pos - rw;
+        if (!mask[n] && isLightPixel(rx0 + lx, ry0 + ly - 1)) {
+          mask[n] = 1;
+          queue[qTail++] = n;
+        }
+      }
+      if (ly < rh - 1) {
+        const n = pos + rw;
+        if (!mask[n] && isLightPixel(rx0 + lx, ry0 + ly + 1)) {
+          mask[n] = 1;
+          queue[qTail++] = n;
+        }
+      }
+    }
+
+    // Check if flood-fill leaked out into open page background
+    let borderHits = 0;
+    for (let lx = 0; lx < rw; lx++) {
+      if (mask[lx]) borderHits++;
+      if (mask[(rh - 1) * rw + lx]) borderHits++;
+    }
+    for (let ly = 1; ly < rh - 1; ly++) {
+      if (mask[ly * rw]) borderHits++;
+      if (mask[ly * rw + rw - 1]) borderHits++;
+    }
+    if (borderHits > (rw + rh) * 0.45) {
+      return null;
+    }
+
+    // Tight bounding box of detected white interior
+    let tx0 = rw, ty0 = rh, tx1 = 0, ty1 = 0;
+    for (let ly = 0; ly < rh; ly++) {
+      for (let lx = 0; lx < rw; lx++) {
+        if (mask[ly * rw + lx]) {
+          if (lx < tx0) tx0 = lx;
+          if (lx > tx1) tx1 = lx;
+          if (ly < ty0) ty0 = ly;
+          if (ly > ty1) ty1 = ly;
+        }
+      }
+    }
+    if (tx1 <= tx0 || ty1 <= ty0) return null;
+
+    // Pad by 1px for exterior hole-filling (erases enclosed Japanese ink inside bubble)
+    const bx0 = Math.max(0, tx0 - 1);
+    const by0 = Math.max(0, ty0 - 1);
+    const bx1 = Math.min(rw - 1, tx1 + 1);
+    const by1 = Math.min(rh - 1, ty1 + 1);
+    const tw = bx1 - bx0 + 1;
+    const th = by1 - by0 + 1;
+
+    const outside = new Uint8Array(tw * th);
+    const oq = new Int32Array(tw * th);
+    let oh = 0, ot = 0;
+
+    const seedOutside = (px, py) => {
+      const mPos = (by0 + py) * rw + (bx0 + px);
+      const oPos = py * tw + px;
+      if (!mask[mPos] && !outside[oPos]) {
+        outside[oPos] = 1;
+        oq[ot++] = oPos;
+      }
+    };
+
+    for (let px = 0; px < tw; px++) {
+      seedOutside(px, 0);
+      seedOutside(px, th - 1);
+    }
+    for (let py = 1; py < th - 1; py++) {
+      seedOutside(0, py);
+      seedOutside(tw - 1, py);
+    }
+
+    while (oh < ot) {
+      const pos = oq[oh++];
+      const px = pos % tw;
+      const py = (pos - px) / tw;
+      if (px > 0) seedOutside(px - 1, py);
+      if (px < tw - 1) seedOutside(px + 1, py);
+      if (py > 0) seedOutside(px, py - 1);
+      if (py < th - 1) seedOutside(px, py + 1);
+    }
+
+    // Build final tight interior mask (white interior + enclosed text holes)
+    const finalMask = new Uint8Array(tw * th);
+    const lefts = [];
+    const rights = [];
+    let minY = th, maxY = 0;
+
+    for (let py = 0; py < th; py++) {
+      let rowL = tw;
+      let rowR = -1;
+      for (let px = 0; px < tw; px++) {
+        const oPos = py * tw + px;
+        if (!outside[oPos]) {
+          finalMask[oPos] = 1;
+          if (px < rowL) rowL = px;
+          if (px > rowR) rowR = px;
+        }
+      }
+      if (rowR >= rowL) {
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+        lefts.push({ py, l: rowL, r: rowR });
+      }
+    }
+
+    if (lefts.length < 4) return null;
+
+    // Inscribed safe rectangle using middle 55% height band
+    const spanY = maxY - minY;
+    const bandTop = minY + Math.floor(spanY * 0.22);
+    const bandBot = maxY - Math.floor(spanY * 0.22);
+    const bandRows = lefts.filter((row) => row.py >= bandTop && row.py <= bandBot);
+    const sampleRows = bandRows.length >= 2 ? bandRows : lefts;
+
+    const sortedL = sampleRows.map((r) => r.l).sort((a, b) => a - b);
+    const sortedR = sampleRows.map((r) => r.r).sort((a, b) => a - b);
+    const safeL = sortedL[Math.min(sortedL.length - 1, Math.floor(sortedL.length * 0.72))];
+    const safeR = sortedR[Math.max(0, Math.floor(sortedR.length * 0.28))];
+
+    const innerW = Math.max(12, safeR - safeL);
+    const innerH = Math.max(12, spanY);
+    const padInnerX = Math.round(innerW * 0.08);
+    const padInnerY = Math.round(innerH * 0.09);
+
+    const gxMin = rx0 + bx0 + safeL + padInnerX;
+    const gxMax = rx0 + bx0 + safeR - padInnerX;
+    const gyMin = ry0 + by0 + minY + padInnerY;
+    const gyMax = ry0 + by0 + maxY - padInnerY;
+
+    const safeNormBox = (gxMax > gxMin + 10 && gyMax > gyMin + 10)
+      ? [
+          clamp(Math.round((gyMin / H) * 1000), 0, 980),
+          clamp(Math.round((gxMin / W) * 1000), 0, 980),
+          clamp(Math.round((gyMax / H) * 1000), 20, 1000),
+          clamp(Math.round((gxMax / W) * 1000), 20, 1000)
+        ]
+      : null;
+
+    return {
+      gx: rx0 + bx0,
+      gy: ry0 + by0,
+      tw,
+      th,
+      finalMask,
+      safeNormBox
+    };
+  }
+
+  function stampMaskToCanvas(ctx, detected) {
+    if (!reusableMaskCanvas) {
+      reusableMaskCanvas = document.createElement('canvas');
+    }
+    reusableMaskCanvas.width = detected.tw;
+    reusableMaskCanvas.height = detected.th;
+    const mCtx = reusableMaskCanvas.getContext('2d');
+    const imgData = mCtx.createImageData(detected.tw, detected.th);
+    const out = imgData.data;
+    const mask = detected.finalMask;
+    for (let i = 0; i < mask.length; i++) {
+      if (mask[i]) {
+        const p = i * 4;
+        out[p] = 255;
+        out[p + 1] = 255;
+        out[p + 2] = 255;
+        out[p + 3] = 255;
+      }
+    }
+    mCtx.putImageData(imgData, 0, 0);
+    ctx.drawImage(reusableMaskCanvas, detected.gx, detected.gy);
   }
 
   function sampleBubbleBackground(x, y, w, h) {
@@ -730,8 +1057,6 @@
       const samples = [];
       const insetX = Math.max(1, Math.floor(sw * 0.08));
       const insetY = Math.max(1, Math.floor(sh * 0.08));
-
-      // Sample perimeter ring inside the box (avoiding center text and outer ink border)
       const stepX = Math.max(1, Math.floor(sw / 16));
       const stepY = Math.max(1, Math.floor(sh / 16));
 
@@ -749,14 +1074,11 @@
       }
 
       if (!samples.length) return '#FFFFFF';
-
-      // Sort by luminance; if there are bright pixels (typical speech bubble), pick upper-quartile bright background
       samples.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]));
       const brightCount = samples.filter((c) => (c[0] + c[1] + c[2]) / 3 > 195).length;
       const pick = brightCount >= samples.length * 0.25
         ? samples[Math.floor(samples.length * 0.8)]
         : samples[Math.floor(samples.length * 0.5)];
-
       return `rgb(${pick[0]}, ${pick[1]}, ${pick[2]})`;
     } catch {
       return '#FFFFFF';
@@ -777,6 +1099,7 @@
   function wrapLines(ctx, text, maxWidth) {
     const paragraphs = String(text || '').split('\n');
     const lines = [];
+    let hadWordBreak = false;
 
     for (const para of paragraphs) {
       const words = para.trim().split(/\s+/).filter(Boolean);
@@ -785,34 +1108,43 @@
         continue;
       }
 
-      let current = words[0];
-      for (let i = 1; i < words.length; i++) {
-        const candidate = `${current} ${words[i]}`;
+      let current = '';
+      for (let i = 0; i < words.length; i++) {
+        const word = words[i];
+        const candidate = current ? `${current} ${word}` : word;
+
         if (ctx.measureText(candidate).width <= maxWidth) {
           current = candidate;
-        } else {
+          continue;
+        }
+
+        if (current) {
           lines.push(current);
-          current = words[i];
+          current = '';
+        }
+
+        // Only split a single word if the word itself exceeds the entire box width
+        if (ctx.measureText(word).width > maxWidth && word.length > 2) {
+          hadWordBreak = true;
+          let chunk = '';
+          for (const ch of word) {
+            if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+              lines.push(chunk);
+              chunk = ch;
+            } else {
+              chunk += ch;
+            }
+          }
+          current = chunk;
+        } else {
+          current = word;
         }
       }
 
-      // Break single overlong token if it still exceeds maxWidth
-      if (ctx.measureText(current).width > maxWidth && current.length > 3) {
-        let chunk = '';
-        for (const ch of current) {
-          if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
-            lines.push(chunk);
-            chunk = ch;
-          } else {
-            chunk += ch;
-          }
-        }
-        if (chunk) lines.push(chunk);
-      } else {
-        lines.push(current);
-      }
+      if (current) lines.push(current);
     }
-    return lines;
+
+    return { lines, hadWordBreak };
   }
 
   function getContrastStrokeColor(hexColor) {
@@ -830,52 +1162,93 @@
     ctx2d.clearRect(0, 0, state.imageWidth, state.imageHeight);
     ctx2d.drawImage(state.image, 0, 0, state.imageWidth, state.imageHeight);
 
+    const imgKey = `${state.imageWidth}x${state.imageHeight}_${state.imageDataUrl.length}`;
+
     for (const item of state.boxes) {
       const { x, y, w, h } = normToPx(item.box);
 
       // 1. Clean Bubble Mask
       if (item.cleanBubble) {
-        const bgColor = sampleBubbleBackground(x, y, w, h);
-        ctx2d.save();
-        ctx2d.fillStyle = bgColor;
-        ctx2d.shadowColor = bgColor;
-        ctx2d.shadowBlur = Math.max(2, Math.min(w, h) * 0.04);
-
-        if (item.type === 'dialogue' || item.type === 'thought') {
-          ctx2d.beginPath();
-          ctx2d.ellipse(
-            x + w / 2,
-            y + h / 2,
-            Math.max(4, w * 0.48),
-            Math.max(4, h * 0.48),
-            0,
-            0,
-            Math.PI * 2
-          );
-          ctx2d.fill();
-        } else {
-          drawRoundedRectPath(ctx2d, x + 1, y + 1, Math.max(4, w - 2), Math.max(4, h - 2), Math.min(12, Math.min(w, h) * 0.15));
-          ctx2d.fill();
+        let usedFloodFill = false;
+        if (item.type === 'dialogue' || item.type === 'thought' || item.type === 'narration') {
+          const boxKey = `${imgKey}_${item.box.join(',')}`;
+          if (item._maskKey !== boxKey) {
+            item._cachedMask = detectBubbleInterior(item.box);
+            item._maskKey = boxKey;
+          }
+          if (item._cachedMask) {
+            stampMaskToCanvas(ctx2d, item._cachedMask);
+            usedFloodFill = true;
+          }
         }
-        ctx2d.restore();
+
+        if (!usedFloodFill) {
+          const bgColor = sampleBubbleBackground(x, y, w, h);
+          ctx2d.save();
+          ctx2d.fillStyle = bgColor;
+          ctx2d.shadowColor = bgColor;
+          ctx2d.shadowBlur = Math.max(2, Math.min(w, h) * 0.04);
+
+          if (item.type === 'dialogue' || item.type === 'thought') {
+            ctx2d.beginPath();
+            ctx2d.ellipse(
+              x + w / 2,
+              y + h / 2,
+              Math.max(4, w * 0.48),
+              Math.max(4, h * 0.48),
+              0,
+              0,
+              Math.PI * 2
+            );
+            ctx2d.fill();
+          } else {
+            drawRoundedRectPath(ctx2d, x + 1, y + 1, Math.max(4, w - 2), Math.max(4, h - 2), Math.min(12, Math.min(w, h) * 0.15));
+            ctx2d.fill();
+          }
+          ctx2d.restore();
+        }
       }
 
-      // 2. Typeset Translated Text
+      // 2. Typeset Translated Text (with Auto-Fit & Word-Boundary Wrapping)
       if (item.showText && item.translatedText && item.translatedText.trim()) {
         ctx2d.save();
         const fontWeight = item.type === 'sfx' || item.fontFamily === 'Bangers' ? '700' : '600';
         const fontStyle = item.type === 'thought' ? 'italic' : 'normal';
-        const fontSize = Math.max(8, Number(item.fontSize) || 18);
-        const lineHeightRatio = Math.max(0.8, Number(item.lineHeight) || 1.2);
-        const padX = Math.max(6, w * 0.08);
+        const lineHeightRatio = clamp(Number(item.lineHeight) || 1.12, 0.8, 2.5);
+        const padX = Math.max(6, w * 0.07);
+        const padY = Math.max(4, h * 0.07);
         const maxWidth = Math.max(16, w - padX * 2);
+        const maxHeight = Math.max(14, h - padY * 2);
+
+        const displayText = item.type === 'sfx' ? item.translatedText.toUpperCase() : item.translatedText;
+        let fontSize = Math.max(10, Number(item.fontSize) || 18);
+        let wrapped = null;
+
+        if (item.autoFit !== false) {
+          for (let trySize = fontSize; trySize >= 10; trySize--) {
+            ctx2d.font = `${fontStyle} ${fontWeight} ${trySize}px "${item.fontFamily || 'Comic Neue'}", sans-serif`;
+            const attempt = wrapLines(ctx2d, displayText, maxWidth);
+            const totalH = attempt.lines.length * trySize * lineHeightRatio;
+            if (!attempt.hadWordBreak && totalH <= maxHeight) {
+              fontSize = trySize;
+              wrapped = attempt;
+              break;
+            }
+            if (trySize === 10) {
+              fontSize = 10;
+              wrapped = attempt;
+            }
+          }
+        } else {
+          ctx2d.font = `${fontStyle} ${fontWeight} ${fontSize}px "${item.fontFamily || 'Comic Neue'}", sans-serif`;
+          wrapped = wrapLines(ctx2d, displayText, maxWidth);
+        }
 
         ctx2d.font = `${fontStyle} ${fontWeight} ${fontSize}px "${item.fontFamily || 'Comic Neue'}", sans-serif`;
         ctx2d.textAlign = 'center';
         ctx2d.textBaseline = 'middle';
 
-        const displayText = item.type === 'sfx' ? item.translatedText.toUpperCase() : item.translatedText;
-        const lines = wrapLines(ctx2d, displayText, maxWidth);
+        const lines = wrapped ? wrapped.lines : [];
         const lineStep = fontSize * lineHeightRatio;
         const totalHeight = lines.length * lineStep;
 
@@ -1104,6 +1477,7 @@
       translatedText: '',
       cleanBubble: true,
       showText: true,
+      autoFit: true,
       fontFamily: state.globalStyle.fontFamily,
       fontSize: overrides.fontSize || defaultSize,
       lineHeight: state.globalStyle.lineHeight,
@@ -1305,7 +1679,19 @@
       });
       showLabel.append(showChk, document.createTextNode(t('showTextLabel')));
 
-      togglesRow.append(cleanLabel, showLabel);
+      const autoFitLabel = document.createElement('label');
+      autoFitLabel.className = 'check-label';
+      const autoFitChk = document.createElement('input');
+      autoFitChk.type = 'checkbox';
+      autoFitChk.checked = item.autoFit !== false;
+      autoFitChk.addEventListener('change', () => {
+        pushHistory();
+        item.autoFit = autoFitChk.checked;
+        renderCanvas();
+      });
+      autoFitLabel.append(autoFitChk, document.createTextNode(t('autoFitLabel')));
+
+      togglesRow.append(cleanLabel, showLabel, autoFitLabel);
 
       // Per-bubble Typography Controls
       const styleRow = document.createElement('div');
@@ -1900,7 +2286,8 @@
 Analyze this entire comic/manga page image.
 
 Tasks:
-1. Detect EVERY text region on the page (speech bubbles, thought bubbles, narration boxes, and sound effects/SFX).
+1. Detect EVERY story text region on the page (speech bubbles, thought bubbles, narration boxes, and sound effects/SFX).
+   - IMPORTANT: Explicitly IGNORE corner page numbers, scanlation group logos/watermarks, credits, and website URLs at the bottom or edges of the page.
 2. Order the detected items STRICTLY in reading order: ${dirDesc}.
 3. For each region, provide:
    - "box_2d": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale tightly enclosing the text inside the bubble or SFX.
@@ -1993,10 +2380,68 @@ Return ONLY valid JSON matching this exact structure:
     return res.json();
   }
 
+  async function fetchAvailableModels() {
+    const tempKey = dom.inputApiKey.value.trim() || state.apiKey.trim();
+    if (!tempKey) {
+      dom.modelFetchStatus.hidden = false;
+      dom.modelFetchStatus.className = 'field-note err';
+      dom.modelFetchStatus.textContent = t('toastNoApiKey');
+      return;
+    }
+
+    dom.btnRefreshModels.disabled = true;
+    dom.modelFetchStatus.hidden = false;
+    dom.modelFetchStatus.className = 'field-note';
+    dom.modelFetchStatus.textContent = t('toastTestingApi');
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(tempKey)}`);
+      if (!res.ok) {
+        if (res.status === 400 || res.status === 401 || res.status === 403) {
+          throw new Error(t('errInvalidKey', { code: res.status }));
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      const models = Array.isArray(data.models) ? data.models : [];
+      const filtered = models
+        .filter((m) => {
+          const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
+          const id = String(m.name || '').replace(/^models\//, '').toLowerCase();
+          return (
+            methods.includes('generateContent') &&
+            id.includes('gemini') &&
+            !/(embedding|imagen|veo|tts)/i.test(id)
+          );
+        })
+        .map((m) => String(m.name || '').replace(/^models\//, ''))
+        .sort();
+
+      state.fetchedModels = filtered;
+      localStorage.setItem(STORAGE_KEYS.FETCHED_MODELS, JSON.stringify(filtered));
+      renderFetchedModelsGroup();
+
+      // Re-select current model if it exists in dropdown
+      const hasCurrent = Array.from(dom.selectModel.options).some((opt) => opt.value === state.model);
+      if (hasCurrent) {
+        dom.selectModel.value = state.model;
+        dom.customModelGroup.hidden = state.model !== 'custom';
+      }
+
+      dom.modelFetchStatus.className = 'field-note ok';
+      dom.modelFetchStatus.textContent = t('modelsLoadedMsg', { n: filtered.length });
+    } catch (err) {
+      dom.modelFetchStatus.className = 'field-note err';
+      dom.modelFetchStatus.textContent = err.message || t('errNetwork');
+    } finally {
+      dom.btnRefreshModels.disabled = false;
+    }
+  }
+
   async function testApiKey() {
     const tempKey = dom.inputApiKey.value.trim();
     const selectedModel = dom.selectModel.value === 'custom'
-      ? (dom.inputCustomModel.value.trim() || 'gemini-2.5-flash-lite')
+      ? (dom.inputCustomModel.value.trim() || 'gemini-4-hydrogen')
       : dom.selectModel.value;
 
     if (!tempKey) {
@@ -2104,7 +2549,7 @@ Return ONLY valid JSON matching this exact structure:
       }
 
       pushHistory();
-      const baseFontSize = Math.max(14, Math.round(state.imageWidth * 0.02));
+      const baseFontSize = Math.max(16, Math.round(state.imageWidth * 0.022));
 
       state.boxes = parsed.items.map((rawItem) => {
         const b = Array.isArray(rawItem.box_2d) && rawItem.box_2d.length === 4
@@ -2119,19 +2564,40 @@ Return ONLY valid JSON matching this exact structure:
           ? rawItem.type
           : 'dialogue';
 
+        let boxCoords = [clamp(ymin, 0, 980), clamp(xmin, 0, 980), clamp(ymax, 20, 1000), clamp(xmax, 20, 1000)];
+        let cachedMask = null;
+
+        if (type === 'dialogue' || type === 'thought' || type === 'narration') {
+          const detected = detectBubbleInterior(boxCoords);
+          if (detected) {
+            cachedMask = detected;
+            if (detected.safeNormBox) {
+              boxCoords = detected.safeNormBox;
+            }
+          }
+        }
+
         const isSfx = type === 'sfx';
-        return createDefaultBox({
+        const boxObj = createDefaultBox({
           type,
-          box: [clamp(ymin, 0, 980), clamp(xmin, 0, 980), clamp(ymax, 20, 1000), clamp(xmax, 20, 1000)],
+          box: boxCoords,
           originalText: String(rawItem.original_text || ''),
           translatedText: String(rawItem.translated_text || ''),
           cleanBubble: !isSfx,
           showText: true,
+          autoFit: true,
           fontFamily: isSfx ? 'Bangers' : (type === 'narration' ? 'Noto Sans' : state.globalStyle.fontFamily),
           fontSize: isSfx ? Math.round(baseFontSize * 1.65) : baseFontSize,
-          textColor: isSfx ? '#FACC15' : state.globalStyle.textColor,
-          strokeWidth: isSfx ? 3.5 : state.globalStyle.strokeWidth
+          lineHeight: state.globalStyle.lineHeight,
+          textColor: isSfx ? '#0F172A' : state.globalStyle.textColor,
+          strokeWidth: isSfx ? 4 : state.globalStyle.strokeWidth
         });
+
+        if (cachedMask) {
+          boxObj._cachedMask = cachedMask;
+          boxObj._maskKey = `${state.imageWidth}x${state.imageHeight}_${state.imageDataUrl.length}_${boxCoords.join(',')}`;
+        }
+        return boxObj;
       });
 
       state.selectedId = state.boxes[0]?.id || null;
@@ -2192,15 +2658,21 @@ Return ONLY valid JSON matching this exact structure:
     dom.inputApiKey.type = 'password';
     dom.btnToggleKeyVis.textContent = t('showBtn');
 
-    if (['gemini-2.5-flash-lite', 'gemini-2.5-flash'].includes(state.model)) {
+    renderFetchedModelsGroup();
+    const availableValues = Array.from(dom.selectModel.options).map((opt) => opt.value);
+    if (availableValues.includes(state.model) && state.model !== 'custom') {
       dom.selectModel.value = state.model;
       dom.customModelGroup.hidden = true;
-    } else {
+    } else if (state.model === 'custom' || state.customModel) {
       dom.selectModel.value = 'custom';
       dom.customModelGroup.hidden = false;
+    } else {
+      dom.selectModel.value = 'gemini-4-hydrogen';
+      dom.customModelGroup.hidden = true;
     }
     dom.inputCustomModel.value = state.customModel;
     dom.apiTestStatus.textContent = '';
+    dom.modelFetchStatus.hidden = true;
     dom.apiModal.hidden = false;
     dom.inputApiKey.focus();
   }
@@ -2344,7 +2816,7 @@ Return ONLY valid JSON matching this exact structure:
     const syncGlobalStyle = () => {
       state.globalStyle.fontFamily = dom.globalFontFamily.value;
       state.globalStyle.fontSize = clamp(Number(dom.globalFontSize.value) || 18, 8, 140);
-      state.globalStyle.lineHeight = clamp(Number(dom.globalLineHeight.value) || 1.2, 0.8, 2.5);
+      state.globalStyle.lineHeight = clamp(Number(dom.globalLineHeight.value) || 1.12, 0.8, 2.5);
       state.globalStyle.textColor = dom.globalTextColor.value;
       state.globalStyle.strokeWidth = clamp(Number(dom.globalStrokeWidth.value) || 0, 0, 16);
     };
@@ -2465,6 +2937,7 @@ Return ONLY valid JSON matching this exact structure:
       dom.customModelGroup.hidden = dom.selectModel.value !== 'custom';
     });
 
+    dom.btnRefreshModels.addEventListener('click', fetchAvailableModels);
     dom.btnTestApi.addEventListener('click', testApiKey);
 
     dom.btnSaveApi.addEventListener('click', () => {
