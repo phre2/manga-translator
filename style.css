@@ -1307,3 +1307,10 @@ kbd {
     display: none;
   }
 }
+
+#globalUppercase.is-active {
+  background: rgba(59, 130, 246, 0.18);
+  border-color: var(--accent, #3b82f6);
+  color: var(--accent, #3b82f6);
+  font-weight: 700;
+}

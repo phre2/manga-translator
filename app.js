@@ -68,6 +68,7 @@
       fontLabel: 'Font',
       sizeLabel: 'Size',
       lineHeightLabel: 'Line H.',
+      uppercaseLabel: 'Case',
       colorLabel: 'Color',
       strokeLabel: 'Outline',
       cardsEmptyText: 'No text boxes yet. Click "AI Translate", "Try Demo Page", or "+ Add Box" to start editing manually.',
@@ -204,6 +205,7 @@
       fontLabel: 'Font',
       sizeLabel: 'Dim.',
       lineHeightLabel: 'Interl.',
+      uppercaseLabel: 'Maiusc.',
       colorLabel: 'Colore',
       strokeLabel: 'Bordo',
       cardsEmptyText: 'Nessun box presente. Clicca "Traduci con AI", "Prova Pagina Demo" oppure "+ Nuovo Box" per iniziare offline.',
@@ -345,9 +347,10 @@
     globalStyle: {
       fontFamily: 'Comic Neue',
       fontSize: 18,
-      lineHeight: 1.12,
+      lineHeight: 1.08,
       textColor: '#0F172A',
-      strokeWidth: 0
+      strokeWidth: 0,
+      uppercase: true
     }
   };
 
@@ -982,29 +985,64 @@
 
     if (lefts.length < 4) return null;
 
-    // Inscribed safe rectangle using middle 55% height band
-    const spanY = maxY - minY;
-    const bandTop = minY + Math.floor(spanY * 0.22);
-    const bandBot = maxY - Math.floor(spanY * 0.22);
-    const bandRows = lefts.filter((row) => row.py >= bandTop && row.py <= bandBot);
-    const sampleRows = bandRows.length >= 2 ? bandRows : lefts;
+    // Erode clean mask by 1px away from dark ink pixels (luminance <= 215) to keep outlines razor-sharp
+    const erodedMask = new Uint8Array(finalMask);
+    for (let py = 0; py < th; py++) {
+      for (let px = 0; px < tw; px++) {
+        const idx = py * tw + px;
+        if (!finalMask[idx]) continue;
+        const touchesDarkInk =
+          (px > 0 && !finalMask[idx - 1] && !isLightPixel(rx0 + bx0 + px - 1, ry0 + by0 + py)) ||
+          (px < tw - 1 && !finalMask[idx + 1] && !isLightPixel(rx0 + bx0 + px + 1, ry0 + by0 + py)) ||
+          (py > 0 && !finalMask[idx - tw] && !isLightPixel(rx0 + bx0 + px, ry0 + by0 + py - 1)) ||
+          (py < th - 1 && !finalMask[idx + tw] && !isLightPixel(rx0 + bx0 + px, ry0 + by0 + py + 1));
+        if (touchesDarkInk) {
+          erodedMask[idx] = 0;
+        }
+      }
+    }
 
-    const sortedL = sampleRows.map((r) => r.l).sort((a, b) => a - b);
-    const sortedR = sampleRows.map((r) => r.r).sort((a, b) => a - b);
-    const safeL = sortedL[Math.min(sortedL.length - 1, Math.floor(sortedL.length * 0.72))];
-    const safeR = sortedR[Math.max(0, Math.floor(sortedR.length * 0.28))];
+    // Largest-area inscribed rectangle inside the detected light bubble interior (naturally ignores narrow tails)
+    const heights = new Int32Array(tw);
+    const stack = new Int32Array(tw + 1);
+    let bestArea = 0;
+    let bestX0 = 0, bestY0 = 0, bestX1 = tw - 1, bestY1 = th - 1;
 
-    const innerW = Math.max(12, safeR - safeL);
-    const innerH = Math.max(12, spanY);
-    const padInnerX = Math.round(innerW * 0.08);
-    const padInnerY = Math.round(innerH * 0.09);
+    for (let py = 0; py < th; py++) {
+      for (let px = 0; px < tw; px++) {
+        heights[px] = erodedMask[py * tw + px] ? heights[px] + 1 : 0;
+      }
+      let sp = 0;
+      for (let px = 0; px <= tw; px++) {
+        const h = px < tw ? heights[px] : 0;
+        while (sp > 0 && heights[stack[sp - 1]] > h) {
+          const rectH = heights[stack[--sp]];
+          const leftBound = sp > 0 ? stack[sp - 1] + 1 : 0;
+          const rectW = px - leftBound;
+          const area = rectW * rectH;
+          if (area > bestArea) {
+            bestArea = area;
+            bestX0 = leftBound;
+            bestX1 = px - 1;
+            bestY1 = py;
+            bestY0 = py - rectH + 1;
+          }
+        }
+        stack[sp++] = px;
+      }
+    }
 
-    const gxMin = rx0 + bx0 + safeL + padInnerX;
-    const gxMax = rx0 + bx0 + safeR - padInnerX;
-    const gyMin = ry0 + by0 + minY + padInnerY;
-    const gyMax = ry0 + by0 + maxY - padInnerY;
+    const innerW = Math.max(12, bestX1 - bestX0 + 1);
+    const innerH = Math.max(12, bestY1 - bestY0 + 1);
+    const padInnerX = Math.round(innerW * 0.12);
+    const padInnerY = Math.round(innerH * 0.10);
 
-    const safeNormBox = (gxMax > gxMin + 10 && gyMax > gyMin + 10)
+    const gxMin = rx0 + bx0 + bestX0 + padInnerX;
+    const gxMax = rx0 + bx0 + bestX1 - padInnerX;
+    const gyMin = ry0 + by0 + bestY0 + padInnerY;
+    const gyMax = ry0 + by0 + bestY1 - padInnerY;
+
+    const safeNormBox = (bestArea > 0 && gxMax > gxMin + 10 && gyMax > gyMin + 10)
       ? [
           clamp(Math.round((gyMin / H) * 1000), 0, 980),
           clamp(Math.round((gxMin / W) * 1000), 0, 980),
@@ -1018,7 +1056,7 @@
       gy: ry0 + by0,
       tw,
       th,
-      finalMask,
+      finalMask: erodedMask,
       safeNormBox
     };
   }
@@ -1096,7 +1134,7 @@
     ctx.closePath();
   }
 
-  function wrapLines(ctx, text, maxWidth) {
+  function wrapLines(ctx, text, maxWidth, allowWordBreak = true) {
     const paragraphs = String(text || '').split('\n');
     const lines = [];
     let hadWordBreak = false;
@@ -1123,8 +1161,8 @@
           current = '';
         }
 
-        // Only split a single word if the word itself exceeds the entire box width
-        if (ctx.measureText(word).width > maxWidth && word.length > 2) {
+        // Only split a single word if the word itself exceeds the entire box width and breaking is allowed
+        if (allowWordBreak && ctx.measureText(word).width > maxWidth && word.length > 2) {
           hadWordBreak = true;
           let chunk = '';
           for (const ch of word) {
@@ -1137,6 +1175,9 @@
           }
           current = chunk;
         } else {
+          if (ctx.measureText(word).width > maxWidth) {
+            hadWordBreak = true;
+          }
           current = word;
         }
       }
@@ -1212,36 +1253,51 @@
       // 2. Typeset Translated Text (with Auto-Fit & Word-Boundary Wrapping)
       if (item.showText && item.translatedText && item.translatedText.trim()) {
         ctx2d.save();
-        const fontWeight = item.type === 'sfx' || item.fontFamily === 'Bangers' ? '700' : '600';
+        const fontWeight = item.type === 'sfx' || item.fontFamily === 'Bangers' || item.fontFamily === 'Comic Neue' || !item.fontFamily ? '700' : '600';
         const fontStyle = item.type === 'thought' ? 'italic' : 'normal';
-        const lineHeightRatio = clamp(Number(item.lineHeight) || 1.12, 0.8, 2.5);
+        const lineHeightRatio = clamp(Number(item.lineHeight) || 1.08, 0.8, 2.5);
         const padX = Math.max(6, w * 0.07);
         const padY = Math.max(4, h * 0.07);
         const maxWidth = Math.max(16, w - padX * 2);
         const maxHeight = Math.max(14, h - padY * 2);
 
-        const displayText = item.type === 'sfx' ? item.translatedText.toUpperCase() : item.translatedText;
-        let fontSize = Math.max(10, Number(item.fontSize) || 18);
+        const defaultUpper = item.type === 'sfx' || item.type === 'dialogue' || item.type === 'thought' || item.type === 'narration';
+        const isUpper = item.uppercase !== undefined ? item.uppercase : (defaultUpper ? state.globalStyle.uppercase : false);
+        const displayText = isUpper ? item.translatedText.toUpperCase() : item.translatedText;
+        const minFontSize = 7;
+        let fontSize = Math.max(minFontSize, Number(item.fontSize) || 18);
         let wrapped = null;
 
         if (item.autoFit !== false) {
-          for (let trySize = fontSize; trySize >= 10; trySize--) {
+          const words = displayText.split(/\s+/).filter(Boolean);
+          for (let trySize = fontSize; trySize >= minFontSize; trySize -= 0.5) {
             ctx2d.font = `${fontStyle} ${fontWeight} ${trySize}px "${item.fontFamily || 'Comic Neue'}", sans-serif`;
-            const attempt = wrapLines(ctx2d, displayText, maxWidth);
+
+            let maxWordWidth = 0;
+            for (let wi = 0; wi < words.length; wi++) {
+              const ww = ctx2d.measureText(words[wi]).width;
+              if (ww > maxWordWidth) maxWordWidth = ww;
+            }
+            if (maxWordWidth > maxWidth && trySize > minFontSize) {
+              continue;
+            }
+
+            const attempt = wrapLines(ctx2d, displayText, maxWidth, trySize <= minFontSize);
             const totalH = attempt.lines.length * trySize * lineHeightRatio;
             if (!attempt.hadWordBreak && totalH <= maxHeight) {
               fontSize = trySize;
               wrapped = attempt;
               break;
             }
-            if (trySize === 10) {
-              fontSize = 10;
+            if (trySize <= minFontSize) {
+              fontSize = minFontSize;
               wrapped = attempt;
+              break;
             }
           }
         } else {
           ctx2d.font = `${fontStyle} ${fontWeight} ${fontSize}px "${item.fontFamily || 'Comic Neue'}", sans-serif`;
-          wrapped = wrapLines(ctx2d, displayText, maxWidth);
+          wrapped = wrapLines(ctx2d, displayText, maxWidth, true);
         }
 
         ctx2d.font = `${fontStyle} ${fontWeight} ${fontSize}px "${item.fontFamily || 'Comic Neue'}", sans-serif`;
@@ -1691,7 +1747,20 @@
       });
       autoFitLabel.append(autoFitChk, document.createTextNode(t('autoFitLabel')));
 
-      togglesRow.append(cleanLabel, showLabel, autoFitLabel);
+      const upperLabel = document.createElement('label');
+      upperLabel.className = 'check-label';
+      const upperChk = document.createElement('input');
+      upperChk.type = 'checkbox';
+      const defaultUpper = item.type === 'sfx' || item.type === 'dialogue' || item.type === 'thought' || item.type === 'narration';
+      upperChk.checked = item.uppercase !== undefined ? item.uppercase : (defaultUpper ? state.globalStyle.uppercase : false);
+      upperChk.addEventListener('change', () => {
+        pushHistory();
+        item.uppercase = upperChk.checked;
+        renderCanvas();
+      });
+      upperLabel.append(upperChk, document.createTextNode('AA'));
+
+      togglesRow.append(cleanLabel, showLabel, autoFitLabel, upperLabel);
 
       // Per-bubble Typography Controls
       const styleRow = document.createElement('div');
@@ -2816,12 +2885,30 @@ Return ONLY valid JSON matching this exact structure:
     const syncGlobalStyle = () => {
       state.globalStyle.fontFamily = dom.globalFontFamily.value;
       state.globalStyle.fontSize = clamp(Number(dom.globalFontSize.value) || 18, 8, 140);
-      state.globalStyle.lineHeight = clamp(Number(dom.globalLineHeight.value) || 1.12, 0.8, 2.5);
+      state.globalStyle.lineHeight = clamp(Number(dom.globalLineHeight.value) || 1.08, 0.8, 2.5);
       state.globalStyle.textColor = dom.globalTextColor.value;
       state.globalStyle.strokeWidth = clamp(Number(dom.globalStrokeWidth.value) || 0, 0, 16);
     };
     [dom.globalFontFamily, dom.globalFontSize, dom.globalLineHeight, dom.globalTextColor, dom.globalStrokeWidth]
       .forEach((el) => el.addEventListener('input', syncGlobalStyle));
+
+    const globalUpperBtn = document.getElementById('globalUppercase');
+    if (globalUpperBtn) {
+      globalUpperBtn.addEventListener('click', () => {
+        state.globalStyle.uppercase = !state.globalStyle.uppercase;
+        globalUpperBtn.classList.toggle('is-active', state.globalStyle.uppercase);
+        globalUpperBtn.setAttribute('aria-pressed', String(state.globalStyle.uppercase));
+        globalUpperBtn.textContent = state.globalStyle.uppercase ? 'AA' : 'Aa';
+        if (state.boxes.length) {
+          pushHistory();
+          state.boxes.forEach((b) => {
+            b.uppercase = state.globalStyle.uppercase;
+          });
+          renderCards();
+          renderCanvas();
+        }
+      });
+    }
 
     dom.btnApplyGlobalStyle.addEventListener('click', () => {
       syncGlobalStyle();
@@ -2833,6 +2920,7 @@ Return ONLY valid JSON matching this exact structure:
         b.lineHeight = state.globalStyle.lineHeight;
         b.textColor = state.globalStyle.textColor;
         b.strokeWidth = state.globalStyle.strokeWidth;
+        b.uppercase = state.globalStyle.uppercase;
       });
       renderCanvas();
       renderCards();
