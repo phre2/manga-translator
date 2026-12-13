@@ -1,0 +1,30 @@
+# Scanlate Studio
+
+**Context-Aware Manga & Comic Page Translator**
+
+A lightweight, zero-backend, client-side web application for **manga & comic page translation, bubble cleaning, and typesetting**. Built with pure HTML5, CSS3, and vanilla ES6+ JavaScript for instant static hosting on GitHub Pages.
+
+## Features
+
+- **Zero Build & Zero Backend:** Open `index.html` locally or host on GitHub Pages — no Node.js, npm, or server required.
+- **Three Operating Modes:**
+  1. **Context-Aware AI Translation (BYOK):** Bring your own free [Google AI Studio Gemini API key](https://aistudio.google.com/apikey) (stored strictly in `localStorage`). Sends the page image, reading direction (`RTL Manga` / `LTR Comic`), Series Context & Character Glossary, and Previous Page Summary in a single structured `generateContent` request (`gemini-2.5-flash-lite` default, `gemini-2.5-flash`, or custom model ID).
+  2. **Instant Demo Mode:** Click **Try Demo Page** in the top bar to procedurally generate a 3-panel black-and-white manga page with pre-analyzed bounding boxes and translations in English/Italian.
+  3. **100% Offline Manual Editor:** Upload (`PNG`, `JPG`, `WEBP`), drag & drop, or paste (`Ctrl+V`) any page, then manually add, move, resize, clean bubbles, typeset text, and export without an API key.
+- **WYSIWYG Bubble Cleaning & Typesetting:** Automatic perimeter background color sampling with smooth elliptical/rounded masking, plus global & per-bubble controls (`Comic Neue`, `Bangers`, `Noto Sans`, font size, line height, color, outline stroke).
+- **Dual Theme & Bilingual UI:** Switch between **Clean White** and **AMOLED Dark** themes, and **EN / IT** interface languages (persisted in `localStorage`).
+- **Series Continuity:** Save character speech styles, pronouns, honorifics, and recurring terms as `.json` presets, with automatic Previous Page Dialogue Summary carry-over.
+
+## Keyboard Shortcuts
+
+- `Ctrl+V` — Paste image from clipboard
+- `Space + Drag` or `Middle-Click Drag` — Pan canvas
+- `Mouse Wheel` — Zoom to cursor
+- `Ctrl+Z` — Undo bounding box / bubble changes
+- `Delete` / `Backspace` — Remove selected box
+
+## Static Deployment (GitHub Pages)
+
+1. Push `index.html`, `style.css`, `app.js`, and `README.md` to a GitHub repository.
+2. Go to **Settings → Pages** and select your branch (`main`) and root (`/`).
+3. Open your GitHub Pages URL — everything runs directly in the browser.

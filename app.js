@@ -1,0 +1,2550 @@
+/* ==========================================================================
+   Scanlate Studio — Zero-Backend Manga & Comic Translator & Typesetter
+   Pure Vanilla ES6+ JavaScript
+   ========================================================================== */
+
+(() => {
+  'use strict';
+
+  // ------------------------------------------------------------------------
+  // 1. Internationalization (EN / IT)
+  // ------------------------------------------------------------------------
+  const I18N = {
+    en: {
+      brandSubtitle: 'Context-Aware Manga & Comic Page Translator',
+      uploadBtn: 'Upload Image',
+      uploadTooltip: 'Upload PNG, JPG, or WEBP page (or drag & drop / Ctrl+V)',
+      demoBtn: 'Try Demo Page',
+      demoTooltip: 'Load a procedural 3-panel sample manga page with pre-analyzed bubbles',
+      aiTranslateBtn: 'AI Translate',
+      aiTranslateTooltip: 'Detect, order, and translate all bubbles using your Gemini API key',
+      dirRtl: 'RTL Manga',
+      dirRtlTooltip: 'Right-to-Left reading order (Japanese Manga)',
+      dirLtr: 'LTR Comic',
+      dirLtrTooltip: 'Left-to-Right reading order (Western Comics)',
+      langPairTooltip: 'Source language to Target translation language',
+      langJapanese: 'Japanese',
+      langEnglish: 'English',
+      langKorean: 'Korean',
+      langChinese: 'Chinese',
+      langItalian: 'Italian',
+      langSpanish: 'Spanish',
+      langFrench: 'French',
+      langGerman: 'German',
+      themeCleanWhite: 'Clean White',
+      themeAmoledDark: 'AMOLED Dark',
+      themeTooltip: 'Toggle Clean White / AMOLED Dark theme',
+      apiSettingsBtn: 'API Key',
+      apiSettingsTooltip: 'Configure Google Gemini API Key (BYOK)',
+      exportBtn: 'Export',
+      exportTooltip: 'Export final cleaned & typeset page',
+      exportPng: 'Export PNG (Lossless)',
+      exportJpg: 'Export JPG (92% Quality)',
+      addBoxBtn: 'Add Box',
+      addBoxTooltip: 'Manually add a new text box (Offline Mode)',
+      undoBtn: 'Undo',
+      undoTooltip: 'Undo last box edit (Ctrl+Z)',
+      deleteBtn: 'Delete',
+      deleteBoxTooltip: 'Delete selected box (Delete key)',
+      showBoxesLabel: 'Boxes',
+      showBoxesTooltip: 'Toggle interactive bounding box overlay',
+      zoomOutTooltip: 'Zoom out',
+      zoomInTooltip: 'Zoom in',
+      fitBtn: 'Fit',
+      fitTooltip: 'Fit page to viewport',
+      emptyTitle: 'Load a Manga or Comic Page',
+      emptyDesc: 'Drop a PNG/JPG/WEBP page here, paste from clipboard (Ctrl+V), upload a file, or try the instant demo page with zero setup.',
+      hintPaste: 'Paste',
+      hintPan: 'Pan',
+      hintZoom: 'Zoom',
+      hintUndo: 'Undo',
+      aiLoadingTitle: 'Analyzing page with Gemini...',
+      aiLoadingSub: 'Detecting bubbles, reading order, and context-aware translations',
+      tabTranslations: 'Translations',
+      tabContext: 'Series Context',
+      globalStyleTitle: 'Global Typesetting Defaults',
+      applyAllBtn: 'Apply to All',
+      applyAllTooltip: 'Apply these typography settings to every box on the page',
+      fontLabel: 'Font',
+      sizeLabel: 'Size',
+      lineHeightLabel: 'Line H.',
+      colorLabel: 'Color',
+      strokeLabel: 'Outline',
+      cardsEmptyText: 'No text boxes yet. Click "AI Translate", "Try Demo Page", or "+ Add Box" to start editing manually.',
+      importContextBtn: 'Import .JSON',
+      exportContextBtn: 'Export .JSON',
+      seriesTitleLabel: 'Series Title',
+      seriesTitlePlaceholder: 'e.g. Cyberpunk Ronin',
+      toneNotesLabel: 'Genre / Era / Tone Notes',
+      toneNotesPlaceholder: 'e.g. Gritty sci-fi noir, formal samurai speech for elders, casual slang for teens.',
+      glossaryLabel: 'Character Glossary (Name & Speech Style / Pronouns / Honorifics)',
+      addCharBtn: '+ Add',
+      recurringTermsLabel: 'Recurring Terms & Catchphrases',
+      recurringTermsPlaceholder: 'e.g. 先輩 (Senpai) = keep Senpai; 霊力 = Spirit Energy',
+      prevSummaryLabel: 'Previous Page Dialogue Summary (Auto-Memory)',
+      editMemoryBtn: 'Edit',
+      lockMemoryBtn: 'Lock',
+      clearMemoryBtn: 'Clear Memory',
+      prevSummaryPlaceholder: 'Automatically populated after AI page translation and carried into the next page for narrative continuity.',
+      apiModalTitle: 'Gemini API Settings (BYOK)',
+      apiKeyLabel: 'Google AI Studio API Key',
+      apiKeyPlaceholder: 'AIzaSy...',
+      showBtn: 'Show',
+      hideBtn: 'Hide',
+      apiKeyPrivacyNote: "Stored locally in your browser's localStorage only. Sent directly to generativelanguage.googleapis.com.",
+      modelSelectLabel: 'Gemini Model',
+      modelLite: 'gemini-2.5-flash-lite (Fast default, ~500 pages/day free tier)',
+      modelFlash: 'gemini-2.5-flash (Higher accuracy for dense/complex pages)',
+      modelCustom: 'Custom Model ID...',
+      customModelLabel: 'Custom Model ID',
+      testApiBtn: 'Test API Key',
+      guideSummary: 'How to get a free Gemini API key in 30 seconds',
+      guideStep1: 'Open Google AI Studio and sign in with a Google account:',
+      guideStep2: 'Click "Create API key" (no credit card required for the free tier).',
+      guideStep3: 'Copy the key and paste it above. Free tier quotas allow hundreds of page requests per day with gemini-2.5-flash-lite.',
+      guidePrivacy: "Privacy note: This app has zero backend. Your key and images never touch any third-party server — requests go strictly from your browser to Google's official API.",
+      removeKeyBtn: 'Remove Key',
+      cancelBtn: 'Cancel',
+      saveBtn: 'Save Settings',
+      // Dynamic labels
+      noPageLoaded: 'No page loaded',
+      typeDialogue: 'Dialogue',
+      typeThought: 'Thought',
+      typeNarration: 'Narration',
+      typeSfx: 'SFX',
+      originalLabel: 'Original Transcription',
+      translationLabel: 'Translation (Live Preview)',
+      cleanBubbleLabel: 'Clean Bubble',
+      showTextLabel: 'Show Text',
+      charNamePlaceholder: 'Character name',
+      charStylePlaceholder: 'Speech style, pronouns, honorifics...',
+      // Toasts & Messages
+      toastDemoLoaded: 'Demo manga page loaded. Select any box or toggle Clean Bubble!',
+      toastImageLoaded: 'Page loaded cleanly.',
+      toastNoImage: 'Load a manga or comic page first.',
+      toastNoApiKey: 'Please configure your free Gemini API key first.',
+      toastApiSaved: 'API settings saved locally.',
+      toastApiRemoved: 'API key removed from localStorage.',
+      toastTestingApi: 'Testing API key...',
+      toastApiTestOk: 'API key valid and connected!',
+      toastAiDone: 'AI translation complete: {n} boxes detected.',
+      toastAppliedAll: 'Global typography applied to all boxes.',
+      toastMemoryCleared: 'Previous page summary cleared.',
+      toastContextExported: 'Series context exported as JSON.',
+      toastContextImported: 'Series context imported.',
+      toastInvalidJson: 'Invalid JSON context file.',
+      toastExported: 'Exported {fmt} page.',
+      errInvalidKey: 'Invalid or unauthorized Gemini API key (HTTP {code}). Check API Settings.',
+      errRateLimit: 'Rate limit reached (HTTP 429). Wait a moment or switch to gemini-2.5-flash-lite.',
+      errModelNotFound: 'Model "{model}" not found (HTTP 404). Check Model ID in API Settings.',
+      errBadJson: 'Gemini returned malformed JSON. Partial/raw recovery failed — please retry.',
+      errNetwork: 'Network error contacting Google Gemini API. Check your connection.'
+    },
+    it: {
+      brandSubtitle: 'Traduttore Contestuale di Tavole Manga e Fumetti',
+      uploadBtn: 'Carica Immagine',
+      uploadTooltip: 'Carica una pagina PNG, JPG o WEBP (o trascina / Ctrl+V)',
+      demoBtn: 'Prova Pagina Demo',
+      demoTooltip: 'Genera una pagina manga di esempio a 3 vignette con nuvolette già analizzate',
+      aiTranslateBtn: 'Traduci con AI',
+      aiTranslateTooltip: 'Rileva, ordina e traduci tutti i testi usando la tua chiave Gemini API',
+      dirRtl: 'RTL Manga',
+      dirRtlTooltip: 'Ordine di lettura da Destra a Sinistra (Manga giapponesi)',
+      dirLtr: 'LTR Comic',
+      dirLtrTooltip: 'Ordine di lettura da Sinistra a Destra (Fumetti occidentali)',
+      langPairTooltip: 'Lingua di origine e lingua di destinazione',
+      langJapanese: 'Giapponese',
+      langEnglish: 'Inglese',
+      langKorean: 'Coreano',
+      langChinese: 'Cinese',
+      langItalian: 'Italiano',
+      langSpanish: 'Spagnolo',
+      langFrench: 'Francese',
+      langGerman: 'Tedesco',
+      themeCleanWhite: 'Clean White',
+      themeAmoledDark: 'AMOLED Dark',
+      themeTooltip: 'Alterna tema Clean White / AMOLED Dark',
+      apiSettingsBtn: 'Chiave API',
+      apiSettingsTooltip: 'Configura la chiave Google Gemini API (BYOK)',
+      exportBtn: 'Esporta',
+      exportTooltip: 'Esporta la pagina finale pulita e impaginata',
+      exportPng: 'Esporta PNG (Senza perdita)',
+      exportJpg: 'Esporta JPG (Qualità 92%)',
+      addBoxBtn: 'Nuovo Box',
+      addBoxTooltip: 'Aggiungi manualmente un box di testo (Modalità Offline)',
+      undoBtn: 'Annulla',
+      undoTooltip: 'Annulla ultima modifica ai box (Ctrl+Z)',
+      deleteBtn: 'Elimina',
+      deleteBoxTooltip: 'Elimina il box selezionato (tasto Canc)',
+      showBoxesLabel: 'Box',
+      showBoxesTooltip: 'Mostra/nascondi i riquadri interattivi',
+      zoomOutTooltip: 'Riduci zoom',
+      zoomInTooltip: 'Aumenta zoom',
+      fitBtn: 'Adatta',
+      fitTooltip: 'Adatta la pagina alla finestra',
+      emptyTitle: 'Carica una Pagina Manga o Fumetto',
+      emptyDesc: 'Trascina qui un file PNG/JPG/WEBP, incolla dagli appunti (Ctrl+V), carica un file oppure prova subito la pagina demo senza configurazione.',
+      hintPaste: 'Incolla',
+      hintPan: 'Sposta',
+      hintZoom: 'Zoom',
+      hintUndo: 'Annulla',
+      aiLoadingTitle: 'Analisi pagina con Gemini in corso...',
+      aiLoadingSub: 'Rilevamento nuvolette, ordine di lettura e traduzione contestuale',
+      tabTranslations: 'Traduzioni',
+      tabContext: 'Contesto Serie',
+      globalStyleTitle: 'Stile Tipografico Globale',
+      applyAllBtn: 'Applica a Tutti',
+      applyAllTooltip: 'Applica queste impostazioni tipografiche a tutti i box della pagina',
+      fontLabel: 'Font',
+      sizeLabel: 'Dim.',
+      lineHeightLabel: 'Interl.',
+      colorLabel: 'Colore',
+      strokeLabel: 'Bordo',
+      cardsEmptyText: 'Nessun box presente. Clicca "Traduci con AI", "Prova Pagina Demo" oppure "+ Nuovo Box" per iniziare offline.',
+      importContextBtn: 'Importa .JSON',
+      exportContextBtn: 'Esporta .JSON',
+      seriesTitleLabel: 'Titolo Serie',
+      seriesTitlePlaceholder: 'es. Cyberpunk Ronin',
+      toneNotesLabel: 'Genere / Epoca / Note di Tono',
+      toneNotesPlaceholder: 'es. Noir sci-fi cupo, linguaggio formale per gli anziani, gergo giovanile per i ragazzi.',
+      glossaryLabel: 'Glossario Personaggi (Nome & Stile / Pronomi / Onorifici)',
+      addCharBtn: '+ Aggiungi',
+      recurringTermsLabel: 'Termini Ricorrenti & Modi di Dire',
+      recurringTermsPlaceholder: 'es. 先輩 (Senpai) = mantieni Senpai; 霊力 = Energia Spirituale',
+      prevSummaryLabel: 'Riassunto Pagina Precedente (Memoria Automatica)',
+      editMemoryBtn: 'Modifica',
+      lockMemoryBtn: 'Blocca',
+      clearMemoryBtn: 'Svuota Memoria',
+      prevSummaryPlaceholder: 'Compilato automaticamente dopo la traduzione AI e passato alla pagina successiva per continuità narrativa.',
+      apiModalTitle: 'Impostazioni Gemini API (BYOK)',
+      apiKeyLabel: 'Chiave API Google AI Studio',
+      apiKeyPlaceholder: 'AIzaSy...',
+      showBtn: 'Mostra',
+      hideBtn: 'Nascondi',
+      apiKeyPrivacyNote: 'Salvata solo nel localStorage del browser. Inviata esclusivamente a generativelanguage.googleapis.com.',
+      modelSelectLabel: 'Modello Gemini',
+      modelLite: 'gemini-2.5-flash-lite (Predefinito veloce, ~500 pag/giorno gratis)',
+      modelFlash: 'gemini-2.5-flash (Massima precisione per pagine complesse)',
+      modelCustom: 'ID Modello Personalizzato...',
+      customModelLabel: 'ID Modello Personalizzato',
+      testApiBtn: 'Testa Chiave API',
+      guideSummary: 'Come ottenere una chiave Gemini API gratuita in 30 secondi',
+      guideStep1: 'Apri Google AI Studio e accedi con un account Google:',
+      guideStep2: 'Clicca su "Create API key" (nessuna carta di credito richiesta per il piano gratuito).',
+      guideStep3: 'Copia la chiave e incollala qui sopra. La quota gratuita consente centinaia di richieste al giorno con gemini-2.5-flash-lite.',
+      guidePrivacy: 'Nota sulla privacy: questa app non ha alcun backend. La tua chiave e le immagini non passano mai da server terzi: le richieste vanno direttamente dal browser alle API ufficiali Google.',
+      removeKeyBtn: 'Rimuovi Chiave',
+      cancelBtn: 'Annulla',
+      saveBtn: 'Salva Impostazioni',
+      noPageLoaded: 'Nessuna pagina caricata',
+      typeDialogue: 'Dialogo',
+      typeThought: 'Pensiero',
+      typeNarration: 'Narrazione',
+      typeSfx: 'SFX',
+      originalLabel: 'Trascrizione Originale',
+      translationLabel: 'Traduzione (Anteprima Live)',
+      cleanBubbleLabel: 'Pulisci Nuvola',
+      showTextLabel: 'Mostra Testo',
+      charNamePlaceholder: 'Nome personaggio',
+      charStylePlaceholder: 'Stile di linguaggio, pronomi, onorifici...',
+      toastDemoLoaded: 'Pagina manga demo caricata. Seleziona un box o prova "Pulisci Nuvola"!',
+      toastImageLoaded: 'Pagina caricata correttamente.',
+      toastNoImage: 'Carica prima una pagina manga o fumetto.',
+      toastNoApiKey: 'Configura prima la tua chiave API Gemini gratuita.',
+      toastApiSaved: 'Impostazioni API salvate localmente.',
+      toastApiRemoved: 'Chiave API rimossa dal localStorage.',
+      toastTestingApi: 'Verifica della chiave API in corso...',
+      toastApiTestOk: 'Chiave API valida e connessa!',
+      toastAiDone: 'Traduzione AI completata: {n} box rilevati.',
+      toastAppliedAll: 'Stile tipografico globale applicato a tutti i box.',
+      toastMemoryCleared: 'Memoria della pagina precedente svuotata.',
+      toastContextExported: 'Contesto serie esportato in JSON.',
+      toastContextImported: 'Contesto serie importato.',
+      toastInvalidJson: 'File JSON del contesto non valido.',
+      toastExported: 'Pagina esportata in {fmt}.',
+      errInvalidKey: 'Chiave API Gemini non valida o non autorizzata (HTTP {code}). Controlla le impostazioni.',
+      errRateLimit: 'Limite di richieste raggiunto (HTTP 429). Attendi un momento o usa gemini-2.5-flash-lite.',
+      errModelNotFound: 'Modello "{model}" non trovato (HTTP 404). Verifica l’ID modello nelle impostazioni.',
+      errBadJson: 'Gemini ha restituito un JSON non valido. Riprova.',
+      errNetwork: 'Errore di rete nella connessione alle API Google Gemini.'
+    }
+  };
+
+  // ------------------------------------------------------------------------
+  // 2. Storage Keys & Persistent Preferences
+  // ------------------------------------------------------------------------
+  const STORAGE_KEYS = {
+    THEME: 'scanlate_studio_theme',
+    UI_LANG: 'scanlate_studio_ui_lang',
+    API_KEY: 'scanlate_studio_gemini_key',
+    MODEL: 'scanlate_studio_gemini_model',
+    CUSTOM_MODEL: 'scanlate_studio_gemini_custom_model',
+    CONTEXT: 'scanlate_studio_series_context',
+    READING_DIR: 'scanlate_studio_reading_dir',
+    SOURCE_LANG: 'scanlate_studio_source_lang',
+    TARGET_LANG: 'scanlate_studio_target_lang'
+  };
+
+  const DEFAULT_CONTEXT = {
+    seriesTitle: '',
+    toneNotes: '',
+    glossary: [{ name: '', style: '' }],
+    recurringTerms: '',
+    previousSummary: ''
+  };
+
+  // ------------------------------------------------------------------------
+  // 3. Application State
+  // ------------------------------------------------------------------------
+  const state = {
+    uiLang: localStorage.getItem(STORAGE_KEYS.UI_LANG) || 'en',
+    theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
+    readingDir: localStorage.getItem(STORAGE_KEYS.READING_DIR) || 'rtl',
+    sourceLang: localStorage.getItem(STORAGE_KEYS.SOURCE_LANG) || 'Japanese',
+    targetLang: localStorage.getItem(STORAGE_KEYS.TARGET_LANG) || 'Italian',
+
+    apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || '',
+    model: localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-2.5-flash-lite',
+    customModel: localStorage.getItem(STORAGE_KEYS.CUSTOM_MODEL) || '',
+
+    context: loadSavedContext(),
+
+    image: null,
+    imageWidth: 0,
+    imageHeight: 0,
+    imageName: '',
+    imageMimeType: 'image/png',
+    imageDataUrl: '',
+    isDemo: false,
+
+    boxes: [],
+    selectedId: null,
+    showBoxes: true,
+    history: [],
+
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+    spaceDown: false,
+
+    globalStyle: {
+      fontFamily: 'Comic Neue',
+      fontSize: 18,
+      lineHeight: 1.2,
+      textColor: '#0F172A',
+      strokeWidth: 0
+    }
+  };
+
+  // ------------------------------------------------------------------------
+  // 4. DOM References
+  // ------------------------------------------------------------------------
+  const dom = {
+    fileInput: document.getElementById('fileInput'),
+    btnUpload: document.getElementById('btnUpload'),
+    btnEmptyUpload: document.getElementById('btnEmptyUpload'),
+    btnDemo: document.getElementById('btnDemo'),
+    btnEmptyDemo: document.getElementById('btnEmptyDemo'),
+    btnTranslateAI: document.getElementById('btnTranslateAI'),
+
+    readingDirToggle: document.getElementById('readingDirToggle'),
+    sourceLang: document.getElementById('sourceLang'),
+    targetLang: document.getElementById('targetLang'),
+    uiLangToggle: document.getElementById('uiLangToggle'),
+
+    btnTheme: document.getElementById('btnTheme'),
+    themeIconSun: document.getElementById('themeIconSun'),
+    themeIconMoon: document.getElementById('themeIconMoon'),
+    themeLabel: document.getElementById('themeLabel'),
+
+    btnApiSettings: document.getElementById('btnApiSettings'),
+    apiStatusDot: document.getElementById('apiStatusDot'),
+
+    exportDropdown: document.getElementById('exportDropdown'),
+    btnExportMenu: document.getElementById('btnExportMenu'),
+    exportMenu: document.getElementById('exportMenu'),
+
+    btnAddBox: document.getElementById('btnAddBox'),
+    btnUndo: document.getElementById('btnUndo'),
+    btnDeleteSelected: document.getElementById('btnDeleteSelected'),
+    chkShowBoxes: document.getElementById('chkShowBoxes'),
+    pageMeta: document.getElementById('pageMeta'),
+    btnZoomOut: document.getElementById('btnZoomOut'),
+    btnZoomIn: document.getElementById('btnZoomIn'),
+    btnZoomFit: document.getElementById('btnZoomFit'),
+    zoomReadout: document.getElementById('zoomReadout'),
+
+    canvasViewport: document.getElementById('canvasViewport'),
+    emptyState: document.getElementById('emptyState'),
+    canvasStage: document.getElementById('canvasStage'),
+    pageCanvas: document.getElementById('pageCanvas'),
+    boxOverlay: document.getElementById('boxOverlay'),
+    aiLoadingOverlay: document.getElementById('aiLoadingOverlay'),
+
+    tabBtnTranslations: document.getElementById('tabBtnTranslations'),
+    tabBtnContext: document.getElementById('tabBtnContext'),
+    tabTranslations: document.getElementById('tabTranslations'),
+    tabContext: document.getElementById('tabContext'),
+    bubbleCountBadge: document.getElementById('bubbleCountBadge'),
+
+    globalFontFamily: document.getElementById('globalFontFamily'),
+    globalFontSize: document.getElementById('globalFontSize'),
+    globalLineHeight: document.getElementById('globalLineHeight'),
+    globalTextColor: document.getElementById('globalTextColor'),
+    globalStrokeWidth: document.getElementById('globalStrokeWidth'),
+    btnApplyGlobalStyle: document.getElementById('btnApplyGlobalStyle'),
+
+    cardsList: document.getElementById('cardsList'),
+    cardsEmpty: document.getElementById('cardsEmpty'),
+
+    contextImportInput: document.getElementById('contextImportInput'),
+    btnImportContext: document.getElementById('btnImportContext'),
+    btnExportContext: document.getElementById('btnExportContext'),
+    ctxSeriesTitle: document.getElementById('ctxSeriesTitle'),
+    ctxToneNotes: document.getElementById('ctxToneNotes'),
+    glossaryList: document.getElementById('glossaryList'),
+    btnAddCharacter: document.getElementById('btnAddCharacter'),
+    ctxRecurringTerms: document.getElementById('ctxRecurringTerms'),
+    ctxPrevSummary: document.getElementById('ctxPrevSummary'),
+    btnToggleEditSummary: document.getElementById('btnToggleEditSummary'),
+    btnClearMemory: document.getElementById('btnClearMemory'),
+
+    apiModal: document.getElementById('apiModal'),
+    btnCloseModal: document.getElementById('btnCloseModal'),
+    btnCancelModal: document.getElementById('btnCancelModal'),
+    btnSaveApi: document.getElementById('btnSaveApi'),
+    btnClearApiKey: document.getElementById('btnClearApiKey'),
+    inputApiKey: document.getElementById('inputApiKey'),
+    btnToggleKeyVis: document.getElementById('btnToggleKeyVis'),
+    selectModel: document.getElementById('selectModel'),
+    customModelGroup: document.getElementById('customModelGroup'),
+    inputCustomModel: document.getElementById('inputCustomModel'),
+    btnTestApi: document.getElementById('btnTestApi'),
+    apiTestStatus: document.getElementById('apiTestStatus'),
+
+    toastContainer: document.getElementById('toastContainer')
+  };
+
+  const ctx2d = dom.pageCanvas.getContext('2d', { willReadFrequently: true });
+
+  // ------------------------------------------------------------------------
+  // 5. Helpers: i18n, Toast, Clone, IDs, Storage
+  // ------------------------------------------------------------------------
+  function t(key, vars = {}) {
+    const dict = I18N[state.uiLang] || I18N.en;
+    let str = dict[key] ?? I18N.en[key] ?? key;
+    for (const [k, v] of Object.entries(vars)) {
+      str = str.replaceAll(`{${k}}`, String(v));
+    }
+    return str;
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = state.uiLang;
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-title');
+      if (key) el.title = t(key);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.placeholder = t(key);
+    });
+    updateThemeUI();
+    updatePageMeta();
+    dom.btnToggleEditSummary.textContent = dom.ctxPrevSummary.readOnly ? t('editMemoryBtn') : t('lockMemoryBtn');
+    renderCards();
+    renderGlossary();
+  }
+
+  function showToast(message, type = 'info', durationMs = 3500) {
+    const el = document.createElement('div');
+    el.className = `toast ${type}`;
+    el.textContent = message;
+    dom.toastContainer.appendChild(el);
+    setTimeout(() => {
+      el.remove();
+    }, durationMs);
+  }
+
+  function uid() {
+    return 'bx_' + Math.random().toString(36).slice(2, 9);
+  }
+
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function loadSavedContext() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.CONTEXT);
+      if (!raw) return deepClone(DEFAULT_CONTEXT);
+      const parsed = JSON.parse(raw);
+      return {
+        seriesTitle: String(parsed.seriesTitle || ''),
+        toneNotes: String(parsed.toneNotes || ''),
+        glossary: Array.isArray(parsed.glossary) && parsed.glossary.length
+          ? parsed.glossary.map((g) => ({ name: String(g.name || ''), style: String(g.style || '') }))
+          : [{ name: '', style: '' }],
+        recurringTerms: String(parsed.recurringTerms || ''),
+        previousSummary: String(parsed.previousSummary || '')
+      };
+    } catch {
+      return deepClone(DEFAULT_CONTEXT);
+    }
+  }
+
+  function persistContext() {
+    try {
+      localStorage.setItem(STORAGE_KEYS.CONTEXT, JSON.stringify(state.context));
+    } catch {
+      // Ignore quota errors
+    }
+  }
+
+  function getActiveModel() {
+    if (state.model === 'custom') {
+      return state.customModel.trim() || 'gemini-2.5-flash-lite';
+    }
+    return state.model || 'gemini-2.5-flash-lite';
+  }
+
+  // ------------------------------------------------------------------------
+  // 6. Theme & UI Language & Topbar Controls
+  // ------------------------------------------------------------------------
+  function updateThemeUI() {
+    document.documentElement.setAttribute('data-theme', state.theme);
+    const isAmoled = state.theme === 'amoled';
+    dom.themeIconSun.hidden = isAmoled;
+    dom.themeIconMoon.hidden = !isAmoled;
+    dom.themeLabel.textContent = isAmoled ? t('themeAmoledDark') : t('themeCleanWhite');
+  }
+
+  function toggleTheme() {
+    state.theme = state.theme === 'light' ? 'amoled' : 'light';
+    localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
+    updateThemeUI();
+  }
+
+  function setUiLang(lang) {
+    state.uiLang = lang === 'it' ? 'it' : 'en';
+    localStorage.setItem(STORAGE_KEYS.UI_LANG, state.uiLang);
+    dom.uiLangToggle.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.uilang === state.uiLang);
+    });
+    applyI18n();
+  }
+
+  function setReadingDir(dir) {
+    state.readingDir = dir === 'ltr' ? 'ltr' : 'rtl';
+    localStorage.setItem(STORAGE_KEYS.READING_DIR, state.readingDir);
+    dom.readingDirToggle.querySelectorAll('.seg-btn').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.dir === state.readingDir);
+    });
+  }
+
+  function updateApiStatusDot() {
+    const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
+    dom.apiStatusDot.classList.toggle('online', hasKey);
+    dom.apiStatusDot.classList.toggle('offline', !hasKey);
+  }
+
+  // ------------------------------------------------------------------------
+  // 7. Undo History
+  // ------------------------------------------------------------------------
+  function pushHistory() {
+    state.history.push({
+      boxes: deepClone(state.boxes),
+      selectedId: state.selectedId
+    });
+    if (state.history.length > 40) {
+      state.history.shift();
+    }
+    updateToolbarButtons();
+  }
+
+  function undo() {
+    if (!state.history.length) return;
+    const prev = state.history.pop();
+    state.boxes = prev.boxes;
+    state.selectedId = prev.selectedId;
+    renderCanvas();
+    renderOverlay();
+    renderCards();
+    updateToolbarButtons();
+  }
+
+  function updateToolbarButtons() {
+    dom.btnUndo.disabled = state.history.length === 0;
+    dom.btnDeleteSelected.disabled = !state.selectedId;
+    dom.bubbleCountBadge.textContent = String(state.boxes.length);
+  }
+
+  // ------------------------------------------------------------------------
+  // 8. Page Image Loading (Upload, Drag-Drop, Clipboard Paste)
+  // ------------------------------------------------------------------------
+  function loadImageFromDataUrl(dataUrl, name, mimeType, options = {}) {
+    const img = new Image();
+    img.onload = () => {
+      state.image = img;
+      state.imageWidth = img.naturalWidth;
+      state.imageHeight = img.naturalHeight;
+      state.imageName = name || 'page.png';
+      state.imageMimeType = mimeType || 'image/png';
+      state.imageDataUrl = dataUrl;
+      state.isDemo = Boolean(options.isDemo);
+
+      dom.pageCanvas.width = state.imageWidth;
+      dom.pageCanvas.height = state.imageHeight;
+      dom.canvasStage.style.width = `${state.imageWidth}px`;
+      dom.canvasStage.style.height = `${state.imageHeight}px`;
+
+      dom.emptyState.hidden = true;
+      dom.canvasStage.hidden = false;
+
+      if (!options.keepBoxes) {
+        state.boxes = options.initialBoxes ? deepClone(options.initialBoxes) : [];
+        state.selectedId = state.boxes.length ? state.boxes[0].id : null;
+        state.history = [];
+      }
+
+      updatePageMeta();
+      fitToViewport();
+      renderCanvas();
+      renderOverlay();
+      renderCards();
+      updateToolbarButtons();
+
+      if (!options.silent) {
+        showToast(options.isDemo ? t('toastDemoLoaded') : t('toastImageLoaded'), 'success');
+      }
+    };
+    img.src = dataUrl;
+  }
+
+  function handleFileUpload(file) {
+    if (!file) return;
+    const validTypes = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!validTypes.includes(file.type)) {
+      showToast('PNG, JPG, or WEBP only.', 'error');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      loadImageFromDataUrl(e.target.result, file.name, file.type);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updatePageMeta() {
+    if (!state.image) {
+      dom.pageMeta.textContent = t('noPageLoaded');
+      return;
+    }
+    dom.pageMeta.textContent = `${state.imageName} · ${state.imageWidth}×${state.imageHeight}px`;
+  }
+
+  // ------------------------------------------------------------------------
+  // 9. Canvas Zoom & Pan
+  // ------------------------------------------------------------------------
+  function applyStageTransform() {
+    dom.canvasStage.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+    dom.canvasStage.style.setProperty('--inv-zoom', String(1 / state.zoom));
+    dom.zoomReadout.textContent = `${Math.round(state.zoom * 100)}%`;
+
+    // Keep handles & badges constant screen size regardless of zoom
+    const inv = 1 / state.zoom;
+    dom.boxOverlay.querySelectorAll('.bbox-badge').forEach((badge) => {
+      badge.style.transform = `scale(${inv})`;
+      badge.style.transformOrigin = 'bottom left';
+    });
+    dom.boxOverlay.querySelectorAll('.resize-handle').forEach((handle) => {
+      handle.style.transform = `scale(${inv})`;
+    });
+    dom.boxOverlay.querySelectorAll('.bbox').forEach((boxEl) => {
+      boxEl.style.borderWidth = `${Math.max(1, 2 * inv)}px`;
+    });
+  }
+
+  function fitToViewport() {
+    if (!state.image) return;
+    const vw = dom.canvasViewport.clientWidth;
+    const vh = dom.canvasViewport.clientHeight;
+    if (vw <= 0 || vh <= 0) return;
+
+    const padding = 36;
+    const scaleX = (vw - padding) / state.imageWidth;
+    const scaleY = (vh - padding) / state.imageHeight;
+    state.zoom = clamp(Math.min(scaleX, scaleY, 1.5), 0.1, 4);
+    state.panX = Math.round((vw - state.imageWidth * state.zoom) / 2);
+    state.panY = Math.round((vh - state.imageHeight * state.zoom) / 2);
+    applyStageTransform();
+  }
+
+  function zoomAtPoint(factor, clientX, clientY) {
+    if (!state.image) return;
+    const rect = dom.canvasViewport.getBoundingClientRect();
+    const vx = clientX - rect.left;
+    const vy = clientY - rect.top;
+
+    const prevZoom = state.zoom;
+    const nextZoom = clamp(prevZoom * factor, 0.12, 5);
+    if (nextZoom === prevZoom) return;
+
+    const imgX = (vx - state.panX) / prevZoom;
+    const imgY = (vy - state.panY) / prevZoom;
+
+    state.zoom = nextZoom;
+    state.panX = vx - imgX * nextZoom;
+    state.panY = vy - imgY * nextZoom;
+    applyStageTransform();
+  }
+
+  // ------------------------------------------------------------------------
+  // 10. Bubble Cleaning & Typesetting Canvas Renderer (WYSIWYG)
+  // ------------------------------------------------------------------------
+  function normToPx(normBox) {
+    const [ymin, xmin, ymax, xmax] = normBox;
+    const x = (xmin / 1000) * state.imageWidth;
+    const y = (ymin / 1000) * state.imageHeight;
+    const w = Math.max(8, ((xmax - xmin) / 1000) * state.imageWidth);
+    const h = Math.max(8, ((ymax - ymin) / 1000) * state.imageHeight);
+    return { x, y, w, h };
+  }
+
+  function sampleBubbleBackground(x, y, w, h) {
+    const sx = clamp(Math.floor(x), 0, state.imageWidth - 1);
+    const sy = clamp(Math.floor(y), 0, state.imageHeight - 1);
+    const sw = clamp(Math.floor(w), 1, state.imageWidth - sx);
+    const sh = clamp(Math.floor(h), 1, state.imageHeight - sy);
+
+    try {
+      const imgData = ctx2d.getImageData(sx, sy, sw, sh).data;
+      const samples = [];
+      const insetX = Math.max(1, Math.floor(sw * 0.08));
+      const insetY = Math.max(1, Math.floor(sh * 0.08));
+
+      // Sample perimeter ring inside the box (avoiding center text and outer ink border)
+      const stepX = Math.max(1, Math.floor(sw / 16));
+      const stepY = Math.max(1, Math.floor(sh / 16));
+
+      for (let px = insetX; px < sw - insetX; px += stepX) {
+        for (const py of [insetY, Math.max(insetY, sh - insetY - 1)]) {
+          const idx = (py * sw + px) * 4;
+          samples.push([imgData[idx], imgData[idx + 1], imgData[idx + 2]]);
+        }
+      }
+      for (let py = insetY; py < sh - insetY; py += stepY) {
+        for (const px of [insetX, Math.max(insetX, sw - insetX - 1)]) {
+          const idx = (py * sw + px) * 4;
+          samples.push([imgData[idx], imgData[idx + 1], imgData[idx + 2]]);
+        }
+      }
+
+      if (!samples.length) return '#FFFFFF';
+
+      // Sort by luminance; if there are bright pixels (typical speech bubble), pick upper-quartile bright background
+      samples.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]));
+      const brightCount = samples.filter((c) => (c[0] + c[1] + c[2]) / 3 > 195).length;
+      const pick = brightCount >= samples.length * 0.25
+        ? samples[Math.floor(samples.length * 0.8)]
+        : samples[Math.floor(samples.length * 0.5)];
+
+      return `rgb(${pick[0]}, ${pick[1]}, ${pick[2]})`;
+    } catch {
+      return '#FFFFFF';
+    }
+  }
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.arcTo(x + w, y, x + w, y + h, radius);
+    ctx.arcTo(x + w, y + h, x, y + h, radius);
+    ctx.arcTo(x, y + h, x, y, radius);
+    ctx.arcTo(x, y, x + w, y, radius);
+    ctx.closePath();
+  }
+
+  function wrapLines(ctx, text, maxWidth) {
+    const paragraphs = String(text || '').split('\n');
+    const lines = [];
+
+    for (const para of paragraphs) {
+      const words = para.trim().split(/\s+/).filter(Boolean);
+      if (!words.length) {
+        lines.push('');
+        continue;
+      }
+
+      let current = words[0];
+      for (let i = 1; i < words.length; i++) {
+        const candidate = `${current} ${words[i]}`;
+        if (ctx.measureText(candidate).width <= maxWidth) {
+          current = candidate;
+        } else {
+          lines.push(current);
+          current = words[i];
+        }
+      }
+
+      // Break single overlong token if it still exceeds maxWidth
+      if (ctx.measureText(current).width > maxWidth && current.length > 3) {
+        let chunk = '';
+        for (const ch of current) {
+          if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+            lines.push(chunk);
+            chunk = ch;
+          } else {
+            chunk += ch;
+          }
+        }
+        if (chunk) lines.push(chunk);
+      } else {
+        lines.push(current);
+      }
+    }
+    return lines;
+  }
+
+  function getContrastStrokeColor(hexColor) {
+    const hex = String(hexColor || '#0F172A').replace('#', '');
+    if (hex.length !== 6) return '#FFFFFF';
+    const r = parseInt(hex.slice(0, 2), 16);
+    const g = parseInt(hex.slice(2, 4), 16);
+    const b = parseInt(hex.slice(4, 6), 16);
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b);
+    return lum > 140 ? '#000000' : '#FFFFFF';
+  }
+
+  function renderCanvas() {
+    if (!state.image) return;
+    ctx2d.clearRect(0, 0, state.imageWidth, state.imageHeight);
+    ctx2d.drawImage(state.image, 0, 0, state.imageWidth, state.imageHeight);
+
+    for (const item of state.boxes) {
+      const { x, y, w, h } = normToPx(item.box);
+
+      // 1. Clean Bubble Mask
+      if (item.cleanBubble) {
+        const bgColor = sampleBubbleBackground(x, y, w, h);
+        ctx2d.save();
+        ctx2d.fillStyle = bgColor;
+        ctx2d.shadowColor = bgColor;
+        ctx2d.shadowBlur = Math.max(2, Math.min(w, h) * 0.04);
+
+        if (item.type === 'dialogue' || item.type === 'thought') {
+          ctx2d.beginPath();
+          ctx2d.ellipse(
+            x + w / 2,
+            y + h / 2,
+            Math.max(4, w * 0.48),
+            Math.max(4, h * 0.48),
+            0,
+            0,
+            Math.PI * 2
+          );
+          ctx2d.fill();
+        } else {
+          drawRoundedRectPath(ctx2d, x + 1, y + 1, Math.max(4, w - 2), Math.max(4, h - 2), Math.min(12, Math.min(w, h) * 0.15));
+          ctx2d.fill();
+        }
+        ctx2d.restore();
+      }
+
+      // 2. Typeset Translated Text
+      if (item.showText && item.translatedText && item.translatedText.trim()) {
+        ctx2d.save();
+        const fontWeight = item.type === 'sfx' || item.fontFamily === 'Bangers' ? '700' : '600';
+        const fontStyle = item.type === 'thought' ? 'italic' : 'normal';
+        const fontSize = Math.max(8, Number(item.fontSize) || 18);
+        const lineHeightRatio = Math.max(0.8, Number(item.lineHeight) || 1.2);
+        const padX = Math.max(6, w * 0.08);
+        const maxWidth = Math.max(16, w - padX * 2);
+
+        ctx2d.font = `${fontStyle} ${fontWeight} ${fontSize}px "${item.fontFamily || 'Comic Neue'}", sans-serif`;
+        ctx2d.textAlign = 'center';
+        ctx2d.textBaseline = 'middle';
+
+        const displayText = item.type === 'sfx' ? item.translatedText.toUpperCase() : item.translatedText;
+        const lines = wrapLines(ctx2d, displayText, maxWidth);
+        const lineStep = fontSize * lineHeightRatio;
+        const totalHeight = lines.length * lineStep;
+
+        const centerX = x + w / 2;
+        const startY = y + h / 2 - totalHeight / 2 + lineStep / 2;
+
+        const strokeW = Number(item.strokeWidth) || 0;
+        if (strokeW > 0) {
+          ctx2d.lineJoin = 'round';
+          ctx2d.miterLimit = 2;
+          ctx2d.lineWidth = strokeW * 2;
+          ctx2d.strokeStyle = getContrastStrokeColor(item.textColor);
+        }
+
+        ctx2d.fillStyle = item.textColor || '#0F172A';
+
+        lines.forEach((line, idx) => {
+          const ly = startY + idx * lineStep;
+          if (strokeW > 0) {
+            ctx2d.strokeText(line, centerX, ly);
+          }
+          ctx2d.fillText(line, centerX, ly);
+        });
+
+        ctx2d.restore();
+      }
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 11. Interactive Overlay (Drag, Resize, Select)
+  // ------------------------------------------------------------------------
+  function renderOverlay() {
+    dom.boxOverlay.innerHTML = '';
+    dom.boxOverlay.classList.toggle('hidden-boxes', !state.showBoxes);
+    if (!state.image) return;
+
+    state.boxes.forEach((item, index) => {
+      const { x, y, w, h } = normToPx(item.box);
+      const boxEl = document.createElement('div');
+      boxEl.className = 'bbox' + (item.id === state.selectedId ? ' selected' : '');
+      boxEl.dataset.id = item.id;
+      boxEl.style.left = `${x}px`;
+      boxEl.style.top = `${y}px`;
+      boxEl.style.width = `${w}px`;
+      boxEl.style.height = `${h}px`;
+
+      const badge = document.createElement('span');
+      badge.className = 'bbox-badge';
+      badge.textContent = `#${index + 1}`;
+      boxEl.appendChild(badge);
+
+      for (const dir of ['nw', 'ne', 'sw', 'se']) {
+        const handle = document.createElement('span');
+        handle.className = `resize-handle ${dir}`;
+        handle.dataset.handle = dir;
+        boxEl.appendChild(handle);
+      }
+
+      dom.boxOverlay.appendChild(boxEl);
+    });
+
+    applyStageTransform();
+  }
+
+  function selectBox(id, scrollIntoView = false) {
+    state.selectedId = id;
+    dom.boxOverlay.querySelectorAll('.bbox').forEach((el) => {
+      el.classList.toggle('selected', el.dataset.id === id);
+    });
+    dom.cardsList.querySelectorAll('.bubble-card').forEach((card) => {
+      const active = card.dataset.id === id;
+      card.classList.toggle('selected', active);
+      if (active && scrollIntoView) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+    updateToolbarButtons();
+  }
+
+  // Drag / Resize / Pan Pointer Engine
+  let pointerOp = null;
+
+  dom.canvasViewport.addEventListener('pointerdown', (e) => {
+    if (!state.image) return;
+
+    // Middle mouse or Space+LeftClick -> Pan
+    if (e.button === 1 || (e.button === 0 && state.spaceDown)) {
+      e.preventDefault();
+      pointerOp = {
+        mode: 'pan',
+        startX: e.clientX,
+        startY: e.clientY,
+        origPanX: state.panX,
+        origPanY: state.panY
+      };
+      dom.canvasViewport.classList.add('panning-active');
+      dom.canvasViewport.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    if (e.button !== 0) return;
+
+    const handleEl = e.target.closest('.resize-handle');
+    const boxEl = e.target.closest('.bbox');
+
+    if (handleEl && boxEl) {
+      e.stopPropagation();
+      const id = boxEl.dataset.id;
+      const item = state.boxes.find((b) => b.id === id);
+      if (!item) return;
+      selectBox(id, true);
+      pointerOp = {
+        mode: 'resize',
+        handle: handleEl.dataset.handle,
+        id,
+        startX: e.clientX,
+        startY: e.clientY,
+        origBox: [...item.box],
+        snapshot: { boxes: deepClone(state.boxes), selectedId: state.selectedId },
+        changed: false
+      };
+      dom.canvasViewport.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    if (boxEl) {
+      e.stopPropagation();
+      const id = boxEl.dataset.id;
+      const item = state.boxes.find((b) => b.id === id);
+      if (!item) return;
+      selectBox(id, true);
+      pointerOp = {
+        mode: 'move',
+        id,
+        startX: e.clientX,
+        startY: e.clientY,
+        origBox: [...item.box],
+        snapshot: { boxes: deepClone(state.boxes), selectedId: state.selectedId },
+        changed: false
+      };
+      dom.canvasViewport.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    // Clicked empty canvas area -> deselect
+    selectBox(null, false);
+  });
+
+  dom.canvasViewport.addEventListener('pointermove', (e) => {
+    if (!pointerOp) return;
+
+    if (pointerOp.mode === 'pan') {
+      state.panX = pointerOp.origPanX + (e.clientX - pointerOp.startX);
+      state.panY = pointerOp.origPanY + (e.clientY - pointerOp.startY);
+      applyStageTransform();
+      return;
+    }
+
+    const item = state.boxes.find((b) => b.id === pointerOp.id);
+    if (!item) return;
+
+    const dxNorm = ((e.clientX - pointerOp.startX) / state.zoom / state.imageWidth) * 1000;
+    const dyNorm = ((e.clientY - pointerOp.startY) / state.zoom / state.imageHeight) * 1000;
+    let [ymin, xmin, ymax, xmax] = pointerOp.origBox;
+
+    if (pointerOp.mode === 'move') {
+      const bw = xmax - xmin;
+      const bh = ymax - ymin;
+      xmin = clamp(xmin + dxNorm, 0, 1000 - bw);
+      ymin = clamp(ymin + dyNorm, 0, 1000 - bh);
+      xmax = xmin + bw;
+      ymax = ymin + bh;
+    } else if (pointerOp.mode === 'resize') {
+      const minSize = 20;
+      const h = pointerOp.handle;
+      if (h.includes('n')) ymin = clamp(ymin + dyNorm, 0, ymax - minSize);
+      if (h.includes('s')) ymax = clamp(ymax + dyNorm, ymin + minSize, 1000);
+      if (h.includes('w')) xmin = clamp(xmin + dxNorm, 0, xmax - minSize);
+      if (h.includes('e')) xmax = clamp(xmax + dxNorm, xmin + minSize, 1000);
+    }
+
+    item.box = [Math.round(ymin), Math.round(xmin), Math.round(ymax), Math.round(xmax)];
+    pointerOp.changed = true;
+    renderCanvas();
+    renderOverlay();
+  });
+
+  function finishPointerOp(e) {
+    if (!pointerOp) return;
+    if (pointerOp.mode === 'pan') {
+      dom.canvasViewport.classList.remove('panning-active');
+    } else if (pointerOp.changed && pointerOp.snapshot) {
+      state.history.push(pointerOp.snapshot);
+      if (state.history.length > 40) state.history.shift();
+      updateToolbarButtons();
+    }
+    try {
+      dom.canvasViewport.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore if not captured
+    }
+    pointerOp = null;
+  }
+
+  dom.canvasViewport.addEventListener('pointerup', finishPointerOp);
+  dom.canvasViewport.addEventListener('pointercancel', finishPointerOp);
+
+  dom.canvasViewport.addEventListener('wheel', (e) => {
+    if (!state.image) return;
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 1 / 1.12;
+    zoomAtPoint(factor, e.clientX, e.clientY);
+  }, { passive: false });
+
+  // ------------------------------------------------------------------------
+  // 12. Sidebar Translation Cards & Global Typesetting Controls
+  // ------------------------------------------------------------------------
+  function createDefaultBox(overrides = {}) {
+    const defaultSize = state.imageWidth ? Math.max(14, Math.round(state.imageWidth * 0.02)) : 18;
+    return {
+      id: uid(),
+      type: 'dialogue',
+      box: [380, 380, 560, 620],
+      originalText: '',
+      translatedText: '',
+      cleanBubble: true,
+      showText: true,
+      fontFamily: state.globalStyle.fontFamily,
+      fontSize: overrides.fontSize || defaultSize,
+      lineHeight: state.globalStyle.lineHeight,
+      textColor: state.globalStyle.textColor,
+      strokeWidth: state.globalStyle.strokeWidth,
+      ...overrides
+    };
+  }
+
+  function addManualBox() {
+    if (!state.image) {
+      showToast(t('toastNoImage'), 'warning');
+      return;
+    }
+    pushHistory();
+    const offset = (state.boxes.length % 5) * 24;
+    const newBox = createDefaultBox({
+      box: [
+        clamp(320 + offset, 20, 780),
+        clamp(320 + offset, 20, 740),
+        clamp(480 + offset, 120, 960),
+        clamp(580 + offset, 160, 960)
+      ],
+      translatedText: state.uiLang === 'it' ? 'Nuovo testo' : 'New text'
+    });
+    state.boxes.push(newBox);
+    state.selectedId = newBox.id;
+    renderCanvas();
+    renderOverlay();
+    renderCards();
+    updateToolbarButtons();
+    selectBox(newBox.id, true);
+  }
+
+  function deleteBoxById(id) {
+    const idx = state.boxes.findIndex((b) => b.id === id);
+    if (idx === -1) return;
+    pushHistory();
+    state.boxes.splice(idx, 1);
+    if (state.selectedId === id) {
+      state.selectedId = state.boxes[idx]?.id || state.boxes[idx - 1]?.id || null;
+    }
+    renderCanvas();
+    renderOverlay();
+    renderCards();
+    updateToolbarButtons();
+  }
+
+  function renderCards() {
+    dom.bubbleCountBadge.textContent = String(state.boxes.length);
+
+    if (!state.boxes.length) {
+      dom.cardsList.innerHTML = '';
+      dom.cardsList.appendChild(dom.cardsEmpty);
+      dom.cardsEmpty.hidden = false;
+      return;
+    }
+
+    dom.cardsList.innerHTML = '';
+
+    state.boxes.forEach((item, index) => {
+      const card = document.createElement('div');
+      card.className = 'bubble-card' + (item.id === state.selectedId ? ' selected' : '');
+      card.dataset.id = item.id;
+
+      // Header row
+      const header = document.createElement('div');
+      header.className = 'card-header';
+
+      const headerLeft = document.createElement('div');
+      headerLeft.className = 'card-header-left';
+
+      const orderBadge = document.createElement('span');
+      orderBadge.className = 'order-badge';
+      orderBadge.textContent = `#${index + 1}`;
+      orderBadge.addEventListener('click', () => selectBox(item.id, false));
+
+      const typeSelect = document.createElement('select');
+      typeSelect.className = `type-select type-${item.type}`;
+      [
+        ['dialogue', t('typeDialogue')],
+        ['thought', t('typeThought')],
+        ['narration', t('typeNarration')],
+        ['sfx', t('typeSfx')]
+      ].forEach(([val, label]) => {
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = label;
+        opt.selected = item.type === val;
+        typeSelect.appendChild(opt);
+      });
+      typeSelect.addEventListener('change', () => {
+        pushHistory();
+        item.type = typeSelect.value;
+        typeSelect.className = `type-select type-${item.type}`;
+        renderCanvas();
+      });
+
+      headerLeft.append(orderBadge, typeSelect);
+
+      const headerActions = document.createElement('div');
+      headerActions.className = 'card-header-actions';
+
+      const btnUp = document.createElement('button');
+      btnUp.type = 'button';
+      btnUp.className = 'btn btn-xs btn-ghost';
+      btnUp.textContent = '↑';
+      btnUp.disabled = index === 0;
+      btnUp.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pushHistory();
+        [state.boxes[index - 1], state.boxes[index]] = [state.boxes[index], state.boxes[index - 1]];
+        renderCanvas();
+        renderOverlay();
+        renderCards();
+      });
+
+      const btnDown = document.createElement('button');
+      btnDown.type = 'button';
+      btnDown.className = 'btn btn-xs btn-ghost';
+      btnDown.textContent = '↓';
+      btnDown.disabled = index === state.boxes.length - 1;
+      btnDown.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pushHistory();
+        [state.boxes[index + 1], state.boxes[index]] = [state.boxes[index], state.boxes[index + 1]];
+        renderCanvas();
+        renderOverlay();
+        renderCards();
+      });
+
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.className = 'btn btn-xs btn-danger-ghost';
+      btnDel.textContent = '×';
+      btnDel.title = t('deleteBtn');
+      btnDel.addEventListener('click', (e) => {
+        e.stopPropagation();
+        deleteBoxById(item.id);
+      });
+
+      headerActions.append(btnUp, btnDown, btnDel);
+      header.append(headerLeft, headerActions);
+
+      // Original Text
+      const origWrap = document.createElement('div');
+      const origLbl = document.createElement('span');
+      origLbl.className = 'card-field-label';
+      origLbl.textContent = t('originalLabel');
+      const origInput = document.createElement('input');
+      origInput.type = 'text';
+      origInput.className = 'card-input';
+      origInput.value = item.originalText || '';
+      origInput.addEventListener('input', () => {
+        item.originalText = origInput.value;
+      });
+      origWrap.append(origLbl, origInput);
+
+      // Translated Text
+      const transWrap = document.createElement('div');
+      const transLbl = document.createElement('span');
+      transLbl.className = 'card-field-label';
+      transLbl.textContent = t('translationLabel');
+      const transArea = document.createElement('textarea');
+      transArea.rows = 2;
+      transArea.className = 'card-textarea';
+      transArea.value = item.translatedText || '';
+      transArea.addEventListener('input', () => {
+        item.translatedText = transArea.value;
+        renderCanvas();
+      });
+      transWrap.append(transLbl, transArea);
+
+      // Toggles
+      const togglesRow = document.createElement('div');
+      togglesRow.className = 'card-toggles';
+
+      const cleanLabel = document.createElement('label');
+      cleanLabel.className = 'check-label';
+      const cleanChk = document.createElement('input');
+      cleanChk.type = 'checkbox';
+      cleanChk.checked = Boolean(item.cleanBubble);
+      cleanChk.addEventListener('change', () => {
+        pushHistory();
+        item.cleanBubble = cleanChk.checked;
+        renderCanvas();
+      });
+      cleanLabel.append(cleanChk, document.createTextNode(t('cleanBubbleLabel')));
+
+      const showLabel = document.createElement('label');
+      showLabel.className = 'check-label';
+      const showChk = document.createElement('input');
+      showChk.type = 'checkbox';
+      showChk.checked = Boolean(item.showText);
+      showChk.addEventListener('change', () => {
+        pushHistory();
+        item.showText = showChk.checked;
+        renderCanvas();
+      });
+      showLabel.append(showChk, document.createTextNode(t('showTextLabel')));
+
+      togglesRow.append(cleanLabel, showLabel);
+
+      // Per-bubble Typography Controls
+      const styleRow = document.createElement('div');
+      styleRow.className = 'card-style-row';
+
+      // Font family
+      const fWrap = document.createElement('label');
+      fWrap.className = 'field-compact';
+      const fSpan = document.createElement('span');
+      fSpan.textContent = t('fontLabel');
+      const fSelect = document.createElement('select');
+      ['Comic Neue', 'Bangers', 'Noto Sans'].forEach((fname) => {
+        const opt = document.createElement('option');
+        opt.value = fname;
+        opt.textContent = fname;
+        opt.selected = item.fontFamily === fname;
+        fSelect.appendChild(opt);
+      });
+      fSelect.addEventListener('change', () => {
+        item.fontFamily = fSelect.value;
+        renderCanvas();
+      });
+      fWrap.append(fSpan, fSelect);
+
+      // Font size
+      const sWrap = document.createElement('label');
+      sWrap.className = 'field-compact';
+      const sSpan = document.createElement('span');
+      sSpan.textContent = t('sizeLabel');
+      const sInput = document.createElement('input');
+      sInput.type = 'number';
+      sInput.min = '8';
+      sInput.max = '140';
+      sInput.value = String(item.fontSize);
+      sInput.addEventListener('input', () => {
+        item.fontSize = clamp(Number(sInput.value) || 14, 8, 140);
+        renderCanvas();
+      });
+      sWrap.append(sSpan, sInput);
+
+      // Line height
+      const lhWrap = document.createElement('label');
+      lhWrap.className = 'field-compact';
+      const lhSpan = document.createElement('span');
+      lhSpan.textContent = t('lineHeightLabel');
+      const lhInput = document.createElement('input');
+      lhInput.type = 'number';
+      lhInput.min = '0.8';
+      lhInput.max = '2.5';
+      lhInput.step = '0.05';
+      lhInput.value = String(item.lineHeight);
+      lhInput.addEventListener('input', () => {
+        item.lineHeight = clamp(Number(lhInput.value) || 1.2, 0.8, 2.5);
+        renderCanvas();
+      });
+      lhWrap.append(lhSpan, lhInput);
+
+      // Color
+      const cWrap = document.createElement('label');
+      cWrap.className = 'field-compact';
+      const cSpan = document.createElement('span');
+      cSpan.textContent = t('colorLabel');
+      const cInput = document.createElement('input');
+      cInput.type = 'color';
+      cInput.value = item.textColor || '#0F172A';
+      cInput.addEventListener('input', () => {
+        item.textColor = cInput.value;
+        renderCanvas();
+      });
+      cWrap.append(cSpan, cInput);
+
+      // Outline/Stroke Width
+      const stWrap = document.createElement('label');
+      stWrap.className = 'field-compact';
+      const stSpan = document.createElement('span');
+      stSpan.textContent = t('strokeLabel');
+      const stInput = document.createElement('input');
+      stInput.type = 'number';
+      stInput.min = '0';
+      stInput.max = '16';
+      stInput.step = '0.5';
+      stInput.value = String(item.strokeWidth || 0);
+      stInput.addEventListener('input', () => {
+        item.strokeWidth = clamp(Number(stInput.value) || 0, 0, 16);
+        renderCanvas();
+      });
+      stWrap.append(stSpan, stInput);
+
+      styleRow.append(fWrap, sWrap, lhWrap, cWrap, stWrap);
+
+      card.addEventListener('focusin', () => {
+        if (state.selectedId !== item.id) {
+          selectBox(item.id, false);
+        }
+      });
+
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('button, select, input, textarea')) return;
+        selectBox(item.id, false);
+      });
+
+      card.append(header, origWrap, transWrap, togglesRow, styleRow);
+      dom.cardsList.appendChild(card);
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // 13. Series Context & Continuity Tab
+  // ------------------------------------------------------------------------
+  function syncContextToUI() {
+    dom.ctxSeriesTitle.value = state.context.seriesTitle;
+    dom.ctxToneNotes.value = state.context.toneNotes;
+    dom.ctxRecurringTerms.value = state.context.recurringTerms;
+    dom.ctxPrevSummary.value = state.context.previousSummary;
+    renderGlossary();
+  }
+
+  function renderGlossary() {
+    dom.glossaryList.innerHTML = '';
+    if (!state.context.glossary.length) {
+      state.context.glossary.push({ name: '', style: '' });
+    }
+    state.context.glossary.forEach((entry, idx) => {
+      const row = document.createElement('div');
+      row.className = 'glossary-row';
+
+      const nameIn = document.createElement('input');
+      nameIn.type = 'text';
+      nameIn.placeholder = t('charNamePlaceholder');
+      nameIn.value = entry.name || '';
+      nameIn.addEventListener('input', () => {
+        state.context.glossary[idx].name = nameIn.value;
+        persistContext();
+      });
+
+      const styleIn = document.createElement('input');
+      styleIn.type = 'text';
+      styleIn.placeholder = t('charStylePlaceholder');
+      styleIn.value = entry.style || '';
+      styleIn.addEventListener('input', () => {
+        state.context.glossary[idx].style = styleIn.value;
+        persistContext();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-xs btn-danger-ghost';
+      delBtn.textContent = '×';
+      delBtn.addEventListener('click', () => {
+        state.context.glossary.splice(idx, 1);
+        persistContext();
+        renderGlossary();
+      });
+
+      row.append(nameIn, styleIn, delBtn);
+      dom.glossaryList.appendChild(row);
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // 14. Procedural Demo Manga Page Generator (Instant Zero-Setup Mode)
+  // ------------------------------------------------------------------------
+  function drawSpeechBubble(ctx, cx, cy, rx, ry, tailTip, lines, fontSize = 22) {
+    ctx.save();
+    // Outer shadow-free crisp ink bubble
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 3.5;
+
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Tail polygon overlapping the ellipse smoothly
+    if (tailTip) {
+      const [tx, ty] = tailTip;
+      const dx = tx - cx;
+      const dy = ty - cy;
+      const angle = Math.atan2(dy, dx);
+      const base1X = cx + Math.cos(angle - 0.25) * (rx * 0.78);
+      const base1Y = cy + Math.sin(angle - 0.25) * (ry * 0.78);
+      const base2X = cx + Math.cos(angle + 0.25) * (rx * 0.78);
+      const base2Y = cy + Math.sin(angle + 0.25) * (ry * 0.78);
+
+      ctx.beginPath();
+      ctx.moveTo(base1X, base1Y);
+      ctx.lineTo(tx, ty);
+      ctx.lineTo(base2X, base2Y);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(base1X, base1Y);
+      ctx.lineTo(tx, ty);
+      ctx.lineTo(base2X, base2Y);
+      ctx.stroke();
+
+      // Clean interior join
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx - 2, ry - 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Japanese vertical-like stacked lines
+    ctx.fillStyle = '#0F172A';
+    ctx.font = `700 ${fontSize}px "Noto Sans", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const step = fontSize * 1.28;
+    const startY = cy - ((lines.length - 1) * step) / 2;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, cx, startY + i * step);
+    });
+    ctx.restore();
+  }
+
+  function drawThoughtCloud(ctx, cx, cy, rx, ry, lines, fontSize = 20) {
+    ctx.save();
+    ctx.fillStyle = '#FFFFFF';
+    ctx.strokeStyle = '#0F172A';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Thought dots
+    for (const [dx, dy, r] of [[rx * 0.65, ry + 18, 8], [rx * 0.45, ry + 38, 5]]) {
+      ctx.beginPath();
+      ctx.arc(cx + dx, cy + dy, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = '#0F172A';
+    ctx.font = `600 ${fontSize}px "Noto Sans", sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const step = fontSize * 1.28;
+    const startY = cy - ((lines.length - 1) * step) / 2;
+    lines.forEach((line, i) => {
+      ctx.fillText(line, cx, startY + i * step);
+    });
+    ctx.restore();
+  }
+
+  function loadDemoPage() {
+    const W = 900;
+    const H = 1280;
+    const off = document.createElement('canvas');
+    off.width = W;
+    off.height = H;
+    const g = off.getContext('2d');
+
+    // Page paper
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(0, 0, W, H);
+
+    // Subtle halftone helper
+    function drawScreentone(x, y, w, h, spacing = 10, radius = 1.6, alpha = 0.25) {
+      g.save();
+      g.beginPath();
+      g.rect(x, y, w, h);
+      g.clip();
+      g.fillStyle = `rgba(15, 23, 42, ${alpha})`;
+      for (let py = y; py < y + h; py += spacing) {
+        const offset = ((py / spacing) % 2) * (spacing / 2);
+        for (let px = x + offset; px < x + w; px += spacing) {
+          g.beginPath();
+          g.arc(px, py, radius, 0, Math.PI * 2);
+          g.fill();
+        }
+      }
+      g.restore();
+    }
+
+    // ---------------- PANEL 1 (Top: Rooftop Skyline) ----------------
+    const p1 = { x: 42, y: 42, w: 816, h: 360 };
+    const skyGrad = g.createLinearGradient(0, p1.y, 0, p1.y + p1.h);
+    skyGrad.addColorStop(0, '#0F172A');
+    skyGrad.addColorStop(1, '#334155');
+    g.fillStyle = skyGrad;
+    g.fillRect(p1.x, p1.y, p1.w, p1.h);
+    drawScreentone(p1.x, p1.y, p1.w, p1.h, 12, 1.5, 0.22);
+
+    // Moon & city silhouettes
+    g.fillStyle = '#F8FAFC';
+    g.beginPath();
+    g.arc(210, 145, 42, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = '#020617';
+    const buildings = [
+      [50, 240, 75, 162], [130, 210, 85, 192], [220, 255, 65, 147],
+      [295, 195, 95, 207], [400, 250, 80, 152], [490, 225, 90, 177],
+      [590, 260, 70, 142], [670, 180, 110, 222], [785, 245, 70, 157]
+    ];
+    for (const [bx, by, bw, bh] of buildings) {
+      g.fillRect(bx, by, bw, bh);
+    }
+
+    // Character silhouette on rooftop edge (right-center)
+    g.fillStyle = '#0F172A';
+    g.beginPath();
+    g.arc(540, 232, 26, 0, Math.PI * 2); // head
+    g.moveTo(500, 402);
+    g.lineTo(516, 262);
+    g.lineTo(564, 262);
+    g.lineTo(585, 402);
+    g.closePath();
+    g.fill();
+
+    // Flowing scarf in wind
+    g.strokeStyle = '#E2E8F0';
+    g.lineWidth = 6;
+    g.beginPath();
+    g.moveTo(525, 268);
+    g.quadraticCurveTo(440, 250, 390, 282);
+    g.stroke();
+
+    // Panel 1 border
+    g.strokeStyle = '#0F172A';
+    g.lineWidth = 4;
+    g.strokeRect(p1.x, p1.y, p1.w, p1.h);
+
+    // Panel 1 Narration Box (top-right, #1 in RTL)
+    g.fillStyle = '#FFFFFF';
+    g.fillRect(626, 62, 210, 86);
+    g.strokeStyle = '#0F172A';
+    g.lineWidth = 3;
+    g.strokeRect(626, 62, 210, 86);
+    g.fillStyle = '#0F172A';
+    g.font = '700 21px "Noto Sans", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.fillText('ネオ東京・第9区', 731, 91);
+    g.fillText('午前2時14分', 731, 121);
+
+    // Panel 1 Speech Bubble (#2 in RTL)
+    drawSpeechBubble(g, 330, 148, 125, 68, [468, 215], ['ようやく', '見つけたぞ…'], 22);
+
+    // ---------------- PANEL 2 (Middle: Dramatic Close-up) ----------------
+    const p2 = { x: 42, y: 426, w: 816, h: 390 };
+    g.fillStyle = '#F8FAFC';
+    g.fillRect(p2.x, p2.y, p2.w, p2.h);
+    drawScreentone(p2.x, p2.y, p2.w, p2.h, 9, 1.3, 0.14);
+
+    // Speedlines
+    g.save();
+    g.beginPath();
+    g.rect(p2.x, p2.y, p2.w, p2.h);
+    g.clip();
+    g.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+    g.lineWidth = 2;
+    for (let i = 0; i < 42; i++) {
+      const ang = (i / 42) * Math.PI * 2;
+      g.beginPath();
+      g.moveTo(450 + Math.cos(ang) * 165, 620 + Math.sin(ang) * 140);
+      g.lineTo(450 + Math.cos(ang) * 520, 620 + Math.sin(ang) * 420);
+      g.stroke();
+    }
+
+    // Stylized manga face close-up
+    g.fillStyle = '#FFFFFF';
+    g.strokeStyle = '#0F172A';
+    g.lineWidth = 4;
+    g.beginPath();
+    g.moveTo(355, 520);
+    g.lineTo(368, 665);
+    g.lineTo(450, 725);
+    g.lineTo(532, 665);
+    g.lineTo(545, 520);
+    g.closePath();
+    g.fill();
+    g.stroke();
+
+    // Spiky ink hair
+    g.fillStyle = '#0F172A';
+    g.beginPath();
+    g.moveTo(335, 560);
+    g.lineTo(350, 465);
+    g.lineTo(400, 495);
+    g.lineTo(445, 448);
+    g.lineTo(492, 492);
+    g.lineTo(545, 462);
+    g.lineTo(568, 562);
+    g.lineTo(530, 528);
+    g.lineTo(485, 560);
+    g.lineTo(450, 520);
+    g.lineTo(412, 560);
+    g.lineTo(372, 528);
+    g.closePath();
+    g.fill();
+
+    // Sharp eyes & expression
+    g.lineWidth = 3.5;
+    g.beginPath();
+    g.moveTo(385, 580); g.lineTo(426, 592);
+    g.moveTo(515, 580); g.lineTo(474, 592);
+    g.stroke();
+    g.fillRect(398, 595, 22, 12);
+    g.fillRect(480, 595, 22, 12);
+    g.beginPath();
+    g.moveTo(432, 676); g.lineTo(468, 672);
+    g.stroke();
+
+    // Collar / jacket
+    g.fillStyle = '#1E293B';
+    g.beginPath();
+    g.moveTo(335, 816);
+    g.lineTo(375, 705);
+    g.lineTo(450, 745);
+    g.lineTo(525, 705);
+    g.lineTo(565, 816);
+    g.closePath();
+    g.fill();
+    g.restore();
+
+    g.strokeStyle = '#0F172A';
+    g.lineWidth = 4;
+    g.strokeRect(p2.x, p2.y, p2.w, p2.h);
+
+    // Panel 2 Right Bubble (#3 in RTL)
+    drawSpeechBubble(g, 718, 545, 114, 78, [575, 618], ['今夜こそ', '決着をつける！'], 21);
+
+    // Panel 2 Left Thought Cloud (#4 in RTL)
+    drawThoughtCloud(g, 178, 565, 112, 74, ['もう迷わない', 'はずだったのに…'], 19);
+
+    // ---------------- PANEL 3 (Bottom: Action Slash + SFX) ----------------
+    const p3 = { x: 42, y: 840, w: 816, h: 396 };
+    g.fillStyle = '#0F172A';
+    g.fillRect(p3.x, p3.y, p3.w, p3.h);
+    drawScreentone(p3.x, p3.y, p3.w, p3.h, 11, 2.1, 0.35);
+
+    // Dramatic diagonal energy slash
+    g.save();
+    g.beginPath();
+    g.rect(p3.x, p3.y, p3.w, p3.h);
+    g.clip();
+    g.fillStyle = '#FFFFFF';
+    g.beginPath();
+    g.moveTo(70, 1200);
+    g.lineTo(795, 860);
+    g.lineTo(835, 895);
+    g.lineTo(130, 1230);
+    g.closePath();
+    g.fill();
+    g.restore();
+
+    g.strokeStyle = '#0F172A';
+    g.lineWidth = 4;
+    g.strokeRect(p3.x, p3.y, p3.w, p3.h);
+
+    // Panel 3 Bold Japanese SFX (#5 in RTL)
+    g.save();
+    g.translate(650, 1055);
+    g.rotate(-0.18);
+    g.font = '900 72px "Noto Sans", sans-serif';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    g.lineWidth = 10;
+    g.strokeStyle = '#0F172A';
+    g.strokeText('ドン!!', 0, 0);
+    g.fillStyle = '#F8FAFC';
+    g.fillText('ドン!!', 0, 0);
+    g.restore();
+
+    // Panel 3 Speech Bubble (#6 in RTL)
+    drawSpeechBubble(g, 240, 965, 130, 74, [395, 1045], ['これで', '終わりだ!!'], 23);
+
+    // Pre-analyzed bounding boxes (in normalized 0..1000 coordinates, RTL order)
+    const isIt = state.targetLang === 'Italian';
+    const demoBoxes = [
+      {
+        id: uid(),
+        type: 'narration',
+        box: [51, 700, 113, 924],
+        originalText: 'ネオ東京・第9区 午前2時14分',
+        translatedText: isIt ? 'Neo-Tokyo, Settore 9\n02:14 del mattino' : 'Neo-Tokyo, District 9\n2:14 AM',
+        cleanBubble: true,
+        showText: true,
+        fontFamily: 'Noto Sans',
+        fontSize: 16,
+        lineHeight: 1.2,
+        textColor: '#0F172A',
+        strokeWidth: 0
+      },
+      {
+        id: uid(),
+        type: 'dialogue',
+        box: [66, 234, 165, 499],
+        originalText: 'ようやく見つけたぞ…',
+        translatedText: isIt ? 'Finalmente ti ho trovato…' : 'I finally found you…',
+        cleanBubble: true,
+        showText: true,
+        fontFamily: 'Comic Neue',
+        fontSize: 20,
+        lineHeight: 1.18,
+        textColor: '#0F172A',
+        strokeWidth: 0
+      },
+      {
+        id: uid(),
+        type: 'dialogue',
+        box: [370, 678, 482, 917],
+        originalText: '今夜こそ決着をつける！',
+        translatedText: isIt ? 'Stasera chiudiamo i conti!' : 'Tonight we settle this!',
+        cleanBubble: true,
+        showText: true,
+        fontFamily: 'Comic Neue',
+        fontSize: 19,
+        lineHeight: 1.18,
+        textColor: '#0F172A',
+        strokeWidth: 0
+      },
+      {
+        id: uid(),
+        type: 'thought',
+        box: [389, 80, 494, 315],
+        originalText: 'もう迷わないはずだったのに…',
+        translatedText: isIt ? 'Avevo giurato di non esitare più…' : 'I swore I would never hesitate again…',
+        cleanBubble: true,
+        showText: true,
+        fontFamily: 'Comic Neue',
+        fontSize: 17,
+        lineHeight: 1.2,
+        textColor: '#334155',
+        strokeWidth: 0
+      },
+      {
+        id: uid(),
+        type: 'sfx',
+        box: [765, 575, 882, 872],
+        originalText: 'ドン!!',
+        translatedText: isIt ? 'SBAM!!' : 'BOOM!!',
+        cleanBubble: false,
+        showText: true,
+        fontFamily: 'Bangers',
+        fontSize: 44,
+        lineHeight: 1.0,
+        textColor: '#FACC15',
+        strokeWidth: 4
+      },
+      {
+        id: uid(),
+        type: 'dialogue',
+        box: [701, 129, 807, 404],
+        originalText: 'これで終わりだ!!',
+        translatedText: isIt ? 'È finita!!' : 'This ends now!!',
+        cleanBubble: true,
+        showText: true,
+        fontFamily: 'Comic Neue',
+        fontSize: 22,
+        lineHeight: 1.15,
+        textColor: '#0F172A',
+        strokeWidth: 0
+      }
+    ];
+
+    const dataUrl = off.toDataURL('image/png');
+    loadImageFromDataUrl(dataUrl, 'demo_page_01.png', 'image/png', {
+      isDemo: true,
+      initialBoxes: demoBoxes
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // 15. Google Gemini API Integration (BYOK)
+  // ------------------------------------------------------------------------
+  function buildGeminiPrompt() {
+    const dirDesc = state.readingDir === 'rtl'
+      ? 'RTL (Right-to-Left, top-to-bottom within each panel, standard Japanese manga order)'
+      : 'LTR (Left-to-Right, top-to-bottom within each panel, standard Western comic order)';
+
+    const glossaryLines = state.context.glossary
+      .filter((g) => g.name.trim() || g.style.trim())
+      .map((g) => `- ${g.name.trim() || 'Character'}: ${g.style.trim()}`)
+      .join('\n');
+
+    const contextBlock = [
+      state.context.seriesTitle ? `Series Title: ${state.context.seriesTitle}` : '',
+      state.context.toneNotes ? `Genre / Tone: ${state.context.toneNotes}` : '',
+      glossaryLines ? `Character Glossary:\n${glossaryLines}` : '',
+      state.context.recurringTerms ? `Recurring Terms:\n${state.context.recurringTerms}` : '',
+      state.context.previousSummary ? `Previous Page Dialogue Summary (for narrative continuity):\n${state.context.previousSummary}` : ''
+    ].filter(Boolean).join('\n\n');
+
+    return `You are an expert manga/comic translator, letterer, and visual OCR specialist.
+Analyze this entire comic/manga page image.
+
+Tasks:
+1. Detect EVERY text region on the page (speech bubbles, thought bubbles, narration boxes, and sound effects/SFX).
+2. Order the detected items STRICTLY in reading order: ${dirDesc}.
+3. For each region, provide:
+   - "box_2d": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale tightly enclosing the text inside the bubble or SFX.
+   - "type": one of "dialogue", "thought", "narration", "sfx".
+   - "original_text": accurate transcription in ${state.sourceLang}.
+   - "translated_text": natural, idiomatic, context-aware translation in ${state.targetLang} suitable for comic lettering (concise enough to fit a speech bubble, preserving tone and character voice).
+4. Provide "page_summary": a concise 2-3 sentence summary in English (or ${state.targetLang}) of what happened and what was said on this page so it can serve as memory for the next page.
+
+${contextBlock ? `--- SERIES CONTEXT & CONTINUITY ---\n${contextBlock}\n-----------------------------------` : ''}
+
+Return ONLY valid JSON matching this exact structure:
+{
+  "items": [
+    {
+      "box_2d": [ymin, xmin, ymax, xmax],
+      "type": "dialogue",
+      "original_text": "...",
+      "translated_text": "..."
+    }
+  ],
+  "page_summary": "..."
+}`;
+  }
+
+  function parseGeminiJson(rawText) {
+    const cleaned = String(rawText || '').trim();
+    // 1. Direct parse
+    try {
+      return JSON.parse(cleaned);
+    } catch {
+      // continue
+    }
+    // 2. Strip markdown code fences
+    const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fenceMatch && fenceMatch[1]) {
+      try {
+        return JSON.parse(fenceMatch[1].trim());
+      } catch {
+        // continue
+      }
+    }
+    // 3. Extract first top-level JSON object
+    const firstBrace = cleaned.indexOf('{');
+    const lastBrace = cleaned.lastIndexOf('}');
+    if (firstBrace !== -1 && lastBrace > firstBrace) {
+      try {
+        return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+      } catch {
+        // continue
+      }
+    }
+    return null;
+  }
+
+  async function callGeminiApi(payload, modelId) {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+    let res;
+    try {
+      res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    } catch {
+      throw new Error(t('errNetwork'));
+    }
+
+    if (!res.ok) {
+      let errMsg = '';
+      try {
+        const errBody = await res.json();
+        errMsg = errBody?.error?.message || '';
+      } catch {
+        // ignore
+      }
+      if (res.status === 400 || res.status === 401 || res.status === 403) {
+        if (/API key|permission|unauthorized|invalid/i.test(errMsg) || res.status !== 400) {
+          throw new Error(t('errInvalidKey', { code: res.status }));
+        }
+      }
+      if (res.status === 429) {
+        throw new Error(t('errRateLimit'));
+      }
+      if (res.status === 404) {
+        throw new Error(t('errModelNotFound', { model: modelId }));
+      }
+      throw new Error(errMsg || `HTTP ${res.status}`);
+    }
+
+    return res.json();
+  }
+
+  async function testApiKey() {
+    const tempKey = dom.inputApiKey.value.trim();
+    const selectedModel = dom.selectModel.value === 'custom'
+      ? (dom.inputCustomModel.value.trim() || 'gemini-2.5-flash-lite')
+      : dom.selectModel.value;
+
+    if (!tempKey) {
+      dom.apiTestStatus.className = 'api-test-status err';
+      dom.apiTestStatus.textContent = t('toastNoApiKey');
+      return;
+    }
+
+    dom.btnTestApi.disabled = true;
+    dom.apiTestStatus.className = 'api-test-status';
+    dom.apiTestStatus.textContent = t('toastTestingApi');
+
+    const prevKey = state.apiKey;
+    state.apiKey = tempKey;
+    try {
+      await callGeminiApi({
+        contents: [{ parts: [{ text: 'Reply with OK' }] }],
+        generationConfig: { maxOutputTokens: 8 }
+      }, selectedModel);
+      dom.apiTestStatus.className = 'api-test-status ok';
+      dom.apiTestStatus.textContent = t('toastApiTestOk');
+    } catch (err) {
+      dom.apiTestStatus.className = 'api-test-status err';
+      dom.apiTestStatus.textContent = err.message;
+    } finally {
+      state.apiKey = prevKey;
+      dom.btnTestApi.disabled = false;
+    }
+  }
+
+  async function translatePageWithAI() {
+    if (!state.image) {
+      showToast(t('toastNoImage'), 'warning');
+      return;
+    }
+    if (!state.apiKey || !state.apiKey.trim()) {
+      showToast(t('toastNoApiKey'), 'warning');
+      openApiModal();
+      return;
+    }
+
+    const modelId = getActiveModel();
+    const base64Data = state.imageDataUrl.split(',')[1];
+    if (!base64Data) {
+      showToast('Could not read image data.', 'error');
+      return;
+    }
+
+    dom.aiLoadingOverlay.hidden = false;
+    dom.btnTranslateAI.disabled = true;
+
+    try {
+      const payload = {
+        contents: [
+          {
+            parts: [
+              { text: buildGeminiPrompt() },
+              {
+                inlineData: {
+                  mimeType: state.imageMimeType || 'image/png',
+                  data: base64Data
+                }
+              }
+            ]
+          }
+        ],
+        generationConfig: {
+          temperature: 0.2,
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              items: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    box_2d: {
+                      type: 'ARRAY',
+                      items: { type: 'INTEGER' }
+                    },
+                    type: {
+                      type: 'STRING',
+                      enum: ['dialogue', 'thought', 'narration', 'sfx']
+                    },
+                    original_text: { type: 'STRING' },
+                    translated_text: { type: 'STRING' }
+                  },
+                  required: ['box_2d', 'type', 'original_text', 'translated_text']
+                }
+              },
+              page_summary: { type: 'STRING' }
+            },
+            required: ['items', 'page_summary']
+          }
+        }
+      };
+
+      const data = await callGeminiApi(payload, modelId);
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = parseGeminiJson(rawText);
+
+      if (!parsed || !Array.isArray(parsed.items)) {
+        throw new Error(t('errBadJson'));
+      }
+
+      pushHistory();
+      const baseFontSize = Math.max(14, Math.round(state.imageWidth * 0.02));
+
+      state.boxes = parsed.items.map((rawItem) => {
+        const b = Array.isArray(rawItem.box_2d) && rawItem.box_2d.length === 4
+          ? rawItem.box_2d.map((n) => clamp(Math.round(Number(n) || 0), 0, 1000))
+          : [100, 100, 220, 300];
+        const ymin = Math.min(b[0], b[2]);
+        const ymax = Math.max(b[0] + 20, b[2]);
+        const xmin = Math.min(b[1], b[3]);
+        const xmax = Math.max(b[1] + 20, b[3]);
+
+        const type = ['dialogue', 'thought', 'narration', 'sfx'].includes(rawItem.type)
+          ? rawItem.type
+          : 'dialogue';
+
+        const isSfx = type === 'sfx';
+        return createDefaultBox({
+          type,
+          box: [clamp(ymin, 0, 980), clamp(xmin, 0, 980), clamp(ymax, 20, 1000), clamp(xmax, 20, 1000)],
+          originalText: String(rawItem.original_text || ''),
+          translatedText: String(rawItem.translated_text || ''),
+          cleanBubble: !isSfx,
+          showText: true,
+          fontFamily: isSfx ? 'Bangers' : (type === 'narration' ? 'Noto Sans' : state.globalStyle.fontFamily),
+          fontSize: isSfx ? Math.round(baseFontSize * 1.65) : baseFontSize,
+          textColor: isSfx ? '#FACC15' : state.globalStyle.textColor,
+          strokeWidth: isSfx ? 3.5 : state.globalStyle.strokeWidth
+        });
+      });
+
+      state.selectedId = state.boxes[0]?.id || null;
+
+      if (parsed.page_summary) {
+        state.context.previousSummary = String(parsed.page_summary).trim();
+        dom.ctxPrevSummary.value = state.context.previousSummary;
+        persistContext();
+      }
+
+      renderCanvas();
+      renderOverlay();
+      renderCards();
+      updateToolbarButtons();
+      showToast(t('toastAiDone', { n: state.boxes.length }), 'success');
+    } catch (err) {
+      showToast(err.message || t('errNetwork'), 'error', 5500);
+    } finally {
+      dom.aiLoadingOverlay.hidden = true;
+      dom.btnTranslateAI.disabled = false;
+    }
+  }
+
+  // ------------------------------------------------------------------------
+  // 16. Export Final Page (PNG / JPG)
+  // ------------------------------------------------------------------------
+  function exportFinalPage(format) {
+    if (!state.image) {
+      showToast(t('toastNoImage'), 'warning');
+      return;
+    }
+    // Re-render cleanly without selection UI
+    renderCanvas();
+
+    const isJpg = format === 'jpg';
+    const mime = isJpg ? 'image/jpeg' : 'image/png';
+    const ext = isJpg ? 'jpg' : 'png';
+    const baseName = (!state.imageName || state.isDemo)
+      ? 'scanlate-studio-page'
+      : state.imageName.replace(/\.[^.]+$/, '');
+    const dataUrl = isJpg ? dom.pageCanvas.toDataURL(mime, 0.92) : dom.pageCanvas.toDataURL(mime);
+
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `${baseName}.${ext}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    showToast(t('toastExported', { fmt: ext.toUpperCase() }), 'success');
+  }
+
+  // ------------------------------------------------------------------------
+  // 17. Modal Management
+  // ------------------------------------------------------------------------
+  function openApiModal() {
+    dom.inputApiKey.value = state.apiKey;
+    dom.inputApiKey.type = 'password';
+    dom.btnToggleKeyVis.textContent = t('showBtn');
+
+    if (['gemini-2.5-flash-lite', 'gemini-2.5-flash'].includes(state.model)) {
+      dom.selectModel.value = state.model;
+      dom.customModelGroup.hidden = true;
+    } else {
+      dom.selectModel.value = 'custom';
+      dom.customModelGroup.hidden = false;
+    }
+    dom.inputCustomModel.value = state.customModel;
+    dom.apiTestStatus.textContent = '';
+    dom.apiModal.hidden = false;
+    dom.inputApiKey.focus();
+  }
+
+  function closeApiModal() {
+    dom.apiModal.hidden = true;
+  }
+
+  // ------------------------------------------------------------------------
+  // 18. Event Bindings
+  // ------------------------------------------------------------------------
+  function bindEvents() {
+    // Upload
+    dom.btnUpload.addEventListener('click', () => dom.fileInput.click());
+    dom.btnEmptyUpload.addEventListener('click', () => dom.fileInput.click());
+    dom.fileInput.addEventListener('change', (e) => {
+      if (e.target.files?.[0]) handleFileUpload(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    // Drag & drop on canvas viewport
+    dom.canvasViewport.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dom.canvasViewport.classList.add('drag-over');
+    });
+    dom.canvasViewport.addEventListener('dragleave', () => {
+      dom.canvasViewport.classList.remove('drag-over');
+    });
+    dom.canvasViewport.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dom.canvasViewport.classList.remove('drag-over');
+      const file = e.dataTransfer?.files?.[0];
+      if (file) handleFileUpload(file);
+    });
+
+    // Clipboard Paste (Ctrl+V)
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            handleFileUpload(file);
+            break;
+          }
+        }
+      }
+    });
+
+    // Demo Page
+    dom.btnDemo.addEventListener('click', loadDemoPage);
+    dom.btnEmptyDemo.addEventListener('click', loadDemoPage);
+
+    // AI Translate
+    dom.btnTranslateAI.addEventListener('click', translatePageWithAI);
+
+    // Reading Direction & Languages
+    dom.readingDirToggle.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-dir]');
+      if (btn) setReadingDir(btn.dataset.dir);
+    });
+
+    dom.sourceLang.value = state.sourceLang;
+    dom.sourceLang.addEventListener('change', () => {
+      state.sourceLang = dom.sourceLang.value;
+      localStorage.setItem(STORAGE_KEYS.SOURCE_LANG, state.sourceLang);
+    });
+
+    dom.targetLang.value = state.targetLang;
+    dom.targetLang.addEventListener('change', () => {
+      state.targetLang = dom.targetLang.value;
+      localStorage.setItem(STORAGE_KEYS.TARGET_LANG, state.targetLang);
+    });
+
+    // UI Language & Theme
+    dom.uiLangToggle.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-uilang]');
+      if (btn) setUiLang(btn.dataset.uilang);
+    });
+    dom.btnTheme.addEventListener('click', toggleTheme);
+
+    // Export Dropdown
+    dom.btnExportMenu.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = !dom.exportMenu.hidden;
+      dom.exportMenu.hidden = isOpen;
+      dom.btnExportMenu.setAttribute('aria-expanded', String(!isOpen));
+    });
+    dom.exportMenu.addEventListener('click', (e) => {
+      const item = e.target.closest('[data-format]');
+      if (item) {
+        dom.exportMenu.hidden = true;
+        dom.btnExportMenu.setAttribute('aria-expanded', 'false');
+        exportFinalPage(item.dataset.format);
+      }
+    });
+    document.addEventListener('click', (e) => {
+      if (!dom.exportDropdown.contains(e.target)) {
+        dom.exportMenu.hidden = true;
+        dom.btnExportMenu.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    // Canvas Toolbar
+    dom.btnAddBox.addEventListener('click', addManualBox);
+    dom.btnUndo.addEventListener('click', undo);
+    dom.btnDeleteSelected.addEventListener('click', () => {
+      if (state.selectedId) deleteBoxById(state.selectedId);
+    });
+    dom.chkShowBoxes.addEventListener('change', () => {
+      state.showBoxes = dom.chkShowBoxes.checked;
+      renderOverlay();
+    });
+
+    dom.btnZoomIn.addEventListener('click', () => {
+      const rect = dom.canvasViewport.getBoundingClientRect();
+      zoomAtPoint(1.2, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+    dom.btnZoomOut.addEventListener('click', () => {
+      const rect = dom.canvasViewport.getBoundingClientRect();
+      zoomAtPoint(1 / 1.2, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    });
+    dom.btnZoomFit.addEventListener('click', fitToViewport);
+
+    // Sidebar Tabs
+    function switchTab(tabName) {
+      const isTrans = tabName === 'translations';
+      dom.tabBtnTranslations.classList.toggle('active', isTrans);
+      dom.tabBtnTranslations.setAttribute('aria-selected', String(isTrans));
+      dom.tabTranslations.hidden = !isTrans;
+
+      dom.tabBtnContext.classList.toggle('active', !isTrans);
+      dom.tabBtnContext.setAttribute('aria-selected', String(!isTrans));
+      dom.tabContext.hidden = isTrans;
+    }
+    dom.tabBtnTranslations.addEventListener('click', () => switchTab('translations'));
+    dom.tabBtnContext.addEventListener('click', () => switchTab('context'));
+
+    // Global Typography Controls
+    const syncGlobalStyle = () => {
+      state.globalStyle.fontFamily = dom.globalFontFamily.value;
+      state.globalStyle.fontSize = clamp(Number(dom.globalFontSize.value) || 18, 8, 140);
+      state.globalStyle.lineHeight = clamp(Number(dom.globalLineHeight.value) || 1.2, 0.8, 2.5);
+      state.globalStyle.textColor = dom.globalTextColor.value;
+      state.globalStyle.strokeWidth = clamp(Number(dom.globalStrokeWidth.value) || 0, 0, 16);
+    };
+    [dom.globalFontFamily, dom.globalFontSize, dom.globalLineHeight, dom.globalTextColor, dom.globalStrokeWidth]
+      .forEach((el) => el.addEventListener('input', syncGlobalStyle));
+
+    dom.btnApplyGlobalStyle.addEventListener('click', () => {
+      syncGlobalStyle();
+      if (!state.boxes.length) return;
+      pushHistory();
+      state.boxes.forEach((b) => {
+        b.fontFamily = state.globalStyle.fontFamily;
+        b.fontSize = state.globalStyle.fontSize;
+        b.lineHeight = state.globalStyle.lineHeight;
+        b.textColor = state.globalStyle.textColor;
+        b.strokeWidth = state.globalStyle.strokeWidth;
+      });
+      renderCanvas();
+      renderCards();
+      showToast(t('toastAppliedAll'), 'success');
+    });
+
+    // Context Tab Listeners
+    dom.ctxSeriesTitle.addEventListener('input', () => {
+      state.context.seriesTitle = dom.ctxSeriesTitle.value;
+      persistContext();
+    });
+    dom.ctxToneNotes.addEventListener('input', () => {
+      state.context.toneNotes = dom.ctxToneNotes.value;
+      persistContext();
+    });
+    dom.ctxRecurringTerms.addEventListener('input', () => {
+      state.context.recurringTerms = dom.ctxRecurringTerms.value;
+      persistContext();
+    });
+    dom.ctxPrevSummary.addEventListener('input', () => {
+      state.context.previousSummary = dom.ctxPrevSummary.value;
+      persistContext();
+    });
+
+    dom.btnAddCharacter.addEventListener('click', () => {
+      state.context.glossary.push({ name: '', style: '' });
+      persistContext();
+      renderGlossary();
+    });
+
+    dom.btnToggleEditSummary.addEventListener('click', () => {
+      const nextReadOnly = !dom.ctxPrevSummary.readOnly;
+      dom.ctxPrevSummary.readOnly = nextReadOnly;
+      dom.btnToggleEditSummary.textContent = nextReadOnly ? t('editMemoryBtn') : t('lockMemoryBtn');
+      if (!nextReadOnly) dom.ctxPrevSummary.focus();
+    });
+
+    dom.btnClearMemory.addEventListener('click', () => {
+      state.context.previousSummary = '';
+      dom.ctxPrevSummary.value = '';
+      persistContext();
+      showToast(t('toastMemoryCleared'), 'info');
+    });
+
+    dom.btnExportContext.addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state.context, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const slug = (state.context.seriesTitle || 'series_context').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      a.download = `${slug}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast(t('toastContextExported'), 'success');
+    });
+
+    dom.btnImportContext.addEventListener('click', () => dom.contextImportInput.click());
+    dom.contextImportInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          state.context = {
+            seriesTitle: String(parsed.seriesTitle || ''),
+            toneNotes: String(parsed.toneNotes || ''),
+            glossary: Array.isArray(parsed.glossary) && parsed.glossary.length
+              ? parsed.glossary.map((g) => ({ name: String(g.name || ''), style: String(g.style || '') }))
+              : [{ name: '', style: '' }],
+            recurringTerms: String(parsed.recurringTerms || ''),
+            previousSummary: String(parsed.previousSummary || '')
+          };
+          persistContext();
+          syncContextToUI();
+          showToast(t('toastContextImported'), 'success');
+        } catch {
+          showToast(t('toastInvalidJson'), 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // API Modal
+    dom.btnApiSettings.addEventListener('click', openApiModal);
+    dom.btnCloseModal.addEventListener('click', closeApiModal);
+    dom.btnCancelModal.addEventListener('click', closeApiModal);
+    dom.apiModal.addEventListener('click', (e) => {
+      if (e.target === dom.apiModal) closeApiModal();
+    });
+
+    dom.btnToggleKeyVis.addEventListener('click', () => {
+      const isHidden = dom.inputApiKey.type === 'password';
+      dom.inputApiKey.type = isHidden ? 'text' : 'password';
+      dom.btnToggleKeyVis.textContent = isHidden ? t('hideBtn') : t('showBtn');
+    });
+
+    dom.selectModel.addEventListener('change', () => {
+      dom.customModelGroup.hidden = dom.selectModel.value !== 'custom';
+    });
+
+    dom.btnTestApi.addEventListener('click', testApiKey);
+
+    dom.btnSaveApi.addEventListener('click', () => {
+      state.apiKey = dom.inputApiKey.value.trim();
+      state.model = dom.selectModel.value;
+      state.customModel = dom.inputCustomModel.value.trim();
+
+      localStorage.setItem(STORAGE_KEYS.API_KEY, state.apiKey);
+      localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_MODEL, state.customModel);
+
+      updateApiStatusDot();
+      closeApiModal();
+      showToast(t('toastApiSaved'), 'success');
+    });
+
+    dom.btnClearApiKey.addEventListener('click', () => {
+      state.apiKey = '';
+      dom.inputApiKey.value = '';
+      localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      updateApiStatusDot();
+      dom.apiTestStatus.textContent = '';
+      showToast(t('toastApiRemoved'), 'info');
+    });
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
+
+      if (e.code === 'Space' && !isTyping) {
+        state.spaceDown = true;
+        dom.canvasViewport.classList.add('panning');
+      }
+
+      if (e.key === 'Escape' && !dom.apiModal.hidden) {
+        closeApiModal();
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !isTyping) {
+        e.preventDefault();
+        undo();
+        return;
+      }
+
+      if ((e.key === 'Delete' || e.key === 'Backspace') && !isTyping && state.selectedId) {
+        e.preventDefault();
+        deleteBoxById(state.selectedId);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space') {
+        state.spaceDown = false;
+        dom.canvasViewport.classList.remove('panning');
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (state.image) applyStageTransform();
+    });
+  }
+
+  // ------------------------------------------------------------------------
+  // 19. Initialization
+  // ------------------------------------------------------------------------
+  function init() {
+    setUiLang(state.uiLang);
+    setReadingDir(state.readingDir);
+    updateThemeUI();
+    updateApiStatusDot();
+    syncContextToUI();
+    updateToolbarButtons();
+    bindEvents();
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        if (state.image) renderCanvas();
+      });
+    }
+  }
+
+  init();
+})();
