@@ -88,6 +88,7 @@
       lockMemoryBtn: 'Lock',
       clearMemoryBtn: 'Clear Memory',
       prevSummaryPlaceholder: 'Automatically populated after AI page translation and carried into the next page for narrative continuity.',
+      legalDisclaimer: 'Client-side utility only. No images or translations are uploaded, stored, or distributed. Users are solely responsible for ensuring they hold rights or personal-use permission for processed files.',
       apiModalTitle: 'Gemini API Settings (BYOK)',
       apiKeyLabel: 'Google AI Studio API Key',
       apiKeyPlaceholder: 'AIzaSy...',
@@ -226,6 +227,7 @@
       lockMemoryBtn: 'Blocca',
       clearMemoryBtn: 'Svuota Memoria',
       prevSummaryPlaceholder: 'Compilato automaticamente dopo la traduzione AI e passato alla pagina successiva per continuità narrativa.',
+      legalDisclaimer: 'Strumento esclusivamente client-side. Nessuna immagine o traduzione viene caricata, salvata o distribuita. L’utente è l’unico responsabile dei diritti o dell’uso personale dei file elaborati.',
       apiModalTitle: 'Impostazioni Gemini API (BYOK)',
       apiKeyLabel: 'Chiave API Google AI Studio',
       apiKeyPlaceholder: 'AIzaSy...',
@@ -921,7 +923,7 @@
     }
     if (tx1 <= tx0 || ty1 <= ty0) return null;
 
-    // Pad by 1px for exterior hole-filling (erases enclosed Japanese ink inside bubble)
+    // Pad by 1px for exterior hole-filling (erases enclosed Japanese/Chinese ink inside bubble)
     const bx0 = Math.max(0, tx0 - 1);
     const by0 = Math.max(0, ty0 - 1);
     const bx1 = Math.min(rw - 1, tx1 + 1);
@@ -963,9 +965,7 @@
 
     // Build final tight interior mask (white interior + enclosed text holes)
     const finalMask = new Uint8Array(tw * th);
-    const lefts = [];
-    const rights = [];
-    let minY = th, maxY = 0;
+    let validRows = 0;
 
     for (let py = 0; py < th; py++) {
       let rowL = tw;
@@ -978,14 +978,10 @@
           if (px > rowR) rowR = px;
         }
       }
-      if (rowR >= rowL) {
-        if (py < minY) minY = py;
-        if (py > maxY) maxY = py;
-        lefts.push({ py, l: rowL, r: rowR });
-      }
+      if (rowR >= rowL) validRows++;
     }
 
-    if (lefts.length < 4) return null;
+    if (validRows < 4) return null;
 
     // Erode clean mask by 1px away from dark ink pixels (luminance <= 215) to keep outlines razor-sharp
     const erodedMask = new Uint8Array(finalMask);
@@ -1036,8 +1032,8 @@
 
     const innerW = Math.max(12, bestX1 - bestX0 + 1);
     const innerH = Math.max(12, bestY1 - bestY0 + 1);
-    const padInnerX = Math.round(innerW * 0.12);
-    const padInnerY = Math.round(innerH * 0.10);
+    const padInnerX = Math.round(innerW * 0.08);
+    const padInnerY = Math.round(innerH * 0.07);
 
     const gxMin = rx0 + bx0 + bestX0 + padInnerX;
     const gxMax = rx0 + bx0 + bestX1 - padInnerX;
@@ -1136,7 +1132,7 @@
     ctx.closePath();
   }
 
-  function wrapLines(ctx, text, maxWidth, allowWordBreak = true) {
+  function wrapLines(ctx, text, maxWidth, allowWordBreak = false) {
     const paragraphs = String(text || '').split('\n');
     const lines = [];
     let hadWordBreak = false;
@@ -1163,7 +1159,7 @@
           current = '';
         }
 
-        // Only split a single word if the word itself exceeds the entire box width and breaking is allowed
+        // Only split a single word if the word itself exceeds the entire box width and breaking is allowed at minimum floor
         if (allowWordBreak && ctx.measureText(word).width > maxWidth && word.length > 2) {
           hadWordBreak = true;
           let chunk = '';
@@ -1252,21 +1248,21 @@
         }
       }
 
-      // 2. Typeset Translated Text (with Auto-Fit & Word-Boundary Wrapping)
+      // 2. Typeset Translated Text (with Auto-Fit & Strict Whole-Word Wrapping)
       if (item.showText && item.translatedText && item.translatedText.trim()) {
         ctx2d.save();
         const fontWeight = item.type === 'sfx' || item.fontFamily === 'Bangers' || item.fontFamily === 'Comic Neue' || !item.fontFamily ? '700' : '600';
         const fontStyle = item.type === 'thought' ? 'italic' : 'normal';
         const lineHeightRatio = clamp(Number(item.lineHeight) || 1.08, 0.8, 2.5);
-        const padX = Math.max(6, w * 0.07);
-        const padY = Math.max(4, h * 0.07);
-        const maxWidth = Math.max(16, w - padX * 2);
-        const maxHeight = Math.max(14, h - padY * 2);
+        const padX = Math.max(3, w * 0.035);
+        const padY = Math.max(3, h * 0.035);
+        const maxWidth = Math.max(14, w - padX * 2);
+        const maxHeight = Math.max(12, h - padY * 2);
 
         const defaultUpper = item.type === 'sfx' || item.type === 'dialogue' || item.type === 'thought' || item.type === 'narration';
         const isUpper = item.uppercase !== undefined ? item.uppercase : (defaultUpper ? state.globalStyle.uppercase : false);
         const displayText = isUpper ? item.translatedText.toUpperCase() : item.translatedText;
-        const minFontSize = 8.5;
+        const minFontSize = Math.max(5.5, Math.round(state.imageWidth * 0.0055 * 10) / 10);
         let fontSize = Math.max(minFontSize, Number(item.fontSize) || 18);
         let wrapped = null;
 
@@ -2362,10 +2358,10 @@ Tasks:
 2. Order the detected items STRICTLY in reading order: ${dirDesc}.
 3. For each region, provide:
    - "box_2d": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale tightly enclosing the text ink.
-   - "bubble_box": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale spanning the ENTIRE interior of the enclosing speech balloon (if inside a bubble; otherwise equal to "box_2d"). For vertical Japanese/Chinese text inside a speech balloon, "bubble_box" MUST cover the full width and height of the speech balloon interior, not just the narrow vertical text column.
+   - "bubble_box": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale spanning the ENTIRE interior of the enclosing speech balloon (including open-sided bubbles touching a panel margin; if floating text without a bubble, equal to "box_2d"). For vertical Japanese/Chinese/Korean text inside a speech balloon, "bubble_box" MUST span the full horizontal width and vertical height of the white speech balloon interior, NOT just the narrow vertical column of characters.
    - "type": one of "dialogue", "thought", "narration", "sfx".
    - "original_text": accurate transcription in ${state.sourceLang}.
-   - "translated_text": natural, idiomatic, context-aware translation in ${state.targetLang} suitable for comic lettering (concise enough to fit a speech bubble, preserving tone and character voice).
+   - "translated_text": punchy, natural, idiomatic comic-book translation in ${state.targetLang} calibrated to fit cleanly inside the speech balloon without verbose filler.
 4. Provide "page_summary": a concise 2-3 sentence summary in English (or ${state.targetLang}) of what happened and what was said on this page so it can serve as memory for the next page.
 
 ${contextBlock ? `--- SERIES CONTEXT & CONTINUITY ---\n${contextBlock}\n-----------------------------------` : ''}
@@ -2627,6 +2623,7 @@ Return ONLY valid JSON matching this exact structure:
 
       pushHistory();
       const baseFontSize = Math.max(16, Math.round(state.imageWidth * 0.022));
+      const isVerticalSource = ['Japanese', 'Chinese', 'Korean'].includes(state.sourceLang);
 
       state.boxes = parsed.items.map((rawItem) => {
         const b = Array.isArray(rawItem.box_2d) && rawItem.box_2d.length === 4
@@ -2641,11 +2638,40 @@ Return ONLY valid JSON matching this exact structure:
           ? rawItem.type
           : 'dialogue';
 
-        let boxCoords = [clamp(ymin, 0, 980), clamp(xmin, 0, 980), clamp(ymax, 20, 1000), clamp(xmax, 20, 1000)];
+        let textBox = [clamp(ymin, 0, 980), clamp(xmin, 0, 980), clamp(ymax, 20, 1000), clamp(xmax, 20, 1000)];
+        let insetBubbleBox = null;
+
+        if (Array.isArray(rawItem.bubble_box) && rawItem.bubble_box.length === 4) {
+          const bb = rawItem.bubble_box.map((n) => clamp(Math.round(Number(n) || 0), 0, 1000));
+          const bYmin = Math.min(bb[0], bb[2]);
+          const bYmax = Math.max(bb[0] + 20, bb[2]);
+          const bXmin = Math.min(bb[1], bb[3]);
+          const bXmax = Math.max(bb[1] + 20, bb[3]);
+          const padX = Math.round((bXmax - bXmin) * 0.06);
+          const padY = Math.round((bYmax - bYmin) * 0.06);
+          insetBubbleBox = [
+            clamp(bYmin + padY, 0, 980),
+            clamp(bXmin + padX, 0, 980),
+            clamp(bYmax - padY, 20, 1000),
+            clamp(bXmax - padX, 20, 1000)
+          ];
+        }
+
+        let boxCoords = [...textBox];
         let cachedMask = null;
 
         if (type === 'dialogue' || type === 'thought' || type === 'narration') {
-          const detected = detectBubbleInterior(boxCoords);
+          // Seed flood-fill using union of textBox and bubble_box so the whole balloon interior is captured
+          const seedBox = insetBubbleBox
+            ? [
+                Math.min(textBox[0], insetBubbleBox[0]),
+                Math.min(textBox[1], insetBubbleBox[1]),
+                Math.max(textBox[2], insetBubbleBox[2]),
+                Math.max(textBox[3], insetBubbleBox[3])
+              ]
+            : textBox;
+
+          const detected = detectBubbleInterior(seedBox);
           if (detected) {
             cachedMask = detected;
             if (detected.safeNormBox) {
@@ -2653,27 +2679,28 @@ Return ONLY valid JSON matching this exact structure:
             }
           }
 
-          if (Array.isArray(rawItem.bubble_box) && rawItem.bubble_box.length === 4) {
-            const bb = rawItem.bubble_box.map((n) => clamp(Math.round(Number(n) || 0), 0, 1000));
-            const bYmin = Math.min(bb[0], bb[2]);
-            const bYmax = Math.max(bb[0] + 20, bb[2]);
-            const bXmin = Math.min(bb[1], bb[3]);
-            const bXmax = Math.max(bb[1] + 20, bb[3]);
-            const padX = Math.round((bXmax - bXmin) * 0.08);
-            const padY = Math.round((bYmax - bYmin) * 0.08);
-            const insetBubbleBox = [
-              clamp(bYmin + padY, 0, 980),
-              clamp(bXmin + padX, 0, 980),
-              clamp(bYmax - padY, 20, 1000),
-              clamp(bXmax - padX, 20, 1000)
+          if (insetBubbleBox && (insetBubbleBox[3] - insetBubbleBox[1] > boxCoords[3] - boxCoords[1])) {
+            boxCoords = [
+              Math.min(boxCoords[0], insetBubbleBox[0]),
+              insetBubbleBox[1],
+              Math.max(boxCoords[2], insetBubbleBox[2]),
+              insetBubbleBox[3]
             ];
-            if (insetBubbleBox[3] - insetBubbleBox[1] > boxCoords[3] - boxCoords[1]) {
-              boxCoords = [
-                Math.min(boxCoords[0], insetBubbleBox[0]),
-                insetBubbleBox[1],
-                Math.max(boxCoords[2], insetBubbleBox[2]),
-                insetBubbleBox[3]
-              ];
+          }
+
+          // Fallback expansion for vertical CJK text inside open-sided bubbles where Gemini returned a narrow strip
+          if (isVerticalSource) {
+            const pxW = ((boxCoords[3] - boxCoords[1]) / 1000) * state.imageWidth;
+            const pxH = ((boxCoords[2] - boxCoords[0]) / 1000) * state.imageHeight;
+            if (pxH > pxW * 1.45) {
+              const targetPxW = Math.min(pxH * 0.72, state.imageWidth * 0.22);
+              const targetNormW = Math.round((targetPxW / state.imageWidth) * 1000);
+              const centerNormX = Math.round((boxCoords[1] + boxCoords[3]) / 2);
+              const newXmin = clamp(Math.round(centerNormX - targetNormW / 2), 8, 980);
+              const newXmax = clamp(Math.round(centerNormX + targetNormW / 2), 20, 992);
+              if (newXmax - newXmin > boxCoords[3] - boxCoords[1]) {
+                boxCoords = [boxCoords[0], newXmin, boxCoords[2], newXmax];
+              }
             }
           }
         }
@@ -2847,6 +2874,8 @@ Return ONLY valid JSON matching this exact structure:
         dom.targetLang.value = prevSrc;
         state.sourceLang = prevTgt;
         state.targetLang = prevSrc;
+        localStorage.setItem(STORAGE_KEYS.SOURCE_LANG, state.sourceLang);
+        localStorage.setItem(STORAGE_KEYS.TARGET_LANG, state.targetLang);
       });
     }
 
@@ -3153,3 +3182,4 @@ Return ONLY valid JSON matching this exact structure:
 
   init();
 })();
+

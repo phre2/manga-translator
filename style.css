@@ -161,6 +161,15 @@ button, input, select, textarea {
   border-radius: var(--radius-md);
   background: var(--text-primary);
   color: var(--bg-surface);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.brand-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .brand-text {
@@ -823,7 +832,7 @@ kbd {
 
 .style-grid-compact {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 0.65fr) minmax(0, 0.8fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.8fr) minmax(0, 0.65fr) minmax(0, 0.8fr) minmax(0, 0.65fr);
   gap: 6px;
 }
 
@@ -1097,6 +1106,17 @@ kbd {
   gap: 4px;
 }
 
+/* Legal Disclaimer Footer */
+.legal-footer {
+  padding: 8px 12px;
+  border-top: 1px solid var(--border-color);
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-size: 10.5px;
+  line-height: 1.35;
+  flex-shrink: 0;
+}
+
 /* Modal */
 .modal-backdrop {
   position: fixed;
@@ -1337,3 +1357,4 @@ kbd {
   color: var(--text-primary, #f8fafc);
   border-color: var(--border-strong, rgba(148, 163, 184, 0.45));
 }
+
