@@ -1314,3 +1314,26 @@ kbd {
   color: var(--accent, #3b82f6);
   font-weight: 700;
 }
+
+.btn-swap-lang {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.25));
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-secondary, #94a3b8);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.btn-swap-lang:hover {
+  background: var(--bg-elevated, rgba(255, 255, 255, 0.08));
+  color: var(--text-primary, #f8fafc);
+  border-color: var(--border-strong, rgba(148, 163, 184, 0.45));
+}

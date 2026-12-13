@@ -23,6 +23,7 @@
       dirLtr: 'LTR Comic',
       dirLtrTooltip: 'Left-to-Right reading order (Western Comics)',
       langPairTooltip: 'Source language to Target translation language',
+      swapLangTooltip: 'Swap languages',
       langJapanese: 'Japanese',
       langEnglish: 'English',
       langKorean: 'Korean',
@@ -160,6 +161,7 @@
       dirLtr: 'LTR Comic',
       dirLtrTooltip: 'Ordine di lettura da Sinistra a Destra (Fumetti occidentali)',
       langPairTooltip: 'Lingua di origine e lingua di destinazione',
+      swapLangTooltip: 'Inverti lingue',
       langJapanese: 'Giapponese',
       langEnglish: 'Inglese',
       langKorean: 'Coreano',
@@ -1264,7 +1266,7 @@
         const defaultUpper = item.type === 'sfx' || item.type === 'dialogue' || item.type === 'thought' || item.type === 'narration';
         const isUpper = item.uppercase !== undefined ? item.uppercase : (defaultUpper ? state.globalStyle.uppercase : false);
         const displayText = isUpper ? item.translatedText.toUpperCase() : item.translatedText;
-        const minFontSize = 7;
+        const minFontSize = 8.5;
         let fontSize = Math.max(minFontSize, Number(item.fontSize) || 18);
         let wrapped = null;
 
@@ -2359,7 +2361,8 @@ Tasks:
    - IMPORTANT: Explicitly IGNORE corner page numbers, scanlation group logos/watermarks, credits, and website URLs at the bottom or edges of the page.
 2. Order the detected items STRICTLY in reading order: ${dirDesc}.
 3. For each region, provide:
-   - "box_2d": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale tightly enclosing the text inside the bubble or SFX.
+   - "box_2d": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale tightly enclosing the text ink.
+   - "bubble_box": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale spanning the ENTIRE interior of the enclosing speech balloon (if inside a bubble; otherwise equal to "box_2d"). For vertical Japanese/Chinese text inside a speech balloon, "bubble_box" MUST cover the full width and height of the speech balloon interior, not just the narrow vertical text column.
    - "type": one of "dialogue", "thought", "narration", "sfx".
    - "original_text": accurate transcription in ${state.sourceLang}.
    - "translated_text": natural, idiomatic, context-aware translation in ${state.targetLang} suitable for comic lettering (concise enough to fit a speech bubble, preserving tone and character voice).
@@ -2372,6 +2375,7 @@ Return ONLY valid JSON matching this exact structure:
   "items": [
     {
       "box_2d": [ymin, xmin, ymax, xmax],
+      "bubble_box": [ymin, xmin, ymax, xmax],
       "type": "dialogue",
       "original_text": "...",
       "translated_text": "..."
@@ -2592,6 +2596,10 @@ Return ONLY valid JSON matching this exact structure:
                       type: 'ARRAY',
                       items: { type: 'INTEGER' }
                     },
+                    bubble_box: {
+                      type: 'ARRAY',
+                      items: { type: 'INTEGER' }
+                    },
                     type: {
                       type: 'STRING',
                       enum: ['dialogue', 'thought', 'narration', 'sfx']
@@ -2599,7 +2607,7 @@ Return ONLY valid JSON matching this exact structure:
                     original_text: { type: 'STRING' },
                     translated_text: { type: 'STRING' }
                   },
-                  required: ['box_2d', 'type', 'original_text', 'translated_text']
+                  required: ['box_2d', 'bubble_box', 'type', 'original_text', 'translated_text']
                 }
               },
               page_summary: { type: 'STRING' }
@@ -2642,6 +2650,30 @@ Return ONLY valid JSON matching this exact structure:
             cachedMask = detected;
             if (detected.safeNormBox) {
               boxCoords = detected.safeNormBox;
+            }
+          }
+
+          if (Array.isArray(rawItem.bubble_box) && rawItem.bubble_box.length === 4) {
+            const bb = rawItem.bubble_box.map((n) => clamp(Math.round(Number(n) || 0), 0, 1000));
+            const bYmin = Math.min(bb[0], bb[2]);
+            const bYmax = Math.max(bb[0] + 20, bb[2]);
+            const bXmin = Math.min(bb[1], bb[3]);
+            const bXmax = Math.max(bb[1] + 20, bb[3]);
+            const padX = Math.round((bXmax - bXmin) * 0.08);
+            const padY = Math.round((bYmax - bYmin) * 0.08);
+            const insetBubbleBox = [
+              clamp(bYmin + padY, 0, 980),
+              clamp(bXmin + padX, 0, 980),
+              clamp(bYmax - padY, 20, 1000),
+              clamp(bXmax - padX, 20, 1000)
+            ];
+            if (insetBubbleBox[3] - insetBubbleBox[1] > boxCoords[3] - boxCoords[1]) {
+              boxCoords = [
+                Math.min(boxCoords[0], insetBubbleBox[0]),
+                insetBubbleBox[1],
+                Math.max(boxCoords[2], insetBubbleBox[2]),
+                insetBubbleBox[3]
+              ];
             }
           }
         }
@@ -2806,6 +2838,18 @@ Return ONLY valid JSON matching this exact structure:
     });
 
     dom.sourceLang.value = state.sourceLang;
+    const swapLangBtn = document.getElementById('swapLangBtn');
+    if (swapLangBtn) {
+      swapLangBtn.addEventListener('click', () => {
+        const prevSrc = dom.sourceLang.value;
+        const prevTgt = dom.targetLang.value;
+        dom.sourceLang.value = prevTgt;
+        dom.targetLang.value = prevSrc;
+        state.sourceLang = prevTgt;
+        state.targetLang = prevSrc;
+      });
+    }
+
     dom.sourceLang.addEventListener('change', () => {
       state.sourceLang = dom.sourceLang.value;
       localStorage.setItem(STORAGE_KEYS.SOURCE_LANG, state.sourceLang);
