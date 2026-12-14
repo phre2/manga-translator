@@ -164,7 +164,7 @@
       dirRtl: 'RTL Manga',
       dirRtlTooltip: 'Ordine di lettura da Destra a Sinistra (Manga giapponesi)',
       dirLtr: 'LTR Comic',
-      dirLtrTooltip: 'Ordine di lettura da Sinistra a Destra (Fumetti occidentali)',
+      dirLtrTooltip: 'Ordine di lettura da Sinistra a Sinistra (Fumetti occidentali)',
       langPairTooltip: 'Lingua di origine e lingua di destinazione',
       swapLangTooltip: 'Inverti lingue',
       langAuto: 'Rileva lingua',
@@ -270,7 +270,7 @@
       cleanBubbleLabel: 'Pulisci Nuvola',
       showTextLabel: 'Mostra Testo',
       autoFitLabel: 'Adatta',
-      verticalTextLabel: 'Vertical Text (縦書き)',
+      verticalTextLabel: 'Testo Verticale (縦書き)',
       charNamePlaceholder: 'Nome personaggio',
       charStylePlaceholder: 'Stile di linguaggio, pronomi, onorifici...',
       toastDemoLoaded: 'Pagina manga demo caricata. Seleziona un box o prova "Pulisci Nuvola"!',
@@ -760,7 +760,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // 9. Canvas Zoom & Pan
+  // 9. Canvas Zoom & Pan (Mouse, Wheel & Multi-Touch Pinch/Pan)
   // ------------------------------------------------------------------------
   function applyStageTransform() {
     dom.canvasStage.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
@@ -780,16 +780,24 @@
     });
   }
 
+  function getFitZoom() {
+    if (!state.image) return 1;
+    const vw = dom.canvasViewport.clientWidth;
+    const vh = dom.canvasViewport.clientHeight;
+    if (vw <= 0 || vh <= 0) return 1;
+    const padding = 36;
+    const scaleX = (vw - padding) / state.imageWidth;
+    const scaleY = (vh - padding) / state.imageHeight;
+    return clamp(Math.min(scaleX, scaleY, 1.5), 0.1, 4);
+  }
+
   function fitToViewport() {
     if (!state.image) return;
     const vw = dom.canvasViewport.clientWidth;
     const vh = dom.canvasViewport.clientHeight;
     if (vw <= 0 || vh <= 0) return;
 
-    const padding = 36;
-    const scaleX = (vw - padding) / state.imageWidth;
-    const scaleY = (vh - padding) / state.imageHeight;
-    state.zoom = clamp(Math.min(scaleX, scaleY, 1.5), 0.1, 4);
+    state.zoom = getFitZoom();
     state.panX = Math.round((vw - state.imageWidth * state.zoom) / 2);
     state.panY = Math.round((vh - state.imageHeight * state.zoom) / 2);
     applyStageTransform();
@@ -1746,7 +1754,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // 11. Interactive Overlay (Drag, Resize, Select)
+  // 11. Interactive Overlay (Drag, Resize, Select, Touch Pinch & Pan)
   // ------------------------------------------------------------------------
   function renderOverlay() {
     dom.boxOverlay.innerHTML = '';
@@ -1800,12 +1808,43 @@
     updateToolbarButtons();
   }
 
-  // Drag / Resize / Pan Pointer Engine
+  // Drag / Resize / Pan / Pinch-to-Zoom Pointer Engine
   let pointerOp = null;
+  const activePointers = new Map();
+  let lastCanvasTap = { time: 0, x: 0, y: 0 };
 
   dom.canvasViewport.addEventListener('pointerdown', (e) => {
     if (!state.image) return;
 
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try {
+      dom.canvasViewport.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
+
+    // Two-finger pinch-to-zoom + pan gesture
+    if (activePointers.size === 2) {
+      if (pointerOp && (pointerOp.mode === 'move' || pointerOp.mode === 'resize') && pointerOp.changed && pointerOp.snapshot) {
+        state.boxes = pointerOp.snapshot.boxes;
+        state.selectedId = pointerOp.snapshot.selectedId;
+        renderCanvas();
+        renderOverlay();
+      }
+      const [p1, p2] = activePointers.values();
+      const rect = dom.canvasViewport.getBoundingClientRect();
+      pointerOp = {
+        mode: 'pinch',
+        prevDist: Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+        prevMidX: (p1.x + p2.x) / 2 - rect.left,
+        prevMidY: (p1.y + p2.y) / 2 - rect.top
+      };
+      return;
+    }
+
+    if (activePointers.size > 2) return;
+
+    // Desktop middle-mouse or Space+Drag pan
     if (e.button === 1 || (e.button === 0 && state.spaceDown)) {
       e.preventDefault();
       pointerOp = {
@@ -1816,7 +1855,6 @@
         origPanY: state.panY
       };
       dom.canvasViewport.classList.add('panning-active');
-      dom.canvasViewport.setPointerCapture(e.pointerId);
       return;
     }
 
@@ -1842,7 +1880,6 @@
         snapshot: { boxes: deepClone(state.boxes), selectedId: state.selectedId },
         changed: false
       };
-      dom.canvasViewport.setPointerCapture(e.pointerId);
       return;
     }
 
@@ -1861,7 +1898,19 @@
         snapshot: { boxes: deepClone(state.boxes), selectedId: state.selectedId },
         changed: false
       };
-      dom.canvasViewport.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    // Touch / stylus drag outside boxes pans the image; tap deselects or double-tap zooms
+    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+      pointerOp = {
+        mode: 'touch-pan',
+        startX: e.clientX,
+        startY: e.clientY,
+        origPanX: state.panX,
+        origPanY: state.panY,
+        moved: false
+      };
       return;
     }
 
@@ -1878,11 +1927,45 @@
   });
 
   dom.canvasViewport.addEventListener('pointermove', (e) => {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
     if (!pointerOp) return;
 
-    if (pointerOp.mode === 'pan') {
-      state.panX = pointerOp.origPanX + (e.clientX - pointerOp.startX);
-      state.panY = pointerOp.origPanY + (e.clientY - pointerOp.startY);
+    if (pointerOp.mode === 'pinch' && activePointers.size >= 2) {
+      const [p1, p2] = activePointers.values();
+      const rect = dom.canvasViewport.getBoundingClientRect();
+      const currDist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      const currMidX = (p1.x + p2.x) / 2 - rect.left;
+      const currMidY = (p1.y + p2.y) / 2 - rect.top;
+
+      const factor = currDist / pointerOp.prevDist;
+      const prevZoom = state.zoom;
+      const nextZoom = clamp(prevZoom * factor, 0.12, 5);
+
+      const imgX = (pointerOp.prevMidX - state.panX) / prevZoom;
+      const imgY = (pointerOp.prevMidY - state.panY) / prevZoom;
+
+      state.zoom = nextZoom;
+      state.panX = currMidX - imgX * nextZoom;
+      state.panY = currMidY - imgY * nextZoom;
+
+      pointerOp.prevDist = currDist;
+      pointerOp.prevMidX = currMidX;
+      pointerOp.prevMidY = currMidY;
+      applyStageTransform();
+      return;
+    }
+
+    if (pointerOp.mode === 'pan' || pointerOp.mode === 'touch-pan') {
+      const dx = e.clientX - pointerOp.startX;
+      const dy = e.clientY - pointerOp.startY;
+      if (pointerOp.mode === 'touch-pan' && !pointerOp.moved) {
+        if (Math.hypot(dx, dy) < 5) return;
+        pointerOp.moved = true;
+      }
+      state.panX = pointerOp.origPanX + dx;
+      state.panY = pointerOp.origPanY + dy;
       applyStageTransform();
       return;
     }
@@ -1917,18 +2000,62 @@
   });
 
   function finishPointerOp(e) {
+    activePointers.delete(e.pointerId);
+    try {
+      dom.canvasViewport.releasePointerCapture(e.pointerId);
+    } catch {
+      // Ignore if not captured
+    }
+
     if (!pointerOp) return;
+
+    if (pointerOp.mode === 'pinch') {
+      if (activePointers.size === 1) {
+        const [remaining] = activePointers.values();
+        pointerOp = {
+          mode: 'touch-pan',
+          startX: remaining.x,
+          startY: remaining.y,
+          origPanX: state.panX,
+          origPanY: state.panY,
+          moved: true
+        };
+        return;
+      }
+      pointerOp = null;
+      return;
+    }
+
+    if (pointerOp.mode === 'touch-pan') {
+      if (!pointerOp.moved) {
+        const now = Date.now();
+        const isDoubleTap =
+          now - lastCanvasTap.time < 300 &&
+          Math.hypot(e.clientX - lastCanvasTap.x, e.clientY - lastCanvasTap.y) < 28;
+
+        if (isDoubleTap) {
+          lastCanvasTap = { time: 0, x: 0, y: 0 };
+          const fitZoom = getFitZoom();
+          if (state.zoom > fitZoom * 1.25) {
+            fitToViewport();
+          } else {
+            zoomAtPoint(2, e.clientX, e.clientY);
+          }
+        } else {
+          lastCanvasTap = { time: now, x: e.clientX, y: e.clientY };
+          selectBox(null, false);
+        }
+      }
+      pointerOp = null;
+      return;
+    }
+
     if (pointerOp.mode === 'pan') {
       dom.canvasViewport.classList.remove('panning-active');
     } else if (pointerOp.changed && pointerOp.snapshot) {
       state.history.push(pointerOp.snapshot);
       if (state.history.length > 40) state.history.shift();
       updateToolbarButtons();
-    }
-    try {
-      dom.canvasViewport.releasePointerCapture(e.pointerId);
-    } catch {
-      // Ignore if not captured
     }
     pointerOp = null;
   }
@@ -2222,6 +2349,7 @@
         fSelect.appendChild(opt);
       });
       fSelect.addEventListener('change', () => {
+        pushHistory();
         item.fontFamily = fSelect.value;
         renderCanvas();
       });
@@ -2237,7 +2365,14 @@
       sInput.min = '8';
       sInput.max = '140';
       sInput.value = String(item.fontSize);
+      let sSnapTaken = false;
+      sInput.addEventListener('focus', () => { sSnapTaken = false; });
+      sInput.addEventListener('blur', () => { sSnapTaken = false; });
       sInput.addEventListener('input', () => {
+        if (!sSnapTaken) {
+          pushHistory();
+          sSnapTaken = true;
+        }
         item.fontSize = clamp(Number(sInput.value) || 14, 8, 140);
         renderCanvas();
       });
@@ -2254,7 +2389,14 @@
       lhInput.max = '2.5';
       lhInput.step = '0.05';
       lhInput.value = String(item.lineHeight);
+      let lhSnapTaken = false;
+      lhInput.addEventListener('focus', () => { lhSnapTaken = false; });
+      lhInput.addEventListener('blur', () => { lhSnapTaken = false; });
       lhInput.addEventListener('input', () => {
+        if (!lhSnapTaken) {
+          pushHistory();
+          lhSnapTaken = true;
+        }
         item.lineHeight = clamp(Number(lhInput.value) || 1.2, 0.8, 2.5);
         renderCanvas();
       });
@@ -2268,7 +2410,14 @@
       const cInput = document.createElement('input');
       cInput.type = 'color';
       cInput.value = item.textColor || '#0F172A';
+      let cSnapTaken = false;
+      cInput.addEventListener('focus', () => { cSnapTaken = false; });
+      cInput.addEventListener('blur', () => { cSnapTaken = false; });
       cInput.addEventListener('input', () => {
+        if (!cSnapTaken) {
+          pushHistory();
+          cSnapTaken = true;
+        }
         item.textColor = cInput.value;
         renderCanvas();
       });
@@ -2285,7 +2434,14 @@
       stInput.max = '16';
       stInput.step = '0.5';
       stInput.value = String(item.strokeWidth || 0);
+      let stSnapTaken = false;
+      stInput.addEventListener('focus', () => { stSnapTaken = false; });
+      stInput.addEventListener('blur', () => { stSnapTaken = false; });
       stInput.addEventListener('input', () => {
+        if (!stSnapTaken) {
+          pushHistory();
+          stSnapTaken = true;
+        }
         item.strokeWidth = clamp(Number(stInput.value) || 0, 0, 16);
         renderCanvas();
       });
