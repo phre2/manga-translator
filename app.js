@@ -24,6 +24,7 @@
       dirLtrTooltip: 'Left-to-Right reading order (Western Comics)',
       langPairTooltip: 'Source language to Target translation language',
       swapLangTooltip: 'Swap languages',
+      langAuto: 'Auto-detect',
       langJapanese: 'Japanese',
       langEnglish: 'English',
       langKorean: 'Korean',
@@ -98,8 +99,8 @@
       hideBtn: 'Hide',
       apiKeyPrivacyNote: "Stored locally in your browser's localStorage only. Sent directly to generativelanguage.googleapis.com.",
       modelSelectLabel: 'Gemini Model',
-      modelHydrogen: 'gemini-4-hydrogen (Default — fast, accurate Gemini 4)',
-      modelLite: 'gemini-3.5-flash-lite (Ultra-fast, highest free-tier quota)',
+      modelLite: 'gemini-3.5-flash-lite (Default — ultra-fast, highest free-tier quota)',
+      modelHydrogen: 'gemini-4-hydrogen (Fast, accurate Gemini 4)',
       modelNeon: 'gemini-4-neon (Higher reasoning for dense pages)',
       modelCustom: 'Custom Model ID...',
       fetchedGroupLabel: 'Available on Your API Key',
@@ -111,7 +112,7 @@
       guideSummary: 'How to get a free Gemini API key in 30 seconds',
       guideStep1: 'Open Google AI Studio and sign in with a Google account:',
       guideStep2: 'Click "Create API key" (no credit card required for the free tier).',
-      guideStep3: 'Copy the key and paste it above. Free tier quotas allow hundreds of page requests per day with gemini-3.5-flash-lite or gemini-4-hydrogen.',
+      guideStep3: 'Copy the key and paste it above. Free tier quotas allow hundreds of page requests per day with gemini-3.5-flash-lite.',
       guidePrivacy: "Privacy note: This app has zero backend. Your key and images never touch any third-party server — requests go strictly from your browser to Google's official API.",
       removeKeyBtn: 'Remove Key',
       cancelBtn: 'Cancel',
@@ -127,6 +128,7 @@
       cleanBubbleLabel: 'Clean Bubble',
       showTextLabel: 'Show Text',
       autoFitLabel: 'Auto-Fit',
+      verticalTextLabel: 'Vertical Text (縦書き)',
       charNamePlaceholder: 'Character name',
       charStylePlaceholder: 'Speech style, pronouns, honorifics...',
       // Toasts & Messages
@@ -146,7 +148,7 @@
       toastInvalidJson: 'Invalid JSON context file.',
       toastExported: 'Exported {fmt} page.',
       errInvalidKey: 'Invalid or unauthorized Gemini API key (HTTP {code}). Check API Settings.',
-      errRateLimit: 'Rate limit reached (HTTP 429). Wait a moment or switch to gemini-3.5-flash-lite.',
+      errRateLimit: 'Quota exhausted (HTTP 429). Open API Settings and select "gemini-3.5-flash-lite" for the highest free-tier quota.',
       errModelNotFound: 'Model "{model}" not found (HTTP 404). Check Model ID in API Settings.',
       errBadJson: 'Gemini returned malformed JSON. Partial/raw recovery failed — please retry.',
       errNetwork: 'Network error contacting Google Gemini API. Check your connection.'
@@ -165,6 +167,7 @@
       dirLtrTooltip: 'Ordine di lettura da Sinistra a Destra (Fumetti occidentali)',
       langPairTooltip: 'Lingua di origine e lingua di destinazione',
       swapLangTooltip: 'Inverti lingue',
+      langAuto: 'Rileva lingua',
       langJapanese: 'Giapponese',
       langEnglish: 'Inglese',
       langKorean: 'Coreano',
@@ -239,8 +242,8 @@
       hideBtn: 'Nascondi',
       apiKeyPrivacyNote: 'Salvata solo nel localStorage del browser. Inviata esclusivamente a generativelanguage.googleapis.com.',
       modelSelectLabel: 'Modello Gemini',
-      modelHydrogen: 'gemini-4-hydrogen (Predefinito — Gemini 4 veloce e preciso)',
-      modelLite: 'gemini-3.5-flash-lite (Ultra-veloce, quota gratuita massima)',
+      modelLite: 'gemini-3.5-flash-lite (Predefinito — ultra-veloce, quota gratuita massima)',
+      modelHydrogen: 'gemini-4-hydrogen (Gemini 4 veloce e preciso)',
       modelNeon: 'gemini-4-neon (Ragionamento avanzato per pagine dense)',
       modelCustom: 'ID Modello Personalizzato...',
       fetchedGroupLabel: 'Disponibili sulla tua Chiave API',
@@ -252,7 +255,7 @@
       guideSummary: 'Come ottenere una chiave Gemini API gratuita in 30 secondi',
       guideStep1: 'Apri Google AI Studio e accedi con un account Google:',
       guideStep2: 'Clicca su "Create API key" (nessuna carta di credito richiesta per il piano gratuito).',
-      guideStep3: 'Copia la chiave e incollala qui sopra. La quota gratuita consente centinaia di richieste al giorno con gemini-3.5-flash-lite o gemini-4-hydrogen.',
+      guideStep3: 'Copia la chiave e incollala qui sopra. La quota gratuita consente centinaia di richieste al giorno con gemini-3.5-flash-lite.',
       guidePrivacy: 'Nota sulla privacy: questa app non ha alcun backend. La tua chiave e le immagini non passano mai da server terzi: le richieste vanno direttamente dal browser alle API ufficiali Google.',
       removeKeyBtn: 'Rimuovi Chiave',
       cancelBtn: 'Annulla',
@@ -267,6 +270,7 @@
       cleanBubbleLabel: 'Pulisci Nuvola',
       showTextLabel: 'Mostra Testo',
       autoFitLabel: 'Adatta',
+      verticalTextLabel: 'Vertical Text (縦書き)',
       charNamePlaceholder: 'Nome personaggio',
       charStylePlaceholder: 'Stile di linguaggio, pronomi, onorifici...',
       toastDemoLoaded: 'Pagina manga demo caricata. Seleziona un box o prova "Pulisci Nuvola"!',
@@ -285,7 +289,7 @@
       toastInvalidJson: 'File JSON del contesto non valido.',
       toastExported: 'Pagina esportata in {fmt}.',
       errInvalidKey: 'Chiave API Gemini non valida o non autorizzata (HTTP {code}). Controlla le impostazioni.',
-      errRateLimit: 'Limite di richieste raggiunto (HTTP 429). Attendi un momento o usa gemini-3.5-flash-lite.',
+      errRateLimit: 'Quota API esaurita (HTTP 429). Apri Impostazioni API e seleziona "gemini-3.5-flash-lite" per avere la quota gratuita più alta.',
       errModelNotFound: 'Modello "{model}" non trovato (HTTP 404). Verifica l’ID modello nelle impostazioni.',
       errBadJson: 'Gemini ha restituito un JSON non valido. Riprova.',
       errNetwork: 'Errore di rete nella connessione alle API Google Gemini.'
@@ -308,6 +312,8 @@
     TARGET_LANG: 'scanlate_studio_target_lang'
   };
 
+  const DEFAULT_MODEL_ID = 'gemini-3.5-flash-lite';
+
   const DEFAULT_CONTEXT = {
     seriesTitle: '',
     toneNotes: '',
@@ -323,11 +329,11 @@
     uiLang: localStorage.getItem(STORAGE_KEYS.UI_LANG) || 'en',
     theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
     readingDir: localStorage.getItem(STORAGE_KEYS.READING_DIR) || 'rtl',
-    sourceLang: localStorage.getItem(STORAGE_KEYS.SOURCE_LANG) || 'Japanese',
+    sourceLang: localStorage.getItem(STORAGE_KEYS.SOURCE_LANG) || 'Auto',
     targetLang: localStorage.getItem(STORAGE_KEYS.TARGET_LANG) || 'Italian',
 
     apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || '',
-    model: localStorage.getItem(STORAGE_KEYS.MODEL) || 'gemini-4-hydrogen',
+    model: localStorage.getItem(STORAGE_KEYS.MODEL) || DEFAULT_MODEL_ID,
     customModel: localStorage.getItem(STORAGE_KEYS.CUSTOM_MODEL) || '',
     fetchedModels: loadFetchedModels(),
 
@@ -375,6 +381,7 @@
 
     readingDirToggle: document.getElementById('readingDirToggle'),
     sourceLang: document.getElementById('sourceLang'),
+    swapLangBtn: document.getElementById('swapLangBtn'),
     targetLang: document.getElementById('targetLang'),
     uiLangToggle: document.getElementById('uiLangToggle'),
 
@@ -505,7 +512,7 @@
     renderGlossary();
   }
 
-  function showToast(message, type = 'info', durationMs = 3500) {
+  function showToast(message, type = 'info', durationMs = 4000) {
     const el = document.createElement('div');
     el.className = `toast ${type}`;
     el.textContent = message;
@@ -525,6 +532,10 @@
 
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
+  }
+
+  function isDefaultVerticalTarget() {
+    return state.targetLang === 'Japanese' && state.readingDir === 'rtl';
   }
 
   function loadSavedContext() {
@@ -569,7 +580,7 @@
     if (!group) return;
     group.label = t('fetchedGroupLabel');
     group.innerHTML = '';
-    const presets = new Set(['gemini-4-hydrogen', 'gemini-3.5-flash-lite', 'gemini-4-neon']);
+    const presets = new Set(['gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon']);
     const extras = state.fetchedModels.filter((m) => !presets.has(m));
     if (!extras.length) {
       group.hidden = true;
@@ -586,9 +597,9 @@
 
   function getActiveModel() {
     if (state.model === 'custom') {
-      return state.customModel.trim() || 'gemini-4-hydrogen';
+      return state.customModel.trim() || DEFAULT_MODEL_ID;
     }
-    return state.model || 'gemini-4-hydrogen';
+    return state.model || DEFAULT_MODEL_ID;
   }
 
   // ------------------------------------------------------------------------
@@ -623,6 +634,13 @@
     dom.readingDirToggle.querySelectorAll('.seg-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.dir === state.readingDir);
     });
+  }
+
+  function updateSwapLangButtonState() {
+    if (!dom.swapLangBtn) return;
+    const isAuto = dom.sourceLang.value === 'Auto';
+    dom.swapLangBtn.disabled = isAuto;
+    dom.swapLangBtn.setAttribute('aria-disabled', String(isAuto));
   }
 
   function updateApiStatusDot() {
@@ -679,7 +697,7 @@
       state.imageDataUrl = dataUrl;
       state.isDemo = Boolean(options.isDemo);
 
-      // Cache raw uncleaned pixel buffer for deterministic bubble flood-fill
+      // Cache raw uncleaned pixel buffer for deterministic adaptive background & flood-fill
       try {
         const rawCanvas = document.createElement('canvas');
         rawCanvas.width = state.imageWidth;
@@ -749,7 +767,6 @@
     dom.canvasStage.style.setProperty('--inv-zoom', String(1 / state.zoom));
     dom.zoomReadout.textContent = `${Math.round(state.zoom * 100)}%`;
 
-    // Keep handles & badges constant screen size regardless of zoom
     const inv = 1 / state.zoom;
     dom.boxOverlay.querySelectorAll('.bbox-badge').forEach((badge) => {
       badge.style.transform = `scale(${inv})`;
@@ -798,7 +815,7 @@
   }
 
   // ------------------------------------------------------------------------
-  // 10. Smart Bubble Interior Detection, Cleaning & Auto-Fit Typesetting
+  // 10. Adaptive Background Sampling, Bubble Cleaning & CJK/Vertical Typesetting
   // ------------------------------------------------------------------------
   function normToPx(normBox) {
     const [ymin, xmin, ymax, xmax] = normBox;
@@ -809,18 +826,118 @@
     return { x, y, w, h };
   }
 
-  let reusableMaskCanvas = null;
+  function medianInt(arr) {
+    if (!arr.length) return 255;
+    const sorted = arr.slice().sort((a, b) => a - b);
+    const mid = Math.floor(sorted.length / 2);
+    return sorted.length % 2 !== 0
+      ? sorted[mid]
+      : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+  }
 
-  function detectBubbleInterior(normBox) {
-    if (!state.rawImageData || !state.imageWidth || !state.imageHeight) return null;
+  /**
+   * Samples pixels along the inner perimeter of the box from rawImageData,
+   * filters out border/letter ink outliers, and returns median RGB + luminance.
+   */
+  function analyzeBoxBackground(normBox) {
+    const fallback = { r: 255, g: 255, b: 255, lum: 255, isDark: false, cssColor: 'rgb(255, 255, 255)' };
+    if (!state.rawImageData || !state.imageWidth || !state.imageHeight) return fallback;
 
     const W = state.imageWidth;
     const H = state.imageHeight;
     const data = state.rawImageData;
     const { x, y, w, h } = normToPx(normBox);
 
-    const padX = Math.max(Math.round(w * 0.65), 48);
-    const padY = Math.max(Math.round(h * 0.55), 48);
+    const sx = clamp(Math.floor(x), 0, W - 1);
+    const sy = clamp(Math.floor(y), 0, H - 1);
+    const sw = clamp(Math.floor(w), 1, W - sx);
+    const sh = clamp(Math.floor(h), 1, H - sy);
+    if (sw < 4 || sh < 4) return fallback;
+
+    const samples = [];
+    const insetX = clamp(Math.round(sw * 0.06), 2, Math.max(2, Math.floor(sw * 0.18)));
+    const insetY = clamp(Math.round(sh * 0.06), 2, Math.max(2, Math.floor(sh * 0.18)));
+    const stepX = Math.max(1, Math.floor(sw / 24));
+    const stepY = Math.max(1, Math.floor(sh / 24));
+
+    const pushPixel = (px, py) => {
+      const gx = clamp(sx + px, 0, W - 1);
+      const gy = clamp(sy + py, 0, H - 1);
+      const idx = (gy * W + gx) * 4;
+      const r = data[idx];
+      const g = data[idx + 1];
+      const b = data[idx + 2];
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      samples.push({ r, g, b, lum });
+    };
+
+    // Sample top & bottom inner perimeter bands
+    const topRows = [insetY, Math.min(sh - 1, insetY + 2)];
+    const botRows = [Math.max(0, sh - 1 - insetY), Math.max(0, sh - 3 - insetY)];
+    for (let px = insetX; px <= sw - insetX; px += stepX) {
+      for (const py of topRows) pushPixel(px, py);
+      for (const py of botRows) pushPixel(px, py);
+    }
+
+    // Sample left & right inner perimeter bands
+    const leftCols = [insetX, Math.min(sw - 1, insetX + 2)];
+    const rightCols = [Math.max(0, sw - 1 - insetX), Math.max(0, sw - 3 - insetX)];
+    for (let py = insetY; py <= sh - insetY; py += stepY) {
+      for (const px of leftCols) pushPixel(px, py);
+      for (const px of rightCols) pushPixel(px, py);
+    }
+
+    if (!samples.length) return fallback;
+
+    samples.sort((a, b) => a.lum - b.lum);
+    const q25 = samples[Math.floor(samples.length * 0.25)].lum;
+    const q50 = samples[Math.floor(samples.length * 0.50)].lum;
+    const q75 = samples[Math.floor(samples.length * 0.75)].lum;
+
+    let filtered;
+    if (q50 < 95) {
+      // Dark/black balloon (e.g., horror manga): exclude bright white ink or border highlights
+      const maxBright = Math.max(q25 + 45, 110);
+      filtered = samples.filter((s) => s.lum <= maxBright);
+    } else {
+      // Light, aged/yellowed, or colored background: exclude dark border/letter ink
+      const minDark = Math.max(40, q75 - 48);
+      filtered = samples.filter((s) => s.lum >= minDark);
+    }
+
+    if (filtered.length < 4) {
+      filtered = samples;
+    }
+
+    const r = medianInt(filtered.map((s) => s.r));
+    const g = medianInt(filtered.map((s) => s.g));
+    const b = medianInt(filtered.map((s) => s.b));
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    const isDark = lum < 128;
+
+    return {
+      r,
+      g,
+      b,
+      lum,
+      isDark,
+      cssColor: `rgb(${r}, ${g}, ${b})`
+    };
+  }
+
+  let reusableMaskCanvas = null;
+
+  function detectBubbleInterior(normBox, bgInfo) {
+    if (!state.rawImageData || !state.imageWidth || !state.imageHeight) return null;
+
+    const bg = bgInfo || analyzeBoxBackground(normBox);
+    const W = state.imageWidth;
+    const H = state.imageHeight;
+    const data = state.rawImageData;
+    const { x, y, w, h } = normToPx(normBox);
+
+    const padX = Math.max(Math.round(w * 0.55), 36);
+    const padY = Math.max(Math.round(h * 0.45), 36);
     const rx0 = clamp(Math.floor(x - padX), 0, W - 1);
     const ry0 = clamp(Math.floor(y - padY), 0, H - 1);
     const rx1 = clamp(Math.ceil(x + w + padX), 0, W - 1);
@@ -829,10 +946,14 @@
     const rh = ry1 - ry0 + 1;
     if (rw < 8 || rh < 8) return null;
 
-    const isLightPixel = (gx, gy) => {
+    // Color-distance check against sampled median background (handles yellowed, colored & dark balloons)
+    const maxDistSq = 46 * 46;
+    const isBgPixel = (gx, gy) => {
       const idx = (gy * W + gx) * 4;
-      const lum = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
-      return lum > 215;
+      const dr = data[idx] - bg.r;
+      const dg = data[idx + 1] - bg.g;
+      const db = data[idx + 2] - bg.b;
+      return (dr * dr + dg * dg + db * db) <= maxDistSq;
     };
 
     const mask = new Uint8Array(rw * rh);
@@ -840,15 +961,15 @@
     let qHead = 0;
     let qTail = 0;
 
-    // Seed from light pixels inside the inner 60% of the box
-    const sx0 = clamp(Math.floor(x + w * 0.2), rx0, rx1);
-    const sx1 = clamp(Math.ceil(x + w * 0.8), rx0, rx1);
-    const sy0 = clamp(Math.floor(y + h * 0.2), ry0, ry1);
-    const sy1 = clamp(Math.ceil(y + h * 0.8), ry0, ry1);
+    // Seed from background-matching pixels inside the inner 64% of the box
+    const sx0 = clamp(Math.floor(x + w * 0.18), rx0, rx1);
+    const sx1 = clamp(Math.ceil(x + w * 0.82), rx0, rx1);
+    const sy0 = clamp(Math.floor(y + h * 0.18), ry0, ry1);
+    const sy1 = clamp(Math.ceil(y + h * 0.82), ry0, ry1);
 
     for (let gy = sy0; gy <= sy1; gy += 2) {
       for (let gx = sx0; gx <= sx1; gx += 2) {
-        if (isLightPixel(gx, gy)) {
+        if (isBgPixel(gx, gy)) {
           const lx = gx - rx0;
           const ly = gy - ry0;
           const pos = ly * rw + lx;
@@ -868,7 +989,7 @@
       const fy1 = clamp(Math.ceil(y + h), ry0, ry1);
       for (let gy = fy0; gy <= fy1; gy += 2) {
         for (let gx = fx0; gx <= fx1; gx += 2) {
-          if (isLightPixel(gx, gy)) {
+          if (isBgPixel(gx, gy)) {
             const pos = (gy - ry0) * rw + (gx - rx0);
             if (!mask[pos]) {
               mask[pos] = 1;
@@ -881,7 +1002,7 @@
 
     if (qTail < 6) return null;
 
-    // Bounded 4-way BFS flood-fill on light pixels (stopped by dark ink <= 215)
+    // Bounded 4-way BFS flood-fill on background-matching pixels
     while (qHead < qTail) {
       const pos = queue[qHead++];
       const lx = pos % rw;
@@ -889,28 +1010,28 @@
 
       if (lx > 0) {
         const n = pos - 1;
-        if (!mask[n] && isLightPixel(rx0 + lx - 1, ry0 + ly)) {
+        if (!mask[n] && isBgPixel(rx0 + lx - 1, ry0 + ly)) {
           mask[n] = 1;
           queue[qTail++] = n;
         }
       }
       if (lx < rw - 1) {
         const n = pos + 1;
-        if (!mask[n] && isLightPixel(rx0 + lx + 1, ry0 + ly)) {
+        if (!mask[n] && isBgPixel(rx0 + lx + 1, ry0 + ly)) {
           mask[n] = 1;
           queue[qTail++] = n;
         }
       }
       if (ly > 0) {
         const n = pos - rw;
-        if (!mask[n] && isLightPixel(rx0 + lx, ry0 + ly - 1)) {
+        if (!mask[n] && isBgPixel(rx0 + lx, ry0 + ly - 1)) {
           mask[n] = 1;
           queue[qTail++] = n;
         }
       }
       if (ly < rh - 1) {
         const n = pos + rw;
-        if (!mask[n] && isLightPixel(rx0 + lx, ry0 + ly + 1)) {
+        if (!mask[n] && isBgPixel(rx0 + lx, ry0 + ly + 1)) {
           mask[n] = 1;
           queue[qTail++] = n;
         }
@@ -931,7 +1052,7 @@
       return null;
     }
 
-    // Tight bounding box of detected white interior
+    // Tight bounding box of detected interior
     let tx0 = rw, ty0 = rh, tx1 = 0, ty1 = 0;
     for (let ly = 0; ly < rh; ly++) {
       for (let lx = 0; lx < rw; lx++) {
@@ -945,7 +1066,7 @@
     }
     if (tx1 <= tx0 || ty1 <= ty0) return null;
 
-    // Pad by 1px for exterior hole-filling (erases enclosed Japanese/Chinese ink inside bubble)
+    // Pad by 1px for exterior hole-filling (erases enclosed text ink inside bubble)
     const bx0 = Math.max(0, tx0 - 1);
     const by0 = Math.max(0, ty0 - 1);
     const bx1 = Math.min(rw - 1, tx1 + 1);
@@ -985,7 +1106,7 @@
       if (py < th - 1) seedOutside(px, py + 1);
     }
 
-    // Build final tight interior mask (white interior + enclosed text holes)
+    // Build final tight interior mask (bubble interior + enclosed text holes)
     const finalMask = new Uint8Array(tw * th);
     let validRows = 0;
 
@@ -1005,24 +1126,24 @@
 
     if (validRows < 4) return null;
 
-    // Erode clean mask by 1px away from dark ink pixels (luminance <= 215) to keep outlines razor-sharp
+    // Erode clean mask by 1px away from non-background border pixels to keep outlines intact
     const erodedMask = new Uint8Array(finalMask);
     for (let py = 0; py < th; py++) {
       for (let px = 0; px < tw; px++) {
         const idx = py * tw + px;
         if (!finalMask[idx]) continue;
-        const touchesDarkInk =
-          (px > 0 && !finalMask[idx - 1] && !isLightPixel(rx0 + bx0 + px - 1, ry0 + by0 + py)) ||
-          (px < tw - 1 && !finalMask[idx + 1] && !isLightPixel(rx0 + bx0 + px + 1, ry0 + by0 + py)) ||
-          (py > 0 && !finalMask[idx - tw] && !isLightPixel(rx0 + bx0 + px, ry0 + by0 + py - 1)) ||
-          (py < th - 1 && !finalMask[idx + tw] && !isLightPixel(rx0 + bx0 + px, ry0 + by0 + py + 1));
-        if (touchesDarkInk) {
+        const touchesBorder =
+          (px > 0 && !finalMask[idx - 1] && !isBgPixel(rx0 + bx0 + px - 1, ry0 + by0 + py)) ||
+          (px < tw - 1 && !finalMask[idx + 1] && !isBgPixel(rx0 + bx0 + px + 1, ry0 + by0 + py)) ||
+          (py > 0 && !finalMask[idx - tw] && !isBgPixel(rx0 + bx0 + px, ry0 + by0 + py - 1)) ||
+          (py < th - 1 && !finalMask[idx + tw] && !isBgPixel(rx0 + bx0 + px, ry0 + by0 + py + 1));
+        if (touchesBorder) {
           erodedMask[idx] = 0;
         }
       }
     }
 
-    // Largest-area inscribed rectangle inside the detected light bubble interior (naturally ignores narrow tails)
+    // Largest-area inscribed rectangle inside the detected bubble interior
     const heights = new Int32Array(tw);
     const stack = new Int32Array(tw + 1);
     let bestArea = 0;
@@ -1034,8 +1155,8 @@
       }
       let sp = 0;
       for (let px = 0; px <= tw; px++) {
-        const h = px < tw ? heights[px] : 0;
-        while (sp > 0 && heights[stack[sp - 1]] > h) {
+        const hVal = px < tw ? heights[px] : 0;
+        while (sp > 0 && heights[stack[sp - 1]] > hVal) {
           const rectH = heights[stack[--sp]];
           const leftBound = sp > 0 ? stack[sp - 1] + 1 : 0;
           const rectW = px - leftBound;
@@ -1052,7 +1173,7 @@
       }
     }
 
-    // Center the safe rectangle around the centroid of the main balloon body (ignoring narrow tails)
+    // Center the safe rectangle around the centroid of the main balloon body
     let maxSpan = 0;
     const rowLefts = new Int32Array(th);
     const rowRights = new Int32Array(th);
@@ -1107,8 +1228,8 @@
 
     const innerW = Math.max(12, finalX1 - finalX0 + 1);
     const innerH = Math.max(12, finalY1 - finalY0 + 1);
-    const padInnerX = Math.round(innerW * 0.08);
-    const padInnerY = Math.round(innerH * 0.07);
+    const padInnerX = Math.round(innerW * 0.06);
+    const padInnerY = Math.round(innerH * 0.06);
 
     const gxMin = rx0 + bx0 + finalX0 + padInnerX;
     const gxMax = rx0 + bx0 + finalX1 - padInnerX;
@@ -1129,6 +1250,7 @@
       gy: ry0 + by0,
       tw,
       th,
+      bg,
       finalMask: erodedMask,
       safeNormBox
     };
@@ -1144,56 +1266,21 @@
     const imgData = mCtx.createImageData(detected.tw, detected.th);
     const out = imgData.data;
     const mask = detected.finalMask;
+    const r = detected.bg ? detected.bg.r : 255;
+    const g = detected.bg ? detected.bg.g : 255;
+    const b = detected.bg ? detected.bg.b : 255;
+
     for (let i = 0; i < mask.length; i++) {
       if (mask[i]) {
         const p = i * 4;
-        out[p] = 255;
-        out[p + 1] = 255;
-        out[p + 2] = 255;
+        out[p] = r;
+        out[p + 1] = g;
+        out[p + 2] = b;
         out[p + 3] = 255;
       }
     }
     mCtx.putImageData(imgData, 0, 0);
     ctx.drawImage(reusableMaskCanvas, detected.gx, detected.gy);
-  }
-
-  function sampleBubbleBackground(x, y, w, h) {
-    const sx = clamp(Math.floor(x), 0, state.imageWidth - 1);
-    const sy = clamp(Math.floor(y), 0, state.imageHeight - 1);
-    const sw = clamp(Math.floor(w), 1, state.imageWidth - sx);
-    const sh = clamp(Math.floor(h), 1, state.imageHeight - sy);
-
-    try {
-      const imgData = ctx2d.getImageData(sx, sy, sw, sh).data;
-      const samples = [];
-      const insetX = Math.max(1, Math.floor(sw * 0.08));
-      const insetY = Math.max(1, Math.floor(sh * 0.08));
-      const stepX = Math.max(1, Math.floor(sw / 16));
-      const stepY = Math.max(1, Math.floor(sh / 16));
-
-      for (let px = insetX; px < sw - insetX; px += stepX) {
-        for (const py of [insetY, Math.max(insetY, sh - insetY - 1)]) {
-          const idx = (py * sw + px) * 4;
-          samples.push([imgData[idx], imgData[idx + 1], imgData[idx + 2]]);
-        }
-      }
-      for (let py = insetY; py < sh - insetY; py += stepY) {
-        for (const px of [insetX, Math.max(insetX, sw - insetX - 1)]) {
-          const idx = (py * sw + px) * 4;
-          samples.push([imgData[idx], imgData[idx + 1], imgData[idx + 2]]);
-        }
-      }
-
-      if (!samples.length) return '#FFFFFF';
-      samples.sort((a, b) => (a[0] + a[1] + a[2]) - (b[0] + b[1] + b[2]));
-      const brightCount = samples.filter((c) => (c[0] + c[1] + c[2]) / 3 > 195).length;
-      const pick = brightCount >= samples.length * 0.25
-        ? samples[Math.floor(samples.length * 0.8)]
-        : samples[Math.floor(samples.length * 0.5)];
-      return `rgb(${pick[0]}, ${pick[1]}, ${pick[2]})`;
-    } catch {
-      return '#FFFFFF';
-    }
   }
 
   function drawRoundedRectPath(ctx, x, y, w, h, r) {
@@ -1207,19 +1294,88 @@
     ctx.closePath();
   }
 
+  // ------------------------------------------------------------------------
+  // CJK & Multilingual Line-Wrapping + Vertical Text (縦書き) Engine
+  // ------------------------------------------------------------------------
+  const CJK_NO_SPACE_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/;
+  const KOREAN_RE = /[\uac00-\ud7af\u1100-\u11ff]/;
+  // Kinsoku Shori: characters that must NEVER start a new line/column
+  const KINSOKU_LINE_START = new Set(Array.from(
+    '。、！？）」』】〕〉》・：；．，!?.,)］｝…ー〜～っゃゅょッャュョァィゥェォヵヶゝゞヽヾ'
+  ));
+
+  function hasCjkNoSpace(text) {
+    return CJK_NO_SPACE_RE.test(String(text || ''));
+  }
+
+  function hasKorean(text) {
+    return KOREAN_RE.test(String(text || ''));
+  }
+
+  function wrapCjkParagraph(ctx, para, maxWidth) {
+    const chars = Array.from(para.trim());
+    if (!chars.length) return [''];
+
+    const lines = [];
+    let current = '';
+
+    for (let i = 0; i < chars.length; i++) {
+      const ch = chars[i];
+      if (!current) {
+        current = ch;
+        continue;
+      }
+
+      const candidate = current + ch;
+      if (ctx.measureText(candidate).width <= maxWidth) {
+        current = candidate;
+        continue;
+      }
+
+      // Line overflow: check if `ch` is forbidden at start of line (kinsoku)
+      if (KINSOKU_LINE_START.has(ch)) {
+        const prevChars = Array.from(current);
+        if (prevChars.length > 1) {
+          // Pull the last non-kinsoku char down to the next line with `ch`
+          const pulled = prevChars.pop();
+          lines.push(prevChars.join(''));
+          current = pulled + ch;
+          continue;
+        }
+      }
+
+      lines.push(current);
+      current = ch;
+    }
+
+    if (current) lines.push(current);
+    return lines;
+  }
+
   function wrapLines(ctx, text, maxWidth, allowWordBreak = false) {
-    const paragraphs = String(text || '').split('\n');
+    const rawStr = String(text || '');
+    const paragraphs = rawStr.split('\n');
     const lines = [];
     let hadWordBreak = false;
 
     for (const para of paragraphs) {
-      const words = para.trim().split(/\s+/).filter(Boolean);
-      if (!words.length) {
+      if (!para.trim()) {
         lines.push('');
         continue;
       }
 
+      // 1. Japanese & Chinese (no spaces between words): character-level wrapping with kinsoku rules
+      if (hasCjkNoSpace(para)) {
+        const cjkLines = wrapCjkParagraph(ctx, para, maxWidth);
+        lines.push(...cjkLines);
+        continue;
+      }
+
+      // 2. Space-delimited scripts (including Korean Hangul, English, Italian, etc.)
+      const isKorean = hasKorean(para);
+      const words = para.trim().split(/\s+/).filter(Boolean);
       let current = '';
+
       for (let i = 0; i < words.length; i++) {
         const word = words[i];
         const candidate = current ? `${current} ${word}` : word;
@@ -1234,12 +1390,22 @@
           current = '';
         }
 
-        // Only split a single word if the word itself exceeds the entire box width and breaking is allowed at minimum floor
-        if (allowWordBreak && ctx.measureText(word).width > maxWidth && word.length > 2) {
-          hadWordBreak = true;
+        const wordWidth = ctx.measureText(word).width;
+        if ((allowWordBreak || isKorean) && wordWidth > maxWidth && word.length > 2) {
+          if (!isKorean) hadWordBreak = true;
+          const wordChars = Array.from(word);
           let chunk = '';
-          for (const ch of word) {
+          for (const ch of wordChars) {
             if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+              if (KINSOKU_LINE_START.has(ch)) {
+                const chunkChars = Array.from(chunk);
+                if (chunkChars.length > 1) {
+                  const pulled = chunkChars.pop();
+                  lines.push(chunkChars.join(''));
+                  chunk = pulled + ch;
+                  continue;
+                }
+              }
               lines.push(chunk);
               chunk = ch;
             } else {
@@ -1248,7 +1414,7 @@
           }
           current = chunk;
         } else {
-          if (ctx.measureText(word).width > maxWidth) {
+          if (wordWidth > maxWidth) {
             hadWordBreak = true;
           }
           current = word;
@@ -1271,6 +1437,142 @@
     return lum > 140 ? '#000000' : '#FFFFFF';
   }
 
+  // Characters rotated 90 degrees clockwise in vertical (tategaki) layout
+  const VERTICAL_ROTATE_CHARS = new Set(Array.from(
+    '（）「」『』【】〔〕〈〉《》()[]{}ー―‐-–—…〜～=＝'
+  ));
+  // Characters shifted toward upper-right quadrant in vertical layout
+  const VERTICAL_PUNCT_SHIFT = new Set(Array.from('。、．，'));
+  // Small kana shifted slightly right in vertical layout
+  const VERTICAL_SMALL_KANA = new Set(Array.from('ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ'));
+
+  function buildVerticalColumns(text, maxCharsPerCol) {
+    const limit = Math.max(2, maxCharsPerCol);
+    const paragraphs = String(text || '').split('\n');
+    const cols = [];
+
+    for (const para of paragraphs) {
+      const chars = Array.from(para.trim());
+      if (!chars.length) {
+        cols.push([]);
+        continue;
+      }
+
+      let col = [];
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        if (col.length < limit) {
+          col.push(ch);
+          continue;
+        }
+
+        // Column full: apply kinsoku check
+        if (KINSOKU_LINE_START.has(ch) && col.length > 1) {
+          const pulled = col.pop();
+          cols.push(col);
+          col = [pulled, ch];
+        } else {
+          cols.push(col);
+          col = [ch];
+        }
+      }
+      if (col.length) cols.push(col);
+    }
+
+    return cols;
+  }
+
+  function renderVerticalText(ctx, item, displayText, x, y, w, h) {
+    const fontWeight = item.type === 'sfx' || item.fontFamily === 'Bangers' || item.fontFamily === 'Comic Neue' || !item.fontFamily ? '700' : '600';
+    const fontStyle = item.type === 'thought' ? 'italic' : 'normal';
+    const lineHeightRatio = clamp(Number(item.lineHeight) || 1.15, 0.9, 2.5);
+    const padX = Math.max(4, w * 0.05);
+    const padY = Math.max(4, h * 0.05);
+    const maxWidth = Math.max(14, w - padX * 2);
+    const maxHeight = Math.max(14, h - padY * 2);
+
+    const charCount = Math.max(1, Array.from(displayText.replace(/\s+/g, '')).length);
+    const absMin = Math.max(8, Math.round(state.imageWidth * 0.008));
+    // Compute proportional readable minimum so CJK never collapses to microscopic text
+    const areaBudget = Math.sqrt((maxWidth * maxHeight) / (charCount * 1.45));
+    const minFontSize = clamp(Math.round(Math.min(areaBudget, maxHeight * 0.16, 22)), absMin, 24);
+    let fontSize = Math.max(minFontSize, Number(item.fontSize) || 18);
+    let cols = null;
+
+    if (item.autoFit !== false) {
+      for (let trySize = fontSize; trySize >= absMin; trySize -= 0.5) {
+        const charStep = trySize * 1.06;
+        const colStep = trySize * Math.max(1.12, lineHeightRatio);
+        const maxCharsPerCol = Math.max(2, Math.floor(maxHeight / charStep));
+        const attemptCols = buildVerticalColumns(displayText, maxCharsPerCol);
+        const neededWidth = attemptCols.length * colStep;
+        if (neededWidth <= maxWidth || trySize <= absMin) {
+          fontSize = trySize;
+          cols = attemptCols;
+          break;
+        }
+      }
+    } else {
+      const charStep = fontSize * 1.06;
+      const maxCharsPerCol = Math.max(2, Math.floor(maxHeight / charStep));
+      cols = buildVerticalColumns(displayText, maxCharsPerCol);
+    }
+
+    if (!cols || !cols.length) return;
+
+    const fontStack = `"${item.fontFamily || 'Noto Sans'}", "Noto Sans JP", "Noto Sans", sans-serif`;
+    ctx.font = `${fontStyle} ${fontWeight} ${fontSize}px ${fontStack}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const strokeW = Number(item.strokeWidth) || 0;
+    if (strokeW > 0) {
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+      ctx.lineWidth = strokeW * 2;
+      ctx.strokeStyle = getContrastStrokeColor(item.textColor);
+    }
+    ctx.fillStyle = item.textColor || '#0F172A';
+
+    const charStep = fontSize * 1.06;
+    const colStep = fontSize * Math.max(1.12, lineHeightRatio);
+    const totalColsWidth = cols.length * colStep;
+    // Rightmost column center X (RTL vertical manga order)
+    const rightStartX = x + w / 2 + totalColsWidth / 2 - colStep / 2;
+
+    cols.forEach((colChars, colIdx) => {
+      const cx = rightStartX - colIdx * colStep;
+      const colHeight = colChars.length * charStep;
+      const topStartY = y + h / 2 - colHeight / 2 + charStep / 2;
+
+      colChars.forEach((ch, rowIdx) => {
+        const cy = topStartY + rowIdx * charStep;
+
+        if (VERTICAL_ROTATE_CHARS.has(ch) || /^[A-Za-z0-9]$/.test(ch)) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(Math.PI / 2);
+          if (strokeW > 0) ctx.strokeText(ch, 0, 0);
+          ctx.fillText(ch, 0, 0);
+          ctx.restore();
+        } else if (VERTICAL_PUNCT_SHIFT.has(ch)) {
+          const ox = cx + fontSize * 0.28;
+          const oy = cy - fontSize * 0.28;
+          if (strokeW > 0) ctx.strokeText(ch, ox, oy);
+          ctx.fillText(ch, ox, oy);
+        } else if (VERTICAL_SMALL_KANA.has(ch)) {
+          const ox = cx + fontSize * 0.08;
+          const oy = cy - fontSize * 0.06;
+          if (strokeW > 0) ctx.strokeText(ch, ox, oy);
+          ctx.fillText(ch, ox, oy);
+        } else {
+          if (strokeW > 0) ctx.strokeText(ch, cx, cy);
+          ctx.fillText(ch, cx, cy);
+        }
+      });
+    });
+  }
+
   function renderCanvas() {
     if (!state.image) return;
     ctx2d.clearRect(0, 0, state.imageWidth, state.imageHeight);
@@ -1280,14 +1582,20 @@
 
     for (const item of state.boxes) {
       const { x, y, w, h } = normToPx(item.box);
+      const boxKey = `${imgKey}_${item.box.join(',')}`;
 
-      // 1. Clean Bubble Mask
+      if (item._bgKey !== boxKey) {
+        item._cachedBg = analyzeBoxBackground(item.box);
+        item._bgKey = boxKey;
+      }
+      const bgInfo = item._cachedBg || { r: 255, g: 255, b: 255, lum: 255, isDark: false, cssColor: 'rgb(255, 255, 255)' };
+
+      // 1. Adaptive Clean Bubble Mask (supports white, aged/yellowed, colored, and dark balloons)
       if (item.cleanBubble) {
         let usedFloodFill = false;
         if (item.type === 'dialogue' || item.type === 'thought' || item.type === 'narration') {
-          const boxKey = `${imgKey}_${item.box.join(',')}`;
           if (item._maskKey !== boxKey) {
-            item._cachedMask = detectBubbleInterior(item.box);
+            item._cachedMask = detectBubbleInterior(item.box, bgInfo);
             item._maskKey = boxKey;
           }
           if (item._cachedMask) {
@@ -1297,35 +1605,54 @@
         }
 
         if (!usedFloodFill) {
-          const bgColor = sampleBubbleBackground(x, y, w, h);
+          const bgColor = bgInfo.cssColor;
+          const inset = Math.max(2, Math.min(w, h) * 0.03);
           ctx2d.save();
           ctx2d.fillStyle = bgColor;
           ctx2d.shadowColor = bgColor;
-          ctx2d.shadowBlur = Math.max(2, Math.min(w, h) * 0.04);
+          ctx2d.shadowBlur = Math.max(2, Math.min(w, h) * 0.03);
 
           if (item.type === 'dialogue' || item.type === 'thought') {
-            ctx2d.beginPath();
-            ctx2d.ellipse(
-              x + w / 2,
-              y + h / 2,
-              Math.max(4, w * 0.48),
-              Math.max(4, h * 0.48),
-              0,
-              0,
-              Math.PI * 2
+            // Superellipse-like rounded box with inset cleans wide/vintage speech balloons cleanly without clipping outlines
+            const cornerR = Math.min(w, h) * 0.32;
+            drawRoundedRectPath(
+              ctx2d,
+              x + inset,
+              y + inset,
+              Math.max(4, w - inset * 2),
+              Math.max(4, h - inset * 2),
+              cornerR
             );
             ctx2d.fill();
           } else {
-            drawRoundedRectPath(ctx2d, x + 1, y + 1, Math.max(4, w - 2), Math.max(4, h - 2), Math.min(12, Math.min(w, h) * 0.15));
+            drawRoundedRectPath(
+              ctx2d,
+              x + inset,
+              y + inset,
+              Math.max(4, w - inset * 2),
+              Math.max(4, h - inset * 2),
+              Math.min(8, Math.min(w, h) * 0.1)
+            );
             ctx2d.fill();
           }
           ctx2d.restore();
         }
       }
 
-      // 2. Typeset Translated Text (with Auto-Fit & Strict Whole-Word Wrapping)
+      // 2. Typeset Translated Text (Horizontal or Vertical 縦書き + CJK-Aware Auto-Fit)
       if (item.showText && item.translatedText && item.translatedText.trim()) {
         ctx2d.save();
+
+        const defaultUpper = item.type === 'sfx' || item.type === 'dialogue' || item.type === 'thought' || item.type === 'narration';
+        const isUpper = item.uppercase !== undefined ? item.uppercase : (defaultUpper ? state.globalStyle.uppercase : false);
+        const displayText = isUpper ? item.translatedText.toUpperCase() : item.translatedText;
+
+        if (item.verticalText) {
+          renderVerticalText(ctx2d, item, displayText, x, y, w, h);
+          ctx2d.restore();
+          continue;
+        }
+
         const fontWeight = item.type === 'sfx' || item.fontFamily === 'Bangers' || item.fontFamily === 'Comic Neue' || !item.fontFamily ? '700' : '600';
         const fontStyle = item.type === 'thought' ? 'italic' : 'normal';
         const lineHeightRatio = clamp(Number(item.lineHeight) || 1.08, 0.8, 2.5);
@@ -1334,25 +1661,36 @@
         const maxWidth = Math.max(14, w - padX * 2);
         const maxHeight = Math.max(12, h - padY * 2);
 
-        const defaultUpper = item.type === 'sfx' || item.type === 'dialogue' || item.type === 'thought' || item.type === 'narration';
-        const isUpper = item.uppercase !== undefined ? item.uppercase : (defaultUpper ? state.globalStyle.uppercase : false);
-        const displayText = isUpper ? item.translatedText.toUpperCase() : item.translatedText;
-        const minFontSize = Math.max(5.5, Math.round(state.imageWidth * 0.0055 * 10) / 10);
+        const isCjkText = hasCjkNoSpace(displayText) || hasKorean(displayText);
+        const charCount = Math.max(1, Array.from(displayText.replace(/\s+/g, '')).length);
+        const baseAbsMin = Math.max(6, Math.round(state.imageWidth * 0.006 * 10) / 10);
+
+        // For CJK text, compute a readable minimum proportional to balloon height/area so text spreads cleanly across multiple lines
+        let minFontSize = baseAbsMin;
+        if (isCjkText) {
+          const areaTarget = Math.sqrt((maxWidth * maxHeight) / (charCount * 1.4));
+          const heightFloor = Math.min(maxHeight * 0.14, 22);
+          minFontSize = clamp(Math.round(Math.min(areaTarget, heightFloor)), Math.max(8, baseAbsMin), 22);
+        }
+
         let fontSize = Math.max(minFontSize, Number(item.fontSize) || 18);
         let wrapped = null;
+        const fontStack = `"${item.fontFamily || 'Comic Neue'}", "Noto Sans JP", "Noto Sans", sans-serif`;
 
         if (item.autoFit !== false) {
-          const words = displayText.split(/\s+/).filter(Boolean);
-          for (let trySize = fontSize; trySize >= minFontSize; trySize -= 0.5) {
-            ctx2d.font = `${fontStyle} ${fontWeight} ${trySize}px "${item.fontFamily || 'Comic Neue'}", sans-serif`;
+          const words = isCjkText ? [] : displayText.split(/\s+/).filter(Boolean);
+          for (let trySize = fontSize; trySize >= baseAbsMin; trySize -= 0.5) {
+            ctx2d.font = `${fontStyle} ${fontWeight} ${trySize}px ${fontStack}`;
 
-            let maxWordWidth = 0;
-            for (let wi = 0; wi < words.length; wi++) {
-              const ww = ctx2d.measureText(words[wi]).width;
-              if (ww > maxWordWidth) maxWordWidth = ww;
-            }
-            if (maxWordWidth > maxWidth && trySize > minFontSize) {
-              continue;
+            if (!isCjkText) {
+              let maxWordWidth = 0;
+              for (let wi = 0; wi < words.length; wi++) {
+                const ww = ctx2d.measureText(words[wi]).width;
+                if (ww > maxWordWidth) maxWordWidth = ww;
+              }
+              if (maxWordWidth > maxWidth && trySize > minFontSize) {
+                continue;
+              }
             }
 
             const attempt = wrapLines(ctx2d, displayText, maxWidth, trySize <= minFontSize);
@@ -1362,18 +1700,18 @@
               wrapped = attempt;
               break;
             }
-            if (trySize <= minFontSize) {
-              fontSize = minFontSize;
+            if (trySize <= baseAbsMin) {
+              fontSize = baseAbsMin;
               wrapped = attempt;
               break;
             }
           }
         } else {
-          ctx2d.font = `${fontStyle} ${fontWeight} ${fontSize}px "${item.fontFamily || 'Comic Neue'}", sans-serif`;
+          ctx2d.font = `${fontStyle} ${fontWeight} ${fontSize}px ${fontStack}`;
           wrapped = wrapLines(ctx2d, displayText, maxWidth, true);
         }
 
-        ctx2d.font = `${fontStyle} ${fontWeight} ${fontSize}px "${item.fontFamily || 'Comic Neue'}", sans-serif`;
+        ctx2d.font = `${fontStyle} ${fontWeight} ${fontSize}px ${fontStack}`;
         ctx2d.textAlign = 'center';
         ctx2d.textBaseline = 'middle';
 
@@ -1468,7 +1806,6 @@
   dom.canvasViewport.addEventListener('pointerdown', (e) => {
     if (!state.image) return;
 
-    // Middle mouse or Space+LeftClick -> Pan
     if (e.button === 1 || (e.button === 0 && state.spaceDown)) {
       e.preventDefault();
       pointerOp = {
@@ -1487,7 +1824,6 @@
 
     const handleEl = e.target.closest('.resize-handle');
     const boxEl = e.target.closest('.bbox');
-    // Only auto-scroll sidebar on desktop where sidebar is side-by-side (avoids mobile page jump)
     const shouldScrollSidebar = window.innerWidth > 980;
 
     if (handleEl && boxEl) {
@@ -1529,11 +1865,9 @@
       return;
     }
 
-    // Clicked empty canvas area -> deselect
     selectBox(null, false);
   });
 
-  // Double-click / double-tap on a balloon jumps directly to its translation text card
   dom.canvasViewport.addEventListener('dblclick', (e) => {
     const boxEl = e.target.closest('.bbox');
     if (!boxEl) return;
@@ -1614,15 +1948,18 @@
   // ------------------------------------------------------------------------
   function createDefaultBox(overrides = {}) {
     const defaultSize = state.imageWidth ? Math.max(14, Math.round(state.imageWidth * 0.02)) : 18;
+    const boxType = overrides.type || 'dialogue';
+    const defaultVert = boxType !== 'sfx' && isDefaultVerticalTarget();
     return {
       id: uid(),
-      type: 'dialogue',
+      type: boxType,
       box: [380, 380, 560, 620],
       originalText: '',
       translatedText: '',
       cleanBubble: true,
       showText: true,
       autoFit: true,
+      verticalText: defaultVert,
       fontFamily: state.globalStyle.fontFamily,
       fontSize: overrides.fontSize || defaultSize,
       lineHeight: state.globalStyle.lineHeight,
@@ -1639,14 +1976,18 @@
     }
     pushHistory();
     const offset = (state.boxes.length % 5) * 24;
+    const boxCoords = [
+      clamp(320 + offset, 20, 780),
+      clamp(320 + offset, 20, 740),
+      clamp(480 + offset, 120, 960),
+      clamp(580 + offset, 160, 960)
+    ];
+    const bgInfo = analyzeBoxBackground(boxCoords);
     const newBox = createDefaultBox({
-      box: [
-        clamp(320 + offset, 20, 780),
-        clamp(320 + offset, 20, 740),
-        clamp(480 + offset, 120, 960),
-        clamp(580 + offset, 160, 960)
-      ],
-      translatedText: state.uiLang === 'it' ? 'Nuovo testo' : 'New text'
+      box: boxCoords,
+      translatedText: state.uiLang === 'it' ? 'Nuovo testo' : 'New text',
+      textColor: bgInfo.isDark ? '#FFFFFF' : state.globalStyle.textColor,
+      strokeWidth: bgInfo.isDark ? Math.max(2, state.globalStyle.strokeWidth) : state.globalStyle.strokeWidth
     });
     state.boxes.push(newBox);
     state.selectedId = newBox.id;
@@ -1849,7 +2190,19 @@
       });
       upperLabel.append(upperChk, document.createTextNode('AA'));
 
-      togglesRow.append(cleanLabel, showLabel, autoFitLabel, upperLabel);
+      const verticalLabel = document.createElement('label');
+      verticalLabel.className = 'check-label';
+      const verticalChk = document.createElement('input');
+      verticalChk.type = 'checkbox';
+      verticalChk.checked = Boolean(item.verticalText);
+      verticalChk.addEventListener('change', () => {
+        pushHistory();
+        item.verticalText = verticalChk.checked;
+        renderCanvas();
+      });
+      verticalLabel.append(verticalChk, document.createTextNode(t('verticalTextLabel')));
+
+      togglesRow.append(cleanLabel, showLabel, autoFitLabel, upperLabel, verticalLabel);
 
       // Per-bubble Typography Controls
       const styleRow = document.createElement('div');
@@ -2014,7 +2367,6 @@
   // ------------------------------------------------------------------------
   function drawSpeechBubble(ctx, cx, cy, rx, ry, tailTip, lines, fontSize = 22) {
     ctx.save();
-    // Outer shadow-free crisp ink bubble
     ctx.fillStyle = '#FFFFFF';
     ctx.strokeStyle = '#0F172A';
     ctx.lineWidth = 3.5;
@@ -2024,7 +2376,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Tail polygon overlapping the ellipse smoothly
     if (tailTip) {
       const [tx, ty] = tailTip;
       const dx = tx - cx;
@@ -2048,15 +2399,13 @@
       ctx.lineTo(base2X, base2Y);
       ctx.stroke();
 
-      // Clean interior join
       ctx.beginPath();
       ctx.ellipse(cx, cy, rx - 2, ry - 2, 0, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // Japanese vertical-like stacked lines
     ctx.fillStyle = '#0F172A';
-    ctx.font = `700 ${fontSize}px "Noto Sans", sans-serif`;
+    ctx.font = `700 ${fontSize}px "Noto Sans JP", "Noto Sans", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const step = fontSize * 1.28;
@@ -2079,7 +2428,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Thought dots
     for (const [dx, dy, r] of [[rx * 0.65, ry + 18, 8], [rx * 0.45, ry + 38, 5]]) {
       ctx.beginPath();
       ctx.arc(cx + dx, cy + dy, r, 0, Math.PI * 2);
@@ -2088,7 +2436,7 @@
     }
 
     ctx.fillStyle = '#0F172A';
-    ctx.font = `600 ${fontSize}px "Noto Sans", sans-serif`;
+    ctx.font = `600 ${fontSize}px "Noto Sans JP", "Noto Sans", sans-serif`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const step = fontSize * 1.28;
@@ -2107,11 +2455,9 @@
     off.height = H;
     const g = off.getContext('2d');
 
-    // Page paper
     g.fillStyle = '#FFFFFF';
     g.fillRect(0, 0, W, H);
 
-    // Subtle halftone helper
     function drawScreentone(x, y, w, h, spacing = 10, radius = 1.6, alpha = 0.25) {
       g.save();
       g.beginPath();
@@ -2138,7 +2484,6 @@
     g.fillRect(p1.x, p1.y, p1.w, p1.h);
     drawScreentone(p1.x, p1.y, p1.w, p1.h, 12, 1.5, 0.22);
 
-    // Moon & city silhouettes
     g.fillStyle = '#F8FAFC';
     g.beginPath();
     g.arc(210, 145, 42, 0, Math.PI * 2);
@@ -2154,10 +2499,9 @@
       g.fillRect(bx, by, bw, bh);
     }
 
-    // Character silhouette on rooftop edge (right-center)
     g.fillStyle = '#0F172A';
     g.beginPath();
-    g.arc(540, 232, 26, 0, Math.PI * 2); // head
+    g.arc(540, 232, 26, 0, Math.PI * 2);
     g.moveTo(500, 402);
     g.lineTo(516, 262);
     g.lineTo(564, 262);
@@ -2165,7 +2509,6 @@
     g.closePath();
     g.fill();
 
-    // Flowing scarf in wind
     g.strokeStyle = '#E2E8F0';
     g.lineWidth = 6;
     g.beginPath();
@@ -2173,25 +2516,22 @@
     g.quadraticCurveTo(440, 250, 390, 282);
     g.stroke();
 
-    // Panel 1 border
     g.strokeStyle = '#0F172A';
     g.lineWidth = 4;
     g.strokeRect(p1.x, p1.y, p1.w, p1.h);
 
-    // Panel 1 Narration Box (top-right, #1 in RTL)
     g.fillStyle = '#FFFFFF';
     g.fillRect(626, 62, 210, 86);
     g.strokeStyle = '#0F172A';
     g.lineWidth = 3;
     g.strokeRect(626, 62, 210, 86);
     g.fillStyle = '#0F172A';
-    g.font = '700 21px "Noto Sans", sans-serif';
+    g.font = '700 21px "Noto Sans JP", "Noto Sans", sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.fillText('ネオ東京・第9区', 731, 91);
     g.fillText('午前2時14分', 731, 121);
 
-    // Panel 1 Speech Bubble (#2 in RTL)
     drawSpeechBubble(g, 330, 148, 125, 68, [468, 215], ['ようやく', '見つけたぞ…'], 22);
 
     // ---------------- PANEL 2 (Middle: Dramatic Close-up) ----------------
@@ -2200,7 +2540,6 @@
     g.fillRect(p2.x, p2.y, p2.w, p2.h);
     drawScreentone(p2.x, p2.y, p2.w, p2.h, 9, 1.3, 0.14);
 
-    // Speedlines
     g.save();
     g.beginPath();
     g.rect(p2.x, p2.y, p2.w, p2.h);
@@ -2215,7 +2554,6 @@
       g.stroke();
     }
 
-    // Stylized manga face close-up
     g.fillStyle = '#FFFFFF';
     g.strokeStyle = '#0F172A';
     g.lineWidth = 4;
@@ -2229,7 +2567,6 @@
     g.fill();
     g.stroke();
 
-    // Spiky ink hair
     g.fillStyle = '#0F172A';
     g.beginPath();
     g.moveTo(335, 560);
@@ -2247,7 +2584,6 @@
     g.closePath();
     g.fill();
 
-    // Sharp eyes & expression
     g.lineWidth = 3.5;
     g.beginPath();
     g.moveTo(385, 580); g.lineTo(426, 592);
@@ -2259,7 +2595,6 @@
     g.moveTo(432, 676); g.lineTo(468, 672);
     g.stroke();
 
-    // Collar / jacket
     g.fillStyle = '#1E293B';
     g.beginPath();
     g.moveTo(335, 816);
@@ -2275,10 +2610,7 @@
     g.lineWidth = 4;
     g.strokeRect(p2.x, p2.y, p2.w, p2.h);
 
-    // Panel 2 Right Bubble (#3 in RTL)
     drawSpeechBubble(g, 718, 545, 114, 78, [575, 618], ['今夜こそ', '決着をつける！'], 21);
-
-    // Panel 2 Left Thought Cloud (#4 in RTL)
     drawThoughtCloud(g, 178, 565, 112, 74, ['もう迷わない', 'はずだったのに…'], 19);
 
     // ---------------- PANEL 3 (Bottom: Action Slash + SFX) ----------------
@@ -2287,7 +2619,6 @@
     g.fillRect(p3.x, p3.y, p3.w, p3.h);
     drawScreentone(p3.x, p3.y, p3.w, p3.h, 11, 2.1, 0.35);
 
-    // Dramatic diagonal energy slash
     g.save();
     g.beginPath();
     g.rect(p3.x, p3.y, p3.w, p3.h);
@@ -2306,11 +2637,10 @@
     g.lineWidth = 4;
     g.strokeRect(p3.x, p3.y, p3.w, p3.h);
 
-    // Panel 3 Bold Japanese SFX (#5 in RTL)
     g.save();
     g.translate(650, 1055);
     g.rotate(-0.18);
-    g.font = '900 72px "Noto Sans", sans-serif';
+    g.font = '900 72px "Noto Sans JP", "Noto Sans", sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     g.lineWidth = 10;
@@ -2320,20 +2650,22 @@
     g.fillText('ドン!!', 0, 0);
     g.restore();
 
-    // Panel 3 Speech Bubble (#6 in RTL)
     drawSpeechBubble(g, 240, 965, 130, 74, [395, 1045], ['これで', '終わりだ!!'], 23);
 
-    // Pre-analyzed bounding boxes (in normalized 0..1000 coordinates, RTL order)
     const isIt = state.targetLang === 'Italian';
+    const isJa = state.targetLang === 'Japanese';
+    const vertDefault = isDefaultVerticalTarget();
+
     const demoBoxes = [
       {
         id: uid(),
         type: 'narration',
         box: [51, 700, 113, 924],
         originalText: 'ネオ東京・第9区 午前2時14分',
-        translatedText: isIt ? 'Neo-Tokyo, Settore 9\n02:14 del mattino' : 'Neo-Tokyo, District 9\n2:14 AM',
+        translatedText: isJa ? 'ネオ東京・第9区\n午前2時14分' : (isIt ? 'Neo-Tokyo, Settore 9\n02:14 del mattino' : 'Neo-Tokyo, District 9\n2:14 AM'),
         cleanBubble: true,
         showText: true,
+        verticalText: vertDefault,
         fontFamily: 'Noto Sans',
         fontSize: 16,
         lineHeight: 1.2,
@@ -2345,9 +2677,10 @@
         type: 'dialogue',
         box: [66, 234, 165, 499],
         originalText: 'ようやく見つけたぞ…',
-        translatedText: isIt ? 'Finalmente ti ho trovato…' : 'I finally found you…',
+        translatedText: isJa ? 'ようやく見つけたぞ…' : (isIt ? 'Finalmente ti ho trovato…' : 'I finally found you…'),
         cleanBubble: true,
         showText: true,
+        verticalText: vertDefault,
         fontFamily: 'Comic Neue',
         fontSize: 20,
         lineHeight: 1.18,
@@ -2359,9 +2692,10 @@
         type: 'dialogue',
         box: [370, 678, 482, 917],
         originalText: '今夜こそ決着をつける！',
-        translatedText: isIt ? 'Stasera chiudiamo i conti!' : 'Tonight we settle this!',
+        translatedText: isJa ? '今夜こそ決着をつける！' : (isIt ? 'Stasera chiudiamo i conti!' : 'Tonight we settle this!'),
         cleanBubble: true,
         showText: true,
+        verticalText: vertDefault,
         fontFamily: 'Comic Neue',
         fontSize: 19,
         lineHeight: 1.18,
@@ -2373,9 +2707,10 @@
         type: 'thought',
         box: [389, 80, 494, 315],
         originalText: 'もう迷わないはずだったのに…',
-        translatedText: isIt ? 'Avevo giurato di non esitare più…' : 'I swore I would never hesitate again…',
+        translatedText: isJa ? 'もう迷わないはずだったのに…' : (isIt ? 'Avevo giurato di non esitare più…' : 'I swore I would never hesitate again…'),
         cleanBubble: true,
         showText: true,
+        verticalText: vertDefault,
         fontFamily: 'Comic Neue',
         fontSize: 17,
         lineHeight: 1.2,
@@ -2387,9 +2722,10 @@
         type: 'sfx',
         box: [765, 575, 882, 872],
         originalText: 'ドン!!',
-        translatedText: isIt ? 'SBAM!!' : 'BOOM!!',
+        translatedText: isJa ? 'ドン!!' : (isIt ? 'SBAM!!' : 'BOOM!!'),
         cleanBubble: false,
         showText: true,
+        verticalText: false,
         fontFamily: 'Bangers',
         fontSize: 44,
         lineHeight: 1.0,
@@ -2401,9 +2737,10 @@
         type: 'dialogue',
         box: [701, 129, 807, 404],
         originalText: 'これで終わりだ!!',
-        translatedText: isIt ? 'È finita!!' : 'This ends now!!',
+        translatedText: isJa ? 'これで終わりだ!!' : (isIt ? 'È finita!!' : 'This ends now!!'),
         cleanBubble: true,
         showText: true,
+        verticalText: vertDefault,
         fontFamily: 'Comic Neue',
         fontSize: 22,
         lineHeight: 1.15,
@@ -2427,6 +2764,14 @@
       ? 'RTL (Right-to-Left, top-to-bottom within each panel, standard Japanese manga order)'
       : 'LTR (Left-to-Right, top-to-bottom within each panel, standard Western comic order)';
 
+    const isAutoSource = !state.sourceLang || state.sourceLang === 'Auto';
+    const sourceInstruction = isAutoSource
+      ? `Automatically detect the original language(s) of the text on the page and translate everything into ${state.targetLang}.`
+      : `Translate from ${state.sourceLang} into ${state.targetLang}.`;
+    const origFieldDesc = isAutoSource
+      ? `"original_text": accurate transcription in the automatically detected original language.`
+      : `"original_text": accurate transcription in ${state.sourceLang}.`;
+
     const glossaryLines = state.context.glossary
       .filter((g) => g.name.trim() || g.style.trim())
       .map((g) => `- ${g.name.trim() || 'Character'}: ${g.style.trim()}`)
@@ -2441,17 +2786,19 @@
     ].filter(Boolean).join('\n\n');
 
     return `You are an expert manga/comic translator, letterer, and visual OCR specialist.
-Analyze this entire comic/manga page image.
+Analyze this entire comic/manga page image. ${sourceInstruction}
 
 Tasks:
-1. Detect EVERY story text region on the page (speech bubbles, thought bubbles, narration boxes, and sound effects/SFX).
+1. Detect EVERY story text region on the page:
+   - Include standard white speech/thought bubbles, colored narration boxes / caption frames (yellow, blue, pink, etc.), dark/black horror bubbles, speech balloons printed on yellowed, aged, or screentoned/halftone vintage paper, and sound effects (SFX).
+   - CRITICAL GROUPING RULE: Always group ALL lines of text belonging to the SAME speech balloon or narration box into ONE single unified box. NEVER split multiple lines inside the same balloon into separate boxes.
    - IMPORTANT: Explicitly IGNORE corner page numbers, scanlation group logos/watermarks, credits, and website URLs at the bottom or edges of the page.
 2. Order the detected items STRICTLY in reading order: ${dirDesc}.
-3. For each region, provide:
-   - "box_2d": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale tightly enclosing the text ink.
-   - "bubble_box": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale spanning the ENTIRE interior of the enclosing speech balloon (including open-sided bubbles touching a panel margin; if floating text without a bubble, equal to "box_2d"). For vertical Japanese/Chinese/Korean text inside a speech balloon, "bubble_box" MUST span the full horizontal width and vertical height of the white speech balloon interior, NOT just the narrow vertical column of characters.
+3. For each unified region, provide:
+   - "box_2d": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale enclosing ALL lines of text ink inside that balloon/caption.
+   - "bubble_box": normalized bounding box [ymin, xmin, ymax, xmax] on a 0 to 1000 integer scale spanning the ENTIRE interior of the enclosing speech balloon or narration box (including open-sided bubbles touching a panel margin; if floating text without a bubble, equal to "box_2d"). For vertical Japanese/Chinese/Korean text inside a speech balloon, "bubble_box" MUST span the full horizontal width and vertical height of the speech balloon interior, NOT just the narrow vertical column of characters.
    - "type": one of "dialogue", "thought", "narration", "sfx".
-   - "original_text": accurate transcription in ${state.sourceLang}.
+   - ${origFieldDesc}
    - "translated_text": punchy, natural, idiomatic comic-book translation in ${state.targetLang} calibrated to fit cleanly inside the speech balloon without verbose filler.
 4. Provide "page_summary": a concise 2-3 sentence summary in English (or ${state.targetLang}) of what happened and what was said on this page so it can serve as memory for the next page.
 
@@ -2474,13 +2821,11 @@ Return ONLY valid JSON matching this exact structure:
 
   function parseGeminiJson(rawText) {
     const cleaned = String(rawText || '').trim();
-    // 1. Direct parse
     try {
       return JSON.parse(cleaned);
     } catch {
       // continue
     }
-    // 2. Strip markdown code fences
     const fenceMatch = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
     if (fenceMatch && fenceMatch[1]) {
       try {
@@ -2489,7 +2834,6 @@ Return ONLY valid JSON matching this exact structure:
         // continue
       }
     }
-    // 3. Extract first top-level JSON object
     const firstBrace = cleaned.indexOf('{');
     const lastBrace = cleaned.lastIndexOf('}');
     if (firstBrace !== -1 && lastBrace > firstBrace) {
@@ -2581,7 +2925,6 @@ Return ONLY valid JSON matching this exact structure:
       localStorage.setItem(STORAGE_KEYS.FETCHED_MODELS, JSON.stringify(filtered));
       renderFetchedModelsGroup();
 
-      // Re-select current model if it exists in dropdown
       const hasCurrent = Array.from(dom.selectModel.options).some((opt) => opt.value === state.model);
       if (hasCurrent) {
         dom.selectModel.value = state.model;
@@ -2601,7 +2944,7 @@ Return ONLY valid JSON matching this exact structure:
   async function testApiKey() {
     const tempKey = dom.inputApiKey.value.trim();
     const selectedModel = dom.selectModel.value === 'custom'
-      ? (dom.inputCustomModel.value.trim() || 'gemini-4-hydrogen')
+      ? (dom.inputCustomModel.value.trim() || DEFAULT_MODEL_ID)
       : dom.selectModel.value;
 
     if (!tempKey) {
@@ -2714,7 +3057,9 @@ Return ONLY valid JSON matching this exact structure:
 
       pushHistory();
       const baseFontSize = Math.max(16, Math.round(state.imageWidth * 0.022));
-      const isVerticalSource = ['Japanese', 'Chinese', 'Korean'].includes(state.sourceLang);
+      const explicitVerticalSource = ['Japanese', 'Chinese', 'Korean'].includes(state.sourceLang);
+      const vertTargetDefault = isDefaultVerticalTarget();
+      const imgKey = `${state.imageWidth}x${state.imageHeight}_${state.imageDataUrl.length}`;
 
       state.boxes = parsed.items.map((rawItem) => {
         const b = Array.isArray(rawItem.box_2d) && rawItem.box_2d.length === 4
@@ -2729,6 +3074,9 @@ Return ONLY valid JSON matching this exact structure:
           ? rawItem.type
           : 'dialogue';
 
+        const origStr = String(rawItem.original_text || '');
+        const isVerticalSource = explicitVerticalSource || hasCjkNoSpace(origStr) || hasKorean(origStr);
+
         let textBox = [clamp(ymin, 0, 980), clamp(xmin, 0, 980), clamp(ymax, 20, 1000), clamp(xmax, 20, 1000)];
         let insetBubbleBox = null;
 
@@ -2738,8 +3086,8 @@ Return ONLY valid JSON matching this exact structure:
           const bYmax = Math.max(bb[0] + 20, bb[2]);
           const bXmin = Math.min(bb[1], bb[3]);
           const bXmax = Math.max(bb[1] + 20, bb[3]);
-          const padX = Math.round((bXmax - bXmin) * 0.06);
-          const padY = Math.round((bYmax - bYmin) * 0.06);
+          const padX = Math.round((bXmax - bXmin) * 0.05);
+          const padY = Math.round((bYmax - bYmin) * 0.05);
           insetBubbleBox = [
             clamp(bYmin + padY, 0, 980),
             clamp(bXmin + padX, 0, 980),
@@ -2751,18 +3099,19 @@ Return ONLY valid JSON matching this exact structure:
         let boxCoords = [...textBox];
         let cachedMask = null;
 
-        if (type === 'dialogue' || type === 'thought' || type === 'narration') {
-          // Seed flood-fill using union of textBox and bubble_box so the whole balloon interior is captured
-          const seedBox = insetBubbleBox
-            ? [
-                Math.min(textBox[0], insetBubbleBox[0]),
-                Math.min(textBox[1], insetBubbleBox[1]),
-                Math.max(textBox[2], insetBubbleBox[2]),
-                Math.max(textBox[3], insetBubbleBox[3])
-              ]
-            : textBox;
+        const seedBox = insetBubbleBox
+          ? [
+              Math.min(textBox[0], insetBubbleBox[0]),
+              Math.min(textBox[1], insetBubbleBox[1]),
+              Math.max(textBox[2], insetBubbleBox[2]),
+              Math.max(textBox[3], insetBubbleBox[3])
+            ]
+          : textBox;
 
-          const detected = detectBubbleInterior(seedBox);
+        const bgInfo = analyzeBoxBackground(seedBox);
+
+        if (type === 'dialogue' || type === 'thought' || type === 'narration') {
+          const detected = detectBubbleInterior(seedBox, bgInfo);
           if (detected) {
             cachedMask = detected;
             if (detected.safeNormBox) {
@@ -2779,7 +3128,6 @@ Return ONLY valid JSON matching this exact structure:
             ];
           }
 
-          // Fallback expansion for vertical CJK text inside open-sided bubbles where Gemini returned a narrow strip
           if (isVerticalSource) {
             const pxW = ((boxCoords[3] - boxCoords[1]) / 1000) * state.imageWidth;
             const pxH = ((boxCoords[2] - boxCoords[0]) / 1000) * state.imageHeight;
@@ -2796,25 +3144,40 @@ Return ONLY valid JSON matching this exact structure:
           }
         }
 
+        // Re-evaluate final box background luminance for auto dark-balloon text contrast
+        const finalBg = analyzeBoxBackground(boxCoords);
+        const isDarkBubble = finalBg.isDark;
         const isSfx = type === 'sfx';
+
+        const resolvedTextColor = isDarkBubble
+          ? '#FFFFFF'
+          : (isSfx ? '#0F172A' : state.globalStyle.textColor);
+        const resolvedStroke = isDarkBubble
+          ? Math.max(2, isSfx ? 4 : state.globalStyle.strokeWidth)
+          : (isSfx ? 4 : state.globalStyle.strokeWidth);
+
         const boxObj = createDefaultBox({
           type,
           box: boxCoords,
-          originalText: String(rawItem.original_text || ''),
+          originalText: origStr,
           translatedText: String(rawItem.translated_text || ''),
           cleanBubble: !isSfx,
           showText: true,
           autoFit: true,
+          verticalText: !isSfx && vertTargetDefault,
           fontFamily: isSfx ? 'Bangers' : (type === 'narration' ? 'Noto Sans' : state.globalStyle.fontFamily),
           fontSize: isSfx ? Math.round(baseFontSize * 1.65) : baseFontSize,
           lineHeight: state.globalStyle.lineHeight,
-          textColor: isSfx ? '#0F172A' : state.globalStyle.textColor,
-          strokeWidth: isSfx ? 4 : state.globalStyle.strokeWidth
+          textColor: resolvedTextColor,
+          strokeWidth: resolvedStroke
         });
+
+        boxObj._cachedBg = finalBg;
+        boxObj._bgKey = `${imgKey}_${boxCoords.join(',')}`;
 
         if (cachedMask) {
           boxObj._cachedMask = cachedMask;
-          boxObj._maskKey = `${state.imageWidth}x${state.imageHeight}_${state.imageDataUrl.length}_${boxCoords.join(',')}`;
+          boxObj._maskKey = `${imgKey}_${boxCoords.join(',')}`;
         }
         return boxObj;
       });
@@ -2833,7 +3196,7 @@ Return ONLY valid JSON matching this exact structure:
       updateToolbarButtons();
       showToast(t('toastAiDone', { n: state.boxes.length }), 'success');
     } catch (err) {
-      showToast(err.message || t('errNetwork'), 'error', 5500);
+      showToast(err.message || t('errNetwork'), 'error', 6500);
     } finally {
       dom.aiLoadingOverlay.hidden = true;
       dom.btnTranslateAI.disabled = false;
@@ -2848,7 +3211,6 @@ Return ONLY valid JSON matching this exact structure:
       showToast(t('toastNoImage'), 'warning');
       return;
     }
-    // Re-render cleanly without selection UI
     renderCanvas();
 
     const isJpg = format === 'jpg';
@@ -2886,7 +3248,7 @@ Return ONLY valid JSON matching this exact structure:
       dom.selectModel.value = 'custom';
       dom.customModelGroup.hidden = false;
     } else {
-      dom.selectModel.value = 'gemini-4-hydrogen';
+      dom.selectModel.value = DEFAULT_MODEL_ID;
       dom.customModelGroup.hidden = true;
     }
     dom.inputCustomModel.value = state.customModel;
@@ -2904,7 +3266,6 @@ Return ONLY valid JSON matching this exact structure:
   // 18. Event Bindings
   // ------------------------------------------------------------------------
   function bindEvents() {
-    // Upload
     dom.btnUpload.addEventListener('click', () => dom.fileInput.click());
     dom.btnEmptyUpload.addEventListener('click', () => dom.fileInput.click());
     dom.fileInput.addEventListener('change', (e) => {
@@ -2912,7 +3273,6 @@ Return ONLY valid JSON matching this exact structure:
       e.target.value = '';
     });
 
-    // Drag & drop on canvas viewport
     dom.canvasViewport.addEventListener('dragover', (e) => {
       e.preventDefault();
       dom.canvasViewport.classList.add('drag-over');
@@ -2927,7 +3287,6 @@ Return ONLY valid JSON matching this exact structure:
       if (file) handleFileUpload(file);
     });
 
-    // Clipboard Paste (Ctrl+V)
     window.addEventListener('paste', (e) => {
       const items = e.clipboardData?.items;
       if (!items) return;
@@ -2942,23 +3301,23 @@ Return ONLY valid JSON matching this exact structure:
       }
     });
 
-    // Demo Page
     dom.btnDemo.addEventListener('click', loadDemoPage);
     dom.btnEmptyDemo.addEventListener('click', loadDemoPage);
-
-    // AI Translate
     dom.btnTranslateAI.addEventListener('click', translatePageWithAI);
 
-    // Reading Direction & Languages
     dom.readingDirToggle.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-dir]');
       if (btn) setReadingDir(btn.dataset.dir);
     });
 
-    dom.sourceLang.value = state.sourceLang;
-    const swapLangBtn = document.getElementById('swapLangBtn');
-    if (swapLangBtn) {
-      swapLangBtn.addEventListener('click', () => {
+    const validSourceVals = Array.from(dom.sourceLang.options).map((o) => o.value);
+    dom.sourceLang.value = validSourceVals.includes(state.sourceLang) ? state.sourceLang : 'Auto';
+    state.sourceLang = dom.sourceLang.value;
+    updateSwapLangButtonState();
+
+    if (dom.swapLangBtn) {
+      dom.swapLangBtn.addEventListener('click', () => {
+        if (dom.sourceLang.value === 'Auto') return;
         const prevSrc = dom.sourceLang.value;
         const prevTgt = dom.targetLang.value;
         dom.sourceLang.value = prevTgt;
@@ -2967,28 +3326,31 @@ Return ONLY valid JSON matching this exact structure:
         state.targetLang = prevSrc;
         localStorage.setItem(STORAGE_KEYS.SOURCE_LANG, state.sourceLang);
         localStorage.setItem(STORAGE_KEYS.TARGET_LANG, state.targetLang);
+        updateSwapLangButtonState();
       });
     }
 
     dom.sourceLang.addEventListener('change', () => {
       state.sourceLang = dom.sourceLang.value;
       localStorage.setItem(STORAGE_KEYS.SOURCE_LANG, state.sourceLang);
+      updateSwapLangButtonState();
     });
 
-    dom.targetLang.value = state.targetLang;
+    const validTargetVals = Array.from(dom.targetLang.options).map((o) => o.value);
+    dom.targetLang.value = validTargetVals.includes(state.targetLang) ? state.targetLang : 'Italian';
+    state.targetLang = dom.targetLang.value;
+
     dom.targetLang.addEventListener('change', () => {
       state.targetLang = dom.targetLang.value;
       localStorage.setItem(STORAGE_KEYS.TARGET_LANG, state.targetLang);
     });
 
-    // UI Language & Theme
     dom.uiLangToggle.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-uilang]');
       if (btn) setUiLang(btn.dataset.uilang);
     });
     dom.btnTheme.addEventListener('click', toggleTheme);
 
-    // Export Dropdown
     dom.btnExportMenu.addEventListener('click', (e) => {
       e.stopPropagation();
       const isOpen = !dom.exportMenu.hidden;
@@ -3010,7 +3372,6 @@ Return ONLY valid JSON matching this exact structure:
       }
     });
 
-    // Canvas Toolbar
     dom.btnAddBox.addEventListener('click', addManualBox);
     if (dom.btnEditText) {
       dom.btnEditText.addEventListener('click', () => {
@@ -3038,7 +3399,6 @@ Return ONLY valid JSON matching this exact structure:
     });
     dom.btnZoomFit.addEventListener('click', fitToViewport);
 
-    // Sidebar Tabs
     function switchTab(tabName) {
       const isTrans = tabName === 'translations';
       dom.tabBtnTranslations.classList.toggle('active', isTrans);
@@ -3052,7 +3412,6 @@ Return ONLY valid JSON matching this exact structure:
     dom.tabBtnTranslations.addEventListener('click', () => switchTab('translations'));
     dom.tabBtnContext.addEventListener('click', () => switchTab('context'));
 
-    // Global Typography Controls
     const syncGlobalStyle = () => {
       state.globalStyle.fontFamily = dom.globalFontFamily.value;
       state.globalStyle.fontSize = clamp(Number(dom.globalFontSize.value) || 18, 8, 140);
@@ -3098,7 +3457,6 @@ Return ONLY valid JSON matching this exact structure:
       showToast(t('toastAppliedAll'), 'success');
     });
 
-    // Context Tab Listeners
     dom.ctxSeriesTitle.addEventListener('input', () => {
       state.context.seriesTitle = dom.ctxSeriesTitle.value;
       persistContext();
@@ -3178,7 +3536,6 @@ Return ONLY valid JSON matching this exact structure:
       e.target.value = '';
     });
 
-    // API Modal
     dom.btnApiSettings.addEventListener('click', openApiModal);
     dom.btnCloseModal.addEventListener('click', closeApiModal);
     dom.btnCancelModal.addEventListener('click', closeApiModal);
@@ -3222,7 +3579,6 @@ Return ONLY valid JSON matching this exact structure:
       showToast(t('toastApiRemoved'), 'info');
     });
 
-    // Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
       const isTyping = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName);
 
@@ -3266,6 +3622,7 @@ Return ONLY valid JSON matching this exact structure:
   function init() {
     setUiLang(state.uiLang);
     setReadingDir(state.readingDir);
+    updateSwapLangButtonState();
     updateThemeUI();
     updateApiStatusDot();
     syncContextToUI();
