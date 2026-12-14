@@ -142,6 +142,7 @@
       toastApiTestOk: 'API key valid and connected!',
       toastAiDone: 'AI translation complete: {n} boxes detected.',
       toastAppliedAll: 'Global typography applied to all boxes.',
+      toastNoBoxesToApply: 'No text boxes on the page to apply styles to.',
       toastMemoryCleared: 'Previous page summary cleared.',
       toastContextExported: 'Series context exported as JSON.',
       toastContextImported: 'Series context imported.',
@@ -164,7 +165,7 @@
       dirRtl: 'RTL Manga',
       dirRtlTooltip: 'Ordine di lettura da Destra a Sinistra (Manga giapponesi)',
       dirLtr: 'LTR Comic',
-      dirLtrTooltip: 'Ordine di lettura da Sinistra a Sinistra (Fumetti occidentali)',
+      dirLtrTooltip: 'Ordine di lettura da Sinistra a Destra (Fumetti occidentali)',
       langPairTooltip: 'Lingua di origine e lingua di destinazione',
       swapLangTooltip: 'Inverti lingue',
       langAuto: 'Rileva lingua',
@@ -283,6 +284,7 @@
       toastApiTestOk: 'Chiave API valida e connessa!',
       toastAiDone: 'Traduzione AI completata: {n} box rilevati.',
       toastAppliedAll: 'Stile tipografico globale applicato a tutti i box.',
+      toastNoBoxesToApply: 'Nessun box di testo presente sulla pagina.',
       toastMemoryCleared: 'Memoria della pagina precedente svuotata.',
       toastContextExported: 'Contesto serie esportato in JSON.',
       toastContextImported: 'Contesto serie importato.',
@@ -534,6 +536,17 @@
     return JSON.parse(JSON.stringify(obj));
   }
 
+  /**
+   * Clones box items while stripping transient Uint8Array mask/background caches
+   * so JSON serialization never corrupts typed arrays on Undo.
+   */
+  function cloneBoxes(boxes) {
+    return (boxes || []).map((b) => {
+      const { _cachedBg, _bgKey, _cachedMask, _maskKey, ...serializable } = b;
+      return deepClone(serializable);
+    });
+  }
+
   function isDefaultVerticalTarget() {
     return state.targetLang === 'Japanese' && state.readingDir === 'rtl';
   }
@@ -654,7 +667,7 @@
   // ------------------------------------------------------------------------
   function pushHistory() {
     state.history.push({
-      boxes: deepClone(state.boxes),
+      boxes: cloneBoxes(state.boxes),
       selectedId: state.selectedId
     });
     if (state.history.length > 40) {
@@ -718,7 +731,7 @@
       dom.canvasStage.hidden = false;
 
       if (!options.keepBoxes) {
-        state.boxes = options.initialBoxes ? deepClone(options.initialBoxes) : [];
+        state.boxes = options.initialBoxes ? cloneBoxes(options.initialBoxes) : [];
         state.selectedId = state.boxes.length ? state.boxes[0].id : null;
         state.history = [];
       }
@@ -1812,6 +1825,7 @@
   let pointerOp = null;
   const activePointers = new Map();
   let lastCanvasTap = { time: 0, x: 0, y: 0 };
+  let lastBoxTap = { time: 0, id: null, x: 0, y: 0 };
 
   dom.canvasViewport.addEventListener('pointerdown', (e) => {
     if (!state.image) return;
@@ -1863,6 +1877,7 @@
     const handleEl = e.target.closest('.resize-handle');
     const boxEl = e.target.closest('.bbox');
     const shouldScrollSidebar = window.innerWidth > 980;
+    const isTouchLike = e.pointerType === 'touch' || e.pointerType === 'pen';
 
     if (handleEl && boxEl) {
       e.stopPropagation();
@@ -1877,8 +1892,9 @@
         startX: e.clientX,
         startY: e.clientY,
         origBox: [...item.box],
-        snapshot: { boxes: deepClone(state.boxes), selectedId: state.selectedId },
-        changed: false
+        snapshot: { boxes: cloneBoxes(state.boxes), selectedId: state.selectedId },
+        changed: false,
+        isTouchLike
       };
       return;
     }
@@ -1895,14 +1911,15 @@
         startX: e.clientX,
         startY: e.clientY,
         origBox: [...item.box],
-        snapshot: { boxes: deepClone(state.boxes), selectedId: state.selectedId },
-        changed: false
+        snapshot: { boxes: cloneBoxes(state.boxes), selectedId: state.selectedId },
+        changed: false,
+        isTouchLike
       };
       return;
     }
 
     // Touch / stylus drag outside boxes pans the image; tap deselects or double-tap zooms
-    if (e.pointerType === 'touch' || e.pointerType === 'pen') {
+    if (isTouchLike) {
       pointerOp = {
         mode: 'touch-pan',
         startX: e.clientX,
@@ -1968,6 +1985,13 @@
       state.panY = pointerOp.origPanY + dy;
       applyStageTransform();
       return;
+    }
+
+    // Touch deadzone on boxes so double-tap does not nudge box coordinates
+    if (pointerOp.isTouchLike && !pointerOp.changed) {
+      if (Math.hypot(e.clientX - pointerOp.startX, e.clientY - pointerOp.startY) < 4) {
+        return;
+      }
     }
 
     const item = state.boxes.find((b) => b.id === pointerOp.id);
@@ -2056,6 +2080,22 @@
       state.history.push(pointerOp.snapshot);
       if (state.history.length > 40) state.history.shift();
       updateToolbarButtons();
+    } else if (pointerOp.mode === 'move' && pointerOp.isTouchLike && !pointerOp.changed) {
+      // Double-tap on a bounding box on touch devices opens its text editor
+      const now = Date.now();
+      const isBoxDoubleTap =
+        now - lastBoxTap.time < 320 &&
+        lastBoxTap.id === pointerOp.id &&
+        Math.hypot(e.clientX - lastBoxTap.x, e.clientY - lastBoxTap.y) < 32;
+
+      if (isBoxDoubleTap) {
+        const targetId = pointerOp.id;
+        lastBoxTap = { time: 0, id: null, x: 0, y: 0 };
+        dom.tabBtnTranslations.click();
+        selectBox(targetId, true, true);
+      } else {
+        lastBoxTap = { time: now, id: pointerOp.id, x: e.clientX, y: e.clientY };
+      }
     }
     pointerOp = null;
   }
@@ -2244,7 +2284,14 @@
       origInput.type = 'text';
       origInput.className = 'card-input';
       origInput.value = item.originalText || '';
+      let origSnapTaken = false;
+      origInput.addEventListener('focus', () => { origSnapTaken = false; });
+      origInput.addEventListener('blur', () => { origSnapTaken = false; });
       origInput.addEventListener('input', () => {
+        if (!origSnapTaken) {
+          pushHistory();
+          origSnapTaken = true;
+        }
         item.originalText = origInput.value;
       });
       origWrap.append(origLbl, origInput);
@@ -2258,7 +2305,14 @@
       transArea.rows = 2;
       transArea.className = 'card-textarea';
       transArea.value = item.translatedText || '';
+      let transSnapTaken = false;
+      transArea.addEventListener('focus', () => { transSnapTaken = false; });
+      transArea.addEventListener('blur', () => { transSnapTaken = false; });
       transArea.addEventListener('input', () => {
+        if (!transSnapTaken) {
+          pushHistory();
+          transSnapTaken = true;
+        }
         item.translatedText = transArea.value;
         renderCanvas();
       });
@@ -3598,7 +3652,10 @@ Return ONLY valid JSON matching this exact structure:
 
     dom.btnApplyGlobalStyle.addEventListener('click', () => {
       syncGlobalStyle();
-      if (!state.boxes.length) return;
+      if (!state.boxes.length) {
+        showToast(t('toastNoBoxesToApply'), 'warning');
+        return;
+      }
       pushHistory();
       state.boxes.forEach((b) => {
         b.fontFamily = state.globalStyle.fontFamily;
