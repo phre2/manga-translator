@@ -134,6 +134,7 @@ body {
   place-items: center;
   border: 1px solid var(--border-subtle);
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .brand-icon-img {
@@ -146,6 +147,7 @@ body {
 .brand-text {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .brand-title-row {
@@ -347,6 +349,7 @@ body {
   padding: 2px 4px;
   border-radius: 4px;
   line-height: 1;
+  flex-shrink: 0;
   transition: color 0.15s, background-color 0.15s, opacity 0.15s;
 }
 
@@ -367,6 +370,7 @@ body {
   height: 8px;
   border-radius: 50%;
   display: inline-block;
+  flex-shrink: 0;
 }
 
 .status-dot.online {
@@ -820,11 +824,13 @@ kbd {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  min-width: 0;
 }
 
 .field-compact span {
   font-size: 10px;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .field-compact select,
@@ -1295,42 +1301,43 @@ kbd {
     display: none;
   }
 
-  .brand-subtitle {
-    display: none;
-  }
-
+  /* Row 1: Brand + Subtitle full width */
   .topbar-brand {
-    order: 1;
+    width: 100%;
     min-width: 0;
   }
 
-  .topbar-system {
-    order: 2;
-    margin-left: auto;
-    flex-wrap: wrap;
-    gap: 5px;
+  .brand-subtitle {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
+  /* Row 2: Upload Image | Try Demo Page | AI Translate */
   .topbar-actions {
-    order: 3;
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr 1fr 1.15fr;
+    grid-template-columns: 1fr 1fr 1.1fr;
     gap: 6px;
   }
 
   .topbar-actions .btn {
     width: 100%;
-    padding: 0 8px;
+    padding: 0 6px;
     justify-content: center;
   }
 
+  /* Row 3: RTL/LTR + Source/Target Language Pair on one line */
   .topbar-pipeline {
-    order: 4;
     width: 100%;
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
+    flex-wrap: nowrap;
     gap: 6px;
+  }
+
+  .topbar-pipeline .segmented-control {
+    flex-shrink: 0;
   }
 
   .topbar-pipeline .lang-pair {
@@ -1345,6 +1352,16 @@ kbd {
     text-overflow: ellipsis;
   }
 
+  /* Row 4: EN/IT + Theme (with label) + API Key + Export on one line */
+  .topbar-system {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
   .workspace {
     display: flex;
     flex-direction: column;
@@ -1352,9 +1369,9 @@ kbd {
   }
 
   .canvas-pane {
-    height: 54dvh;
-    min-height: 310px;
-    max-height: 520px;
+    height: 56dvh;
+    min-height: 380px;
+    max-height: 540px;
     flex-shrink: 0;
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
@@ -1383,21 +1400,25 @@ kbd {
 @media (max-width: 768px) {
   .canvas-toolbar {
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
     padding: 6px 8px;
   }
 
   .canvas-toolbar-left {
     flex: 1 1 100%;
-    flex-wrap: wrap;
-    gap: 5px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    gap: 4px;
   }
 
   .canvas-toolbar-left .btn,
   .canvas-toolbar-left .toggle-chip {
     height: 26px;
-    padding: 0 7px;
-    font-size: 11.5px;
+    padding: 0 6px;
+    font-size: 11px;
+    gap: 4px;
   }
 
   .canvas-toolbar-center {
@@ -1415,25 +1436,33 @@ kbd {
 }
 
 @media (max-width: 600px) {
-  #themeLabel {
-    display: none;
-  }
-
   .topbar-system .btn {
     height: 28px;
     padding: 0 7px;
-    font-size: 11.5px;
+    font-size: 11px;
+    gap: 4px;
   }
 
-  .topbar-system .seg-btn {
+  .topbar-system .seg-btn,
+  .topbar-pipeline .seg-btn {
     height: 24px;
     padding: 0 7px;
     font-size: 11px;
   }
 
+  .topbar-pipeline .lang-pair {
+    height: 28px;
+    padding: 2px 4px;
+    gap: 2px;
+  }
+
+  .topbar-pipeline .select-compact {
+    font-size: 11.5px;
+  }
+
   .topbar-actions .btn {
     height: 30px;
-    padding: 0 6px;
+    padding: 0 5px;
     font-size: 11.5px;
     gap: 4px;
   }
@@ -1443,13 +1472,13 @@ kbd {
   }
 
   .empty-card {
-    padding: 16px 14px;
+    padding: 18px 14px;
   }
 
   .empty-icon {
-    width: 40px;
-    height: 40px;
-    margin-bottom: 8px;
+    width: 42px;
+    height: 42px;
+    margin-bottom: 10px;
   }
 
   .empty-card h2 {
@@ -1463,19 +1492,30 @@ kbd {
   }
 
   .empty-actions {
-    margin-bottom: 10px;
+    margin-bottom: 12px;
     gap: 8px;
   }
 
   .empty-shortcuts {
     padding-top: 10px;
-    gap: 6px;
+    gap: 6px 8px;
   }
 
-  .style-grid-compact,
+  .style-grid-compact {
+    grid-template-columns: 1.45fr 0.72fr 0.82fr 0.65fr 0.72fr 0.62fr;
+    gap: 4px;
+  }
+
   .card-style-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 6px;
+    grid-template-columns: 1.45fr 0.75fr 0.82fr 0.65fr 0.75fr;
+    gap: 4px;
+  }
+
+  .field-compact select,
+  .field-compact input[type="number"],
+  .field-compact input[type="color"] {
+    padding: 0 3px;
+    font-size: 11px;
   }
 
   .toast-container {
