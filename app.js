@@ -207,6 +207,8 @@
       scanFilterBw: 'Manga B&W',
       scanStrengthLabel: 'Strength',
       scanResetBtn: 'Reset',
+      scanRotateLeftAria: 'Rotate left 90°',
+      scanRotateRightAria: 'Rotate right 90°',
       scanUseAsIsBtn: 'Use As-Is',
       scanApplyBtn: 'Apply',
       confirmRescanReplace: 'Replacing this page image will clear its existing text boxes and history. Continue?',
@@ -407,6 +409,8 @@
       scanFilterBw: 'Manga B/N',
       scanStrengthLabel: 'Intensità',
       scanResetBtn: 'Ripristina',
+      scanRotateLeftAria: 'Ruota a sinistra 90°',
+      scanRotateRightAria: 'Ruota a destra 90°',
       scanUseAsIsBtn: 'Usa così',
       scanApplyBtn: 'Applica',
       confirmRescanReplace: 'Sostituire questa immagine cancellerà i box di testo e la cronologia esistenti. Continuare?',
@@ -660,6 +664,8 @@
     scanStrength: document.getElementById('scanStrength'),
     scanStrengthVal: document.getElementById('scanStrengthVal'),
     btnScanReset: document.getElementById('btnScanReset'),
+    btnScanRotateLeft: document.getElementById('btnScanRotateLeft'),
+    btnScanRotateRight: document.getElementById('btnScanRotateRight'),
     btnScanUseAsIs: document.getElementById('btnScanUseAsIs'),
     btnScanApply: document.getElementById('btnScanApply'),
 
@@ -4902,6 +4908,7 @@ Return ONLY valid JSON matching this exact structure:
     mimeType: 'image/jpeg',
     srcWidth: 0,
     srcHeight: 0,
+    rotationSteps: 0, // 0, 1 (+90 CW), 2 (180), 3 (-90 CCW)
     previewWidth: 0,
     previewHeight: 0,
     basePreviewData: null,
@@ -5263,6 +5270,70 @@ Return ONLY valid JSON matching this exact structure:
     return outCanvas;
   }
 
+  function drawRotatedSourceToCanvas(source, tw, th, rotationSteps, targetCanvas) {
+    const steps = ((rotationSteps % 4) + 4) % 4;
+    const swap = steps === 1 || steps === 3;
+    targetCanvas.width = tw;
+    targetCanvas.height = th;
+    const ctx = targetCanvas.getContext('2d', { willReadFrequently: true });
+    if (steps === 0) {
+      ctx.drawImage(source, 0, 0, tw, th);
+      return;
+    }
+    ctx.save();
+    ctx.translate(tw / 2, th / 2);
+    ctx.rotate((steps * Math.PI) / 2);
+    const drawW = swap ? th : tw;
+    const drawH = swap ? tw : th;
+    ctx.drawImage(source, -drawW / 2, -drawH / 2, drawW, drawH);
+    ctx.restore();
+  }
+
+  function rebuildScanPreview() {
+    if (!scanState.open || !scanState.decoded || !dom.scanPreviewCanvas) return;
+    const decoded = scanState.decoded;
+    const swap = scanState.rotationSteps === 1 || scanState.rotationSteps === 3;
+    const rotW = swap ? decoded.height : decoded.width;
+    const rotH = swap ? decoded.width : decoded.height;
+    const longEdge = Math.max(1, Math.max(rotW, rotH));
+    const scale = Math.min(1, SCAN_PREVIEW_MAX_EDGE / longEdge);
+    const pw = Math.max(1, Math.round(rotW * scale));
+    const ph = Math.max(1, Math.round(rotH * scale));
+    scanState.previewWidth = pw;
+    scanState.previewHeight = ph;
+
+    drawRotatedSourceToCanvas(decoded.source, pw, ph, scanState.rotationSteps, dom.scanPreviewCanvas);
+    const pCtx = dom.scanPreviewCanvas.getContext('2d', { willReadFrequently: true });
+    scanState.basePreviewData = pCtx.getImageData(0, 0, pw, ph);
+    updateScanQuadOverlay();
+    scheduleScanPreviewRender();
+  }
+
+  function rotateScanModal(delta) {
+    if (!scanState.open || !scanState.decoded || scanState.busy) return;
+    const dir = delta >= 0 ? 1 : -1;
+    scanState.rotationSteps = (scanState.rotationSteps + (dir > 0 ? 1 : 3)) % 4;
+    const c = scanState.corners;
+    if (dir > 0) {
+      // +90 CW: (x, y) -> (1 - y, x), cycle [BL, TL, TR, BR]
+      scanState.corners = [
+        { x: 1 - c[3].y, y: c[3].x },
+        { x: 1 - c[0].y, y: c[0].x },
+        { x: 1 - c[1].y, y: c[1].x },
+        { x: 1 - c[2].y, y: c[2].x }
+      ];
+    } else {
+      // -90 CCW: (x, y) -> (y, 1 - x), cycle [TR, BR, BL, TL]
+      scanState.corners = [
+        { x: c[1].y, y: 1 - c[1].x },
+        { x: c[2].y, y: 1 - c[2].x },
+        { x: c[3].y, y: 1 - c[3].x },
+        { x: c[0].y, y: 1 - c[0].x }
+      ];
+    }
+    rebuildScanPreview();
+  }
+
   function scheduleScanPreviewRender() {
     if (!scanState.open || scanState.rafId) return;
     scanState.rafId = requestAnimationFrame(() => {
@@ -5296,26 +5367,14 @@ Return ONLY valid JSON matching this exact structure:
     scanState.mimeType = mimeType;
     scanState.srcWidth = decoded.width;
     scanState.srcHeight = decoded.height;
+    scanState.rotationSteps = 0;
     scanState.corners = defaultScanCorners();
     scanState.dragCorner = -1;
     scanState.activePointerId = null;
 
-    const longEdge = Math.max(1, Math.max(decoded.width, decoded.height));
-    const scale = Math.min(1, SCAN_PREVIEW_MAX_EDGE / longEdge);
-    const pw = Math.max(1, Math.round(decoded.width * scale));
-    const ph = Math.max(1, Math.round(decoded.height * scale));
-    scanState.previewWidth = pw;
-    scanState.previewHeight = ph;
-
-    dom.scanPreviewCanvas.width = pw;
-    dom.scanPreviewCanvas.height = ph;
-    const pCtx = dom.scanPreviewCanvas.getContext('2d', { willReadFrequently: true });
-    pCtx.drawImage(decoded.source, 0, 0, pw, ph);
-    scanState.basePreviewData = pCtx.getImageData(0, 0, pw, ph);
-
     resetScanFilterUI();
-    updateScanQuadOverlay();
     dom.scanModal.hidden = false;
+    rebuildScanPreview();
     if (dom.btnScanApply) dom.btnScanApply.focus();
   }
 
@@ -5359,16 +5418,17 @@ Return ONLY valid JSON matching this exact structure:
     let outCanvas = null;
     try {
       const decoded = scanState.decoded;
-      const longEdge = Math.max(decoded.width, decoded.height);
+      const steps = scanState.rotationSteps;
+      const swap = steps === 1 || steps === 3;
+      const rotW = swap ? decoded.height : decoded.width;
+      const rotH = swap ? decoded.width : decoded.height;
+      const longEdge = Math.max(rotW, rotH);
       const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(1, longEdge));
-      const fullW = Math.max(1, Math.round(decoded.width * scale));
-      const fullH = Math.max(1, Math.round(decoded.height * scale));
+      const fullW = Math.max(1, Math.round(rotW * scale));
+      const fullH = Math.max(1, Math.round(rotH * scale));
 
       workCanvas = document.createElement('canvas');
-      workCanvas.width = fullW;
-      workCanvas.height = fullH;
-      const wCtx = workCanvas.getContext('2d', { willReadFrequently: true });
-      wCtx.drawImage(decoded.source, 0, 0, fullW, fullH);
+      drawRotatedSourceToCanvas(decoded.source, fullW, fullH, steps, workCanvas);
 
       if (!useAsIs && !cornersAreFullFrame(scanState.corners, fullW, fullH, 2)) {
         outCanvas = warpPerspectiveToCanvas(workCanvas, scanState.corners, MAX_IMAGE_EDGE);
@@ -5484,6 +5544,8 @@ Return ONLY valid JSON matching this exact structure:
         updateScanQuadOverlay();
       });
     }
+    if (dom.btnScanRotateLeft) dom.btnScanRotateLeft.addEventListener('click', () => rotateScanModal(-1));
+    if (dom.btnScanRotateRight) dom.btnScanRotateRight.addEventListener('click', () => rotateScanModal(1));
     if (dom.btnScanUseAsIs) dom.btnScanUseAsIs.addEventListener('click', () => applyScanResult(true));
     if (dom.btnScanApply) dom.btnScanApply.addEventListener('click', () => applyScanResult(false));
 
