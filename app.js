@@ -11,16 +11,19 @@
   // ------------------------------------------------------------------------
   const I18N = {
     en: {
-      brandSubtitle: 'Context-Aware Manga & Comic Page Translator',
+      brandSubtitle: 'Translate manga and comics easily',
       uploadBtn: 'Upload Image',
+      uploadBtnShort: 'Upload',
+      takePhotoBtn: 'Take Photo',
       uploadTooltip: 'Upload PNG, JPG, or WEBP page (or drag & drop / Ctrl+V)',
-      demoBtn: 'Try Demo Page',
+      demoBtn: 'Try a sample page',
       demoTooltip: 'Load a procedural 3-panel sample manga page with pre-analyzed bubbles',
+      emptyApiHint: 'To translate, add your free Google Gemini key first',
       aiTranslateBtn: 'AI Translate',
       aiTranslateTooltip: 'Detect, order, and translate all bubbles using your Gemini API key',
-      dirRtl: 'RTL Manga',
+      dirRtl: '← Manga',
       dirRtlTooltip: 'Right-to-Left reading order (Japanese Manga)',
-      dirLtr: 'LTR Comic',
+      dirLtr: 'Comic →',
       dirLtrTooltip: 'Left-to-Right reading order (Western Comics)',
       langPairTooltip: 'Source language to Target translation language',
       swapLangTooltip: 'Swap languages',
@@ -33,8 +36,6 @@
       langSpanish: 'Spanish',
       langFrench: 'French',
       langGerman: 'German',
-      themeCleanWhite: 'Clean White',
-      themeAmoledDark: 'AMOLED Dark',
       themeTooltip: 'Toggle Clean White / AMOLED Dark theme',
       apiSettingsBtn: 'API Key',
       apiSettingsTooltip: 'Configure Google Gemini API Key (BYOK)',
@@ -43,9 +44,9 @@
       exportPng: 'Export PNG (Lossless)',
       exportJpg: 'Export JPG (92% Quality)',
       addBoxBtn: 'Add Box',
-      addBoxTooltip: 'Manually add a new text box (Offline Mode)',
+      addBoxTooltip: 'Add a new empty text box to the page',
       editTextBtn: 'Text',
-      editTextTooltip: 'Jump to text editor for selected box (or double-tap box)',
+      editTextTooltip: 'Toggle / edit text for selected box (double-tap box)',
       undoBtn: 'Undo',
       undoTooltip: 'Undo last box edit (Ctrl+Z)',
       deleteBtn: 'Delete',
@@ -62,10 +63,26 @@
       hintPan: 'Pan',
       hintZoom: 'Zoom',
       hintUndo: 'Undo',
+      hintMobile: 'Pinch: zoom · Drag: pan · Double-tap: edit',
       aiLoadingTitle: 'Analyzing page with Gemini...',
       aiLoadingSub: 'Detecting bubbles, reading order, and context-aware translations',
       tabTranslations: 'Translations',
-      tabContext: 'Series Context',
+      tabContext: 'Context',
+      ctxDisabledText: 'Disabled: each page is translated on its own',
+      ctxAddBtn: 'Add Context',
+      ctxFillManuallyBtn: 'Fill manually',
+      ctxLookupTitleLabel: 'Manga / Comic Title',
+      ctxLookupAuthorLabel: 'Author (optional)',
+      ctxLookupAuthorPlaceholder: 'e.g. Eiichiro Oda',
+      ctxSearchFillBtn: 'Search & fill',
+      ctxSearchingMsg: 'Searching series info...',
+      ctxDisableBtn: 'Disable',
+      ctxClearBtn: 'Clear',
+      ctxNeedTitleErr: 'Enter a manga or comic title first.',
+      ctxVerifyNotice: 'Verify names before translating.',
+      ctxClearedToast: 'Context cleared.',
+      ctxDisabledToast: 'Context disabled.',
+      ctxLookupFailErr: 'Could not auto-fill context. Try again or fill manually.',
       globalStyleTitle: 'Global Typesetting Defaults',
       applyAllBtn: 'Apply to All',
       applyAllTooltip: 'Apply these typography settings to every box on the page',
@@ -99,11 +116,11 @@
       hideBtn: 'Hide',
       apiKeyPrivacyNote: "Stored locally in your browser's localStorage only. Sent directly to generativelanguage.googleapis.com.",
       modelSelectLabel: 'Gemini Model',
-      modelLite: 'gemini-3.5-flash-lite (Default — ultra-fast, highest free-tier quota)',
-      modelHydrogen: 'gemini-4-hydrogen (Fast, accurate Gemini 4)',
-      modelNeon: 'gemini-4-neon (Higher reasoning for dense pages)',
-      modelHelium: 'Gemini Helium',
-      modelCustom: 'Custom Model ID...',
+      modelLite: 'Gemini 3.5 Flash-Lite (Default)',
+      modelHydrogen: 'Gemini 4 Hydrogen (Fast)',
+      modelHelium: 'Gemini Helium (New · smarter)',
+      modelNeon: 'Gemini 4 Neon (Dense pages)',
+      modelCustom: 'Custom model ID...',
       readingDirAria: 'Reading Direction',
       sourceLangAria: 'Source Language',
       targetLangAria: 'Target Language',
@@ -219,16 +236,19 @@
       toastPageRescanned: 'Page updated from scan.'
     },
     it: {
-      brandSubtitle: 'Traduttore Contestuale di Tavole Manga e Fumetti',
+      brandSubtitle: 'Traduci facilmente manga e fumetti',
       uploadBtn: 'Carica Immagine',
+      uploadBtnShort: 'Carica',
+      takePhotoBtn: 'Scatta foto',
       uploadTooltip: 'Carica una pagina PNG, JPG o WEBP (o trascina / Ctrl+V)',
-      demoBtn: 'Prova Pagina Demo',
+      demoBtn: "Prova una pagina d'esempio",
       demoTooltip: 'Genera una pagina manga di esempio a 3 vignette con nuvolette già analizzate',
-      aiTranslateBtn: 'Traduci con AI',
+      emptyApiHint: 'Per tradurre, aggiungi prima la tua chiave gratuita Google Gemini',
+      aiTranslateBtn: 'Traduci AI',
       aiTranslateTooltip: 'Rileva, ordina e traduci tutti i testi usando la tua chiave Gemini API',
-      dirRtl: 'RTL Manga',
+      dirRtl: '← Manga',
       dirRtlTooltip: 'Ordine di lettura da Destra a Sinistra (Manga giapponesi)',
-      dirLtr: 'LTR Comic',
+      dirLtr: 'Fumetto →',
       dirLtrTooltip: 'Ordine di lettura da Sinistra a Destra (Fumetti occidentali)',
       langPairTooltip: 'Lingua di origine e lingua di destinazione',
       swapLangTooltip: 'Inverti lingue',
@@ -241,8 +261,6 @@
       langSpanish: 'Spagnolo',
       langFrench: 'Francese',
       langGerman: 'Tedesco',
-      themeCleanWhite: 'Clean White',
-      themeAmoledDark: 'AMOLED Dark',
       themeTooltip: 'Alterna tema Clean White / AMOLED Dark',
       apiSettingsBtn: 'Chiave API',
       apiSettingsTooltip: 'Configura la chiave Google Gemini API (BYOK)',
@@ -251,9 +269,9 @@
       exportPng: 'Esporta PNG (Senza perdita)',
       exportJpg: 'Esporta JPG (Qualità 92%)',
       addBoxBtn: 'Nuovo Box',
-      addBoxTooltip: 'Aggiungi manualmente un box di testo (Modalità Offline)',
+      addBoxTooltip: 'Aggiungi un nuovo box di testo vuoto alla pagina',
       editTextBtn: 'Testo',
-      editTextTooltip: 'Vai al testo del box selezionato (oppure doppio tap sul balloon)',
+      editTextTooltip: 'Mostra / modifica testo del box selezionato (doppio tap)',
       undoBtn: 'Annulla',
       undoTooltip: 'Annulla ultima modifica ai box (Ctrl+Z)',
       deleteBtn: 'Elimina',
@@ -270,10 +288,26 @@
       hintPan: 'Sposta',
       hintZoom: 'Zoom',
       hintUndo: 'Annulla',
+      hintMobile: 'Pizzica: zoom · Trascina: sposta · Doppio tap: modifica',
       aiLoadingTitle: 'Analisi pagina con Gemini in corso...',
       aiLoadingSub: 'Rilevamento nuvolette, ordine di lettura e traduzione contestuale',
       tabTranslations: 'Traduzioni',
-      tabContext: 'Contesto Serie',
+      tabContext: 'Contesto',
+      ctxDisabledText: 'Disattivato: ogni pagina viene tradotta da sola',
+      ctxAddBtn: 'Inserisci contesto',
+      ctxFillManuallyBtn: 'Compila a mano',
+      ctxLookupTitleLabel: 'Titolo Manga / Fumetto',
+      ctxLookupAuthorLabel: 'Autore (opzionale)',
+      ctxLookupAuthorPlaceholder: 'es. Eiichiro Oda',
+      ctxSearchFillBtn: 'Cerca e compila',
+      ctxSearchingMsg: 'Ricerca informazioni sulla serie...',
+      ctxDisableBtn: 'Disattiva',
+      ctxClearBtn: 'Svuota',
+      ctxNeedTitleErr: 'Inserisci prima un titolo manga o fumetto.',
+      ctxVerifyNotice: 'Controlla i nomi prima di tradurre.',
+      ctxClearedToast: 'Contesto svuotato.',
+      ctxDisabledToast: 'Contesto disattivato.',
+      ctxLookupFailErr: 'Impossibile compilare automaticamente. Riprova o compila a mano.',
       globalStyleTitle: 'Stile Tipografico Globale',
       applyAllBtn: 'Applica a Tutti',
       applyAllTooltip: 'Applica queste impostazioni tipografiche a tutti i box della pagina',
@@ -307,11 +341,11 @@
       hideBtn: 'Nascondi',
       apiKeyPrivacyNote: 'Salvata solo nel localStorage del browser. Inviata esclusivamente a generativelanguage.googleapis.com.',
       modelSelectLabel: 'Modello Gemini',
-      modelLite: 'gemini-3.5-flash-lite (Predefinito — ultra-veloce, quota gratuita massima)',
-      modelHydrogen: 'gemini-4-hydrogen (Gemini 4 veloce e preciso)',
-      modelNeon: 'gemini-4-neon (Ragionamento avanzato per pagine dense)',
-      modelHelium: 'Gemini Helium',
-      modelCustom: 'ID Modello Personalizzato...',
+      modelLite: 'Gemini 3.5 Flash-Lite (Predefinito)',
+      modelHydrogen: 'Gemini 4 Hydrogen (Veloce)',
+      modelHelium: 'Gemini Helium (Nuovo · preciso)',
+      modelNeon: 'Gemini 4 Neon (Pagine dense)',
+      modelCustom: 'Modello personalizzato...',
       readingDirAria: 'Ordine di lettura',
       sourceLangAria: 'Lingua di origine',
       targetLangAria: 'Lingua di destinazione',
@@ -446,8 +480,8 @@
   const CURATED_MODELS = new Set([
     'gemini-3.5-flash-lite',
     'gemini-4-hydrogen',
-    'gemini-4-neon',
-    'gemini-helium'
+    'gemini-helium',
+    'gemini-4-neon'
   ]);
 
   function safeStorageGet(key, fallback = '') {
@@ -476,6 +510,7 @@
   }
 
   const DEFAULT_CONTEXT = {
+    enabled: false,
     seriesTitle: '',
     toneNotes: '',
     glossary: [{ name: '', style: '' }],
@@ -547,13 +582,15 @@
   // 4. DOM References
   // ------------------------------------------------------------------------
   const dom = {
+    topbarActions: document.getElementById('topbarActions'),
+    canvasToolbar: document.getElementById('canvasToolbar'),
     fileInput: document.getElementById('fileInput'),
     cameraInput: document.getElementById('cameraInput'),
     btnUpload: document.getElementById('btnUpload'),
     btnEmptyUpload: document.getElementById('btnEmptyUpload'),
     btnEmptyCamera: document.getElementById('btnEmptyCamera'),
-    btnDemo: document.getElementById('btnDemo'),
     btnEmptyDemo: document.getElementById('btnEmptyDemo'),
+    emptyApiHint: document.getElementById('emptyApiHint'),
     btnTranslateAI: document.getElementById('btnTranslateAI'),
 
     readingDirToggle: document.getElementById('readingDirToggle'),
@@ -565,7 +602,6 @@
     btnTheme: document.getElementById('btnTheme'),
     themeIconSun: document.getElementById('themeIconSun'),
     themeIconMoon: document.getElementById('themeIconMoon'),
-    themeLabel: document.getElementById('themeLabel'),
 
     btnApiSettings: document.getElementById('btnApiSettings'),
     apiStatusDot: document.getElementById('apiStatusDot'),
@@ -634,6 +670,17 @@
     cardsList: document.getElementById('cardsList'),
     cardsEmpty: document.getElementById('cardsEmpty'),
 
+    contextDisabledCard: document.getElementById('contextDisabledCard'),
+    btnOpenContextLookup: document.getElementById('btnOpenContextLookup'),
+    btnContextFillManually: document.getElementById('btnContextFillManually'),
+    contextLookupForm: document.getElementById('contextLookupForm'),
+    lookupSeriesTitle: document.getElementById('lookupSeriesTitle'),
+    lookupSeriesAuthor: document.getElementById('lookupSeriesAuthor'),
+    btnLookupCancel: document.getElementById('btnLookupCancel'),
+    btnLookupSearch: document.getElementById('btnLookupSearch'),
+    contextFieldsWrap: document.getElementById('contextFieldsWrap'),
+    btnDisableContext: document.getElementById('btnDisableContext'),
+    btnClearContext: document.getElementById('btnClearContext'),
     contextImportInput: document.getElementById('contextImportInput'),
     btnImportContext: document.getElementById('btnImportContext'),
     btnExportContext: document.getElementById('btnExportContext'),
@@ -779,14 +826,16 @@
       const raw = safeStorageGet(STORAGE_KEYS.CONTEXT, '');
       if (!raw) return deepClone(DEFAULT_CONTEXT);
       const parsed = JSON.parse(raw);
+      const enabled = Boolean(parsed.enabled);
       return {
+        enabled,
         seriesTitle: String(parsed.seriesTitle || ''),
         toneNotes: String(parsed.toneNotes || ''),
         glossary: Array.isArray(parsed.glossary) && parsed.glossary.length
           ? parsed.glossary.map((g) => ({ name: String(g.name || ''), style: String(g.style || '') }))
           : [{ name: '', style: '' }],
         recurringTerms: String(parsed.recurringTerms || ''),
-        previousSummary: String(parsed.previousSummary || '')
+        previousSummary: enabled ? String(parsed.previousSummary || '') : ''
       };
     } catch {
       return deepClone(DEFAULT_CONTEXT);
@@ -795,7 +844,10 @@
 
   function persistContext() {
     try {
-      safeStorageSet(STORAGE_KEYS.CONTEXT, JSON.stringify(state.context));
+      const toStore = state.context.enabled
+        ? state.context
+        : { ...state.context, previousSummary: '' };
+      safeStorageSet(STORAGE_KEYS.CONTEXT, JSON.stringify(toStore));
     } catch {
       // Ignore serialization errors
     }
@@ -845,7 +897,9 @@
     const isAmoled = state.theme === 'amoled';
     dom.themeIconSun.hidden = isAmoled;
     dom.themeIconMoon.hidden = !isAmoled;
-    dom.themeLabel.textContent = isAmoled ? t('themeAmoledDark') : t('themeCleanWhite');
+    const tip = t('themeTooltip');
+    dom.btnTheme.title = tip;
+    dom.btnTheme.setAttribute('aria-label', tip);
   }
 
   function toggleTheme() {
@@ -882,6 +936,8 @@
     const hasKey = Boolean(state.apiKey && state.apiKey.trim().length > 10);
     dom.apiStatusDot.classList.toggle('online', hasKey);
     dom.apiStatusDot.classList.toggle('offline', !hasKey);
+    if (dom.btnEmptyDemo) dom.btnEmptyDemo.hidden = hasKey;
+    if (dom.emptyApiHint) dom.emptyApiHint.hidden = hasKey;
   }
 
   // ------------------------------------------------------------------------
@@ -1256,6 +1312,8 @@
     dom.pageCanvas.height = 0;
     dom.canvasStage.hidden = true;
     dom.emptyState.hidden = false;
+    if (dom.topbarActions) dom.topbarActions.hidden = true;
+    if (dom.canvasToolbar) dom.canvasToolbar.hidden = true;
     state.thumbDrawerOpen = false;
     updatePageMeta();
     renderPageStrip();
@@ -1324,6 +1382,8 @@
     dom.canvasStage.style.height = `${state.imageHeight}px`;
     dom.emptyState.hidden = true;
     dom.canvasStage.hidden = false;
+    if (dom.topbarActions) dom.topbarActions.hidden = false;
+    if (dom.canvasToolbar) dom.canvasToolbar.hidden = false;
 
     state.boxes = cloneBoxes(page.boxes);
     state.selectedId = page.selectedId && state.boxes.some((b) => b.id === page.selectedId)
@@ -3355,11 +3415,89 @@
   // 13. Series Context & Continuity Tab
   // ------------------------------------------------------------------------
   function syncContextToUI() {
+    const enabled = Boolean(state.context.enabled);
+    if (dom.contextDisabledCard) dom.contextDisabledCard.hidden = enabled;
+    if (dom.contextFieldsWrap) dom.contextFieldsWrap.hidden = !enabled;
+    if (dom.contextLookupForm) dom.contextLookupForm.hidden = true;
     dom.ctxSeriesTitle.value = state.context.seriesTitle;
     dom.ctxToneNotes.value = state.context.toneNotes;
     dom.ctxRecurringTerms.value = state.context.recurringTerms;
     dom.ctxPrevSummary.value = state.context.previousSummary;
     renderGlossary();
+  }
+
+  async function lookupSeriesContextWithAI() {
+    if (!state.apiKey || state.apiKey.trim().length < 10) {
+      showToast(t('emptyApiHint'), 'info', 4500);
+      openApiModal();
+      return;
+    }
+    const title = (dom.lookupSeriesTitle?.value || '').trim();
+    const author = (dom.lookupSeriesAuthor?.value || '').trim();
+    if (!title) {
+      showToast(t('ctxNeedTitleErr'), 'error');
+      return;
+    }
+    const modelId = getActiveModel();
+    const isHelium = modelId.toLowerCase() === 'gemini-helium';
+    const prompt = `Provide concise translation context for the manga/comic "${title}"${author ? ` by ${author}` : ''} translated into ${state.targetLang}. Return ONLY valid JSON with this exact shape: {"toneNotes":"short genre/era/tone note","glossary":[{"source":"original name or term","target":"translated name + brief speech style"}],"recurringTerms":"key recurring terms, one per line"}. Keep it brief (max 8 glossary items).`;
+    const makePayload = (useSearch) => {
+      const generationConfig = isHelium
+        ? { maxOutputTokens: 4096 }
+        : { temperature: 0.2 };
+      const body = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig
+      };
+      if (useSearch) body.tools = [{ google_search: {} }];
+      return body;
+    };
+
+    const btn = dom.btnLookupSearch;
+    const origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = t('ctxSearchingMsg');
+    try {
+      let data;
+      try {
+        data = await callGeminiApi(makePayload(true), modelId);
+      } catch (err) {
+        const msg = String(err?.message || '');
+        if (/400|403|404/.test(msg) || /not found|unsupported|tool|search/i.test(msg)) {
+          data = await callGeminiApi(makePayload(false), modelId);
+        } else {
+          throw err;
+        }
+      }
+      const rawText = (data?.candidates?.[0]?.content?.parts || [])
+        .map((p) => p.text || '')
+        .join('\n');
+      const parsed = parseGeminiJson(rawText);
+      if (!parsed || typeof parsed !== 'object') {
+        throw new Error(t('ctxLookupFailErr'));
+      }
+      state.context.enabled = true;
+      state.context.seriesTitle = title;
+      state.context.toneNotes = String(parsed.toneNotes || '');
+      state.context.glossary = Array.isArray(parsed.glossary) && parsed.glossary.length
+        ? parsed.glossary.map((g) => ({
+            name: String(g.source || g.name || ''),
+            style: String(g.target || g.style || '')
+          }))
+        : [{ name: '', style: '' }];
+      state.context.recurringTerms = Array.isArray(parsed.recurringTerms)
+        ? parsed.recurringTerms.join('\n')
+        : String(parsed.recurringTerms || '');
+      state.context.previousSummary = '';
+      persistContext();
+      syncContextToUI();
+      showToast(t('ctxVerifyNotice'), 'info', 5500);
+    } catch (err) {
+      showToast(err.message || t('ctxLookupFailErr'), 'error', 6000);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = origText;
+    }
   }
 
   function renderGlossary() {
@@ -3825,7 +3963,7 @@
   // ------------------------------------------------------------------------
   // 15. Google Gemini API Integration (BYOK)
   // ------------------------------------------------------------------------
-  function buildGeminiPrompt() {
+  function buildGeminiPrompt(ephemeralPrevSummary = '') {
     const dirDesc = state.readingDir === 'rtl'
       ? 'RTL (Right-to-Left, top-to-bottom within each panel, standard Japanese manga order)'
       : 'LTR (Left-to-Right, top-to-bottom within each panel, standard Western comic order)';
@@ -3838,18 +3976,21 @@
       ? `"original_text": accurate transcription in the automatically detected original language.`
       : `"original_text": accurate transcription in ${state.sourceLang}.`;
 
-    const glossaryLines = state.context.glossary
-      .filter((g) => g.name.trim() || g.style.trim())
-      .map((g) => `- ${g.name.trim() || 'Character'}: ${g.style.trim()}`)
-      .join('\n');
-
-    const contextBlock = [
-      state.context.seriesTitle ? `Series Title: ${state.context.seriesTitle}` : '',
-      state.context.toneNotes ? `Genre / Tone: ${state.context.toneNotes}` : '',
-      glossaryLines ? `Character Glossary:\n${glossaryLines}` : '',
-      state.context.recurringTerms ? `Recurring Terms:\n${state.context.recurringTerms}` : '',
-      state.context.previousSummary ? `Previous Page Dialogue Summary (for narrative continuity):\n${state.context.previousSummary}` : ''
-    ].filter(Boolean).join('\n\n');
+    const contextBlock = state.context.enabled
+      ? [
+          state.context.seriesTitle ? `Series Title: ${state.context.seriesTitle}` : '',
+          state.context.toneNotes ? `Genre / Tone: ${state.context.toneNotes}` : '',
+          (() => {
+            const gl = state.context.glossary
+              .filter((g) => g.name.trim() || g.style.trim())
+              .map((g) => `- ${g.name.trim() || 'Character'}: ${g.style.trim()}`)
+              .join('\n');
+            return gl ? `Character Glossary:\n${gl}` : '';
+          })(),
+          state.context.recurringTerms ? `Recurring Terms:\n${state.context.recurringTerms}` : '',
+          state.context.previousSummary ? `Previous Page Dialogue Summary (for narrative continuity):\n${state.context.previousSummary}` : ''
+        ].filter(Boolean).join('\n\n')
+      : (ephemeralPrevSummary ? `Previous Page Dialogue Summary (for narrative continuity):\n${ephemeralPrevSummary}` : '');
 
     return `You are an expert manga/comic translator, letterer, and visual OCR specialist.
 Analyze this entire comic/manga page image. ${sourceInstruction}
@@ -4091,7 +4232,7 @@ Return ONLY valid JSON matching this exact structure:
     }
   }
 
-  function buildGeminiPayload(base64Data, mimeType, modelId) {
+  function buildGeminiPayload(base64Data, mimeType, modelId, ephemeralPrevSummary = '') {
     const isHelium = modelId.toLowerCase() === 'gemini-helium';
     const generationConfig = {
       responseMimeType: 'application/json',
@@ -4137,7 +4278,7 @@ Return ONLY valid JSON matching this exact structure:
       contents: [
         {
           parts: [
-            { text: buildGeminiPrompt() },
+            { text: buildGeminiPrompt(ephemeralPrevSummary) },
             {
               inlineData: {
                 mimeType: mimeType || 'image/png',
@@ -4390,9 +4531,11 @@ Return ONLY valid JSON matching this exact structure:
       if (parsed.page_summary && String(parsed.page_summary).trim()) {
         const sum = String(parsed.page_summary).trim();
         pageNow.summary = sum;
-        state.context.previousSummary = sum;
-        dom.ctxPrevSummary.value = state.context.previousSummary;
-        persistContext();
+        if (state.context.enabled) {
+          state.context.previousSummary = sum;
+          dom.ctxPrevSummary.value = state.context.previousSummary;
+          persistContext();
+        }
       }
 
       updateToolbarButtons();
@@ -4452,6 +4595,7 @@ Return ONLY valid JSON matching this exact structure:
     const controller = typeof AbortController === 'function' ? new AbortController() : null;
 
     state.batch.running = true;
+    state.batch._ephemeralSummary = '';
     state.batch.cancelRequested = false;
     state.batch.abortController = controller;
     state.batch.currentPageId = null;
@@ -4508,7 +4652,7 @@ Return ONLY valid JSON matching this exact structure:
             break;
           }
 
-          const payload = buildGeminiPayload(base64Data, page.mimeType, modelId);
+          const payload = buildGeminiPayload(base64Data, page.mimeType, modelId, state.batch._ephemeralSummary || '');
           const data = await callGeminiApi(payload, modelId, controller ? controller.signal : null);
 
           const finishReason = data?.candidates?.[0]?.finishReason;
@@ -4559,9 +4703,12 @@ Return ONLY valid JSON matching this exact structure:
           if (parsed.page_summary && String(parsed.page_summary).trim()) {
             const sum = String(parsed.page_summary).trim();
             committedPage.summary = sum;
-            state.context.previousSummary = sum;
-            dom.ctxPrevSummary.value = sum;
-            persistContext();
+            state.batch._ephemeralSummary = sum;
+            if (state.context.enabled) {
+              state.context.previousSummary = sum;
+              dom.ctxPrevSummary.value = sum;
+              persistContext();
+            }
           }
 
           dom.batchProgressBar.style.width = `${Math.round(((i + 1) / queueIds.length) * 100)}%`;
@@ -5861,8 +6008,10 @@ Return ONLY valid JSON matching this exact structure:
       if (pasted.length) addPagesFromFiles(pasted);
     });
 
-    dom.btnDemo.addEventListener('click', loadDemoPage);
     dom.btnEmptyDemo.addEventListener('click', loadDemoPage);
+    if (dom.emptyApiHint) {
+      dom.emptyApiHint.addEventListener('click', openApiModal);
+    }
     dom.btnTranslateAI.addEventListener('click', translatePageWithAI);
 
     dom.readingDirToggle.addEventListener('click', (e) => {
@@ -6020,8 +6169,58 @@ Return ONLY valid JSON matching this exact structure:
       showToast(t('toastAppliedAll'), 'success');
     });
 
+    if (dom.btnOpenContextLookup) {
+      dom.btnOpenContextLookup.addEventListener('click', () => {
+        if (!state.apiKey || state.apiKey.trim().length < 10) {
+          showToast(t('emptyApiHint'), 'info', 4500);
+          openApiModal();
+          return;
+        }
+        dom.contextDisabledCard.hidden = true;
+        dom.contextLookupForm.hidden = false;
+        dom.lookupSeriesTitle.value = state.context.seriesTitle || '';
+        dom.lookupSeriesTitle.focus();
+      });
+    }
+    if (dom.btnContextFillManually) {
+      dom.btnContextFillManually.addEventListener('click', () => {
+        state.context.enabled = true;
+        persistContext();
+        syncContextToUI();
+      });
+    }
+    if (dom.btnLookupCancel) {
+      dom.btnLookupCancel.addEventListener('click', () => {
+        syncContextToUI();
+      });
+    }
+    if (dom.btnLookupSearch) {
+      dom.btnLookupSearch.addEventListener('click', lookupSeriesContextWithAI);
+    }
+    if (dom.btnDisableContext) {
+      dom.btnDisableContext.addEventListener('click', () => {
+        state.context.enabled = false;
+        persistContext();
+        syncContextToUI();
+        showToast(t('ctxDisabledToast'), 'info');
+      });
+    }
+    if (dom.btnClearContext) {
+      dom.btnClearContext.addEventListener('click', () => {
+        state.context = deepClone(DEFAULT_CONTEXT);
+        persistContext();
+        syncContextToUI();
+        showToast(t('ctxClearedToast'), 'info');
+      });
+    }
+
     dom.ctxSeriesTitle.addEventListener('input', () => {
-      state.context.seriesTitle = dom.ctxSeriesTitle.value;
+      const nextTitle = dom.ctxSeriesTitle.value;
+      if (nextTitle !== state.context.seriesTitle) {
+        state.context.previousSummary = '';
+        dom.ctxPrevSummary.value = '';
+      }
+      state.context.seriesTitle = nextTitle;
       persistContext();
     });
     dom.ctxToneNotes.addEventListener('input', () => {
@@ -6080,6 +6279,7 @@ Return ONLY valid JSON matching this exact structure:
         try {
           const parsed = JSON.parse(ev.target.result);
           state.context = {
+            enabled: true,
             seriesTitle: String(parsed.seriesTitle || ''),
             toneNotes: String(parsed.toneNotes || ''),
             glossary: Array.isArray(parsed.glossary) && parsed.glossary.length

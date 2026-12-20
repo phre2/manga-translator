@@ -44,24 +44,23 @@
           <div class="brand-title-row">
             <span class="brand-name">Scanlate</span>
             <span class="brand-badge">STUDIO</span>
+            <button id="btnTheme" class="btn btn-icon-only theme-toggle-btn" type="button" data-i18n-title="themeTooltip" data-i18n-aria-label="themeTooltip" aria-label="Toggle theme" title="Toggle theme">
+              <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+              <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
           </div>
-          <span class="brand-subtitle" data-i18n="brandSubtitle">Context-Aware Manga &amp; Comic Page Translator</span>
+          <span class="brand-subtitle" data-i18n="brandSubtitle">Translate manga and comics easily</span>
         </div>
       </div>
 
       <div class="topbar-divider" aria-hidden="true"></div>
 
-      <div class="topbar-group topbar-actions">
+      <div class="topbar-group topbar-actions" id="topbarActions" hidden>
         <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
         <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
         <button id="btnUpload" class="btn btn-secondary" type="button" data-i18n-title="uploadTooltip">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span data-i18n="uploadBtn">Upload Image</span>
-        </button>
-
-        <button id="btnDemo" class="btn btn-accent-outline" type="button" data-i18n-title="demoTooltip">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span data-i18n="demoBtn">Try Demo Page</span>
+          <span data-i18n="uploadBtnShort">Upload</span>
         </button>
 
         <button id="btnTranslateAI" class="btn btn-primary" type="button" data-i18n-title="aiTranslateTooltip">
@@ -74,8 +73,8 @@
 
       <div class="topbar-group topbar-pipeline">
         <div class="segmented-control" id="readingDirToggle" role="group" aria-label="Reading Direction" data-i18n-aria-label="readingDirAria">
-          <button type="button" class="seg-btn active" data-dir="rtl" data-i18n="dirRtl" data-i18n-title="dirRtlTooltip">RTL Manga</button>
-          <button type="button" class="seg-btn" data-dir="ltr" data-i18n="dirLtr" data-i18n-title="dirLtrTooltip">LTR Comic</button>
+          <button type="button" class="seg-btn active" data-dir="rtl" data-i18n="dirRtl" data-i18n-title="dirRtlTooltip">&larr; Manga</button>
+          <button type="button" class="seg-btn" data-dir="ltr" data-i18n="dirLtr" data-i18n-title="dirLtrTooltip">Comic &rarr;</button>
         </div>
 
         <div class="lang-pair" data-i18n-title="langPairTooltip">
@@ -112,12 +111,6 @@
           <button type="button" class="seg-btn" data-uilang="it">IT</button>
         </div>
 
-        <button id="btnTheme" class="btn btn-icon-text" type="button" data-i18n-title="themeTooltip">
-          <svg id="themeIconSun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-          <svg id="themeIconMoon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          <span id="themeLabel" data-i18n="themeCleanWhite">Clean White</span>
-        </button>
-
         <button id="btnApiSettings" class="btn btn-secondary" type="button" data-i18n-title="apiSettingsTooltip">
           <span id="apiStatusDot" class="status-dot offline" aria-hidden="true"></span>
           <span data-i18n="apiSettingsBtn">API Key</span>
@@ -152,7 +145,7 @@
     <main class="workspace">
       <!-- Left/Center Canvas Area -->
       <section class="canvas-pane" aria-label="Page Canvas Workspace">
-        <div class="canvas-toolbar">
+        <div class="canvas-toolbar" id="canvasToolbar" hidden>
           <div class="canvas-toolbar-left">
             <button id="btnAddBox" class="btn btn-sm btn-secondary" type="button" data-i18n-title="addBoxTooltip">
               <span>+</span> <span data-i18n="addBoxBtn">Add Box</span>
@@ -239,18 +232,21 @@
               <h2 data-i18n="emptyTitle">Load a Manga or Comic Page</h2>
               <p data-i18n="emptyDesc">Drop a PNG/JPG/WEBP page here, paste from clipboard (Ctrl+V), upload a file, or try the instant demo page with zero setup.</p>
               <div class="empty-actions">
-                <button id="btnEmptyUpload" class="btn btn-secondary" type="button" data-i18n="uploadBtn">Upload Image</button>
-                <button id="btnEmptyCamera" class="btn btn-secondary btn-icon-only" type="button" aria-label="Capture page with camera" data-i18n-aria-label="cameraCaptureAria" data-i18n-title="cameraCaptureTooltip">
+                <button id="btnEmptyUpload" class="btn btn-primary" type="button" data-i18n="uploadBtn">Upload Image</button>
+                <button id="btnEmptyCamera" class="btn btn-secondary" type="button" data-i18n-aria-label="cameraCaptureAria" data-i18n-title="cameraCaptureTooltip">
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                  <span data-i18n="takePhotoBtn">Take Photo</span>
                 </button>
-                <button id="btnEmptyDemo" class="btn btn-primary" type="button" data-i18n="demoBtn">Try Demo Page</button>
               </div>
+              <button id="btnEmptyDemo" class="btn-link empty-demo-link" type="button" data-i18n="demoBtn">Try a sample page</button>
+              <button id="emptyApiHint" class="btn-link empty-api-hint" type="button" data-i18n="emptyApiHint" hidden>To translate, add your free Google Gemini key first</button>
               <div class="empty-shortcuts">
                 <span class="kbd-hint"><kbd>Ctrl+V</kbd> <span data-i18n="hintPaste">Paste</span></span>
                 <span class="kbd-hint"><kbd>Space+Drag</kbd> <span data-i18n="hintPan">Pan</span></span>
                 <span class="kbd-hint"><kbd>Wheel</kbd> <span data-i18n="hintZoom">Zoom</span></span>
                 <span class="kbd-hint"><kbd>Ctrl+Z</kbd> <span data-i18n="hintUndo">Undo</span></span>
               </div>
+              <div class="empty-shortcuts-mobile" data-i18n="hintMobile">Pinch: zoom · Drag: pan · Double-tap: edit</div>
             </div>
           </div>
 
@@ -283,7 +279,7 @@
             <span id="bubbleCountBadge" class="count-pill">0</span>
           </button>
           <button type="button" class="tab-btn" id="tabBtnContext" role="tab" aria-selected="false" aria-controls="tabContext">
-            <span data-i18n="tabContext">Series Context</span>
+            <span data-i18n="tabContext">Context</span>
           </button>
         </div>
 
@@ -337,44 +333,71 @@
         <!-- Tab 2: Series Context & Continuity -->
         <div id="tabContext" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnContext" hidden>
           <div class="context-scroll">
-            <div class="context-actions-bar">
-              <input type="file" id="contextImportInput" accept="application/json,.json" hidden>
-              <button id="btnImportContext" class="btn btn-xs btn-secondary" type="button" data-i18n="importContextBtn">Import .JSON</button>
-              <button id="btnExportContext" class="btn btn-xs btn-secondary" type="button" data-i18n="exportContextBtn">Export .JSON</button>
-            </div>
-
-            <div class="form-section">
-              <label class="form-label" for="ctxSeriesTitle" data-i18n="seriesTitleLabel">Series Title</label>
-              <input id="ctxSeriesTitle" class="form-input" type="text" data-i18n-placeholder="seriesTitlePlaceholder" placeholder="e.g. Cyberpunk Ronin">
-            </div>
-
-            <div class="form-section">
-              <label class="form-label" for="ctxToneNotes" data-i18n="toneNotesLabel">Genre / Era / Tone Notes</label>
-              <textarea id="ctxToneNotes" class="form-textarea" rows="3" data-i18n-placeholder="toneNotesPlaceholder" placeholder="e.g. Gritty sci-fi noir, formal samurai speech for elders, casual slang for teens."></textarea>
-            </div>
-
-            <div class="form-section">
-              <div class="panel-header-row">
-                <label class="form-label" data-i18n="glossaryLabel">Character Glossary (Name &amp; Speech Style / Pronouns / Honorifics)</label>
-                <button id="btnAddCharacter" class="btn btn-xs btn-secondary" type="button" data-i18n="addCharBtn">+ Add</button>
+            <div id="contextDisabledCard" class="context-disabled-card">
+              <p class="context-disabled-text" data-i18n="ctxDisabledText">Disabled: each page is translated on its own</p>
+              <div class="context-disabled-actions">
+                <button id="btnOpenContextLookup" class="btn btn-sm btn-primary" type="button" data-i18n="ctxAddBtn">Add Context</button>
+                <button id="btnContextFillManually" class="btn-link" type="button" data-i18n="ctxFillManuallyBtn">Fill manually</button>
               </div>
-              <div id="glossaryList" class="glossary-list"></div>
             </div>
 
-            <div class="form-section">
-              <label class="form-label" for="ctxRecurringTerms" data-i18n="recurringTermsLabel">Recurring Terms &amp; Catchphrases</label>
-              <textarea id="ctxRecurringTerms" class="form-textarea" rows="3" data-i18n-placeholder="recurringTermsPlaceholder" placeholder="e.g. 先輩 (Senpai) = keep Senpai; 霊力 = Spirit Energy"></textarea>
+            <div id="contextLookupForm" class="context-lookup-form" hidden>
+              <div class="form-section">
+                <label class="form-label" for="lookupSeriesTitle" data-i18n="ctxLookupTitleLabel">Manga / Comic Title</label>
+                <input id="lookupSeriesTitle" class="form-input" type="text" data-i18n-placeholder="seriesTitlePlaceholder" placeholder="e.g. Cyberpunk Ronin">
+              </div>
+              <div class="form-section">
+                <label class="form-label" for="lookupSeriesAuthor" data-i18n="ctxLookupAuthorLabel">Author (optional)</label>
+                <input id="lookupSeriesAuthor" class="form-input" type="text" data-i18n-placeholder="ctxLookupAuthorPlaceholder" placeholder="e.g. Eiichiro Oda">
+              </div>
+              <div class="context-lookup-actions">
+                <button id="btnLookupCancel" class="btn btn-sm btn-secondary" type="button" data-i18n="cancelBtn">Cancel</button>
+                <button id="btnLookupSearch" class="btn btn-sm btn-primary" type="button" data-i18n="ctxSearchFillBtn">Search &amp; fill</button>
+              </div>
             </div>
 
-            <div class="form-section memory-box">
-              <div class="panel-header-row">
-                <label class="form-label" for="ctxPrevSummary" data-i18n="prevSummaryLabel">Previous Page Dialogue Summary (Auto-Memory)</label>
-                <div class="inline-btn-group">
-                  <button id="btnToggleEditSummary" class="btn btn-xs btn-ghost" type="button" data-i18n="editMemoryBtn">Edit</button>
-                  <button id="btnClearMemory" class="btn btn-xs btn-danger-ghost" type="button" data-i18n="clearMemoryBtn">Clear Memory</button>
+            <div id="contextFieldsWrap" hidden>
+              <div class="context-actions-bar">
+                <input type="file" id="contextImportInput" accept="application/json,.json" hidden>
+                <button id="btnImportContext" class="btn btn-xs btn-secondary" type="button" data-i18n="importContextBtn">Import .JSON</button>
+                <button id="btnExportContext" class="btn btn-xs btn-secondary" type="button" data-i18n="exportContextBtn">Export .JSON</button>
+                <button id="btnDisableContext" class="btn btn-xs btn-ghost" type="button" data-i18n="ctxDisableBtn">Disable</button>
+                <button id="btnClearContext" class="btn btn-xs btn-danger-ghost" type="button" data-i18n="ctxClearBtn">Clear</button>
+              </div>
+
+              <div class="form-section">
+                <label class="form-label" for="ctxSeriesTitle" data-i18n="seriesTitleLabel">Series Title</label>
+                <input id="ctxSeriesTitle" class="form-input" type="text" data-i18n-placeholder="seriesTitlePlaceholder" placeholder="e.g. Cyberpunk Ronin">
+              </div>
+
+              <div class="form-section">
+                <label class="form-label" for="ctxToneNotes" data-i18n="toneNotesLabel">Genre / Era / Tone Notes</label>
+                <textarea id="ctxToneNotes" class="form-textarea" rows="3" data-i18n-placeholder="toneNotesPlaceholder" placeholder="e.g. Gritty sci-fi noir, formal samurai speech for elders, casual slang for teens."></textarea>
+              </div>
+
+              <div class="form-section">
+                <div class="panel-header-row">
+                  <label class="form-label" data-i18n="glossaryLabel">Character Glossary (Name &amp; Speech Style / Pronouns / Honorifics)</label>
+                  <button id="btnAddCharacter" class="btn btn-xs btn-secondary" type="button" data-i18n="addCharBtn">+ Add</button>
                 </div>
+                <div id="glossaryList" class="glossary-list"></div>
               </div>
-              <textarea id="ctxPrevSummary" class="form-textarea mono-textarea" rows="4" readonly data-i18n-placeholder="prevSummaryPlaceholder" placeholder="Automatically populated after AI page translation and carried into the next page for narrative continuity."></textarea>
+
+              <div class="form-section">
+                <label class="form-label" for="ctxRecurringTerms" data-i18n="recurringTermsLabel">Recurring Terms &amp; Catchphrases</label>
+                <textarea id="ctxRecurringTerms" class="form-textarea" rows="3" data-i18n-placeholder="recurringTermsPlaceholder" placeholder="e.g. 先輩 (Senpai) = keep Senpai; 霊力 = Spirit Energy"></textarea>
+              </div>
+
+              <div class="form-section memory-box">
+                <div class="panel-header-row">
+                  <label class="form-label" for="ctxPrevSummary" data-i18n="prevSummaryLabel">Previous Page Dialogue Summary (Auto-Memory)</label>
+                  <div class="inline-btn-group">
+                    <button id="btnToggleEditSummary" class="btn btn-xs btn-ghost" type="button" data-i18n="editMemoryBtn">Edit</button>
+                    <button id="btnClearMemory" class="btn btn-xs btn-danger-ghost" type="button" data-i18n="clearMemoryBtn">Clear Memory</button>
+                  </div>
+                </div>
+                <textarea id="ctxPrevSummary" class="form-textarea mono-textarea" rows="4" readonly data-i18n-placeholder="prevSummaryPlaceholder" placeholder="Automatically populated after AI page translation and carried into the next page for narrative continuity."></textarea>
+              </div>
             </div>
           </div>
         </div>
@@ -410,12 +433,12 @@
           <label class="form-label" for="selectModel" data-i18n="modelSelectLabel">Gemini Model</label>
           <div class="input-with-action">
             <select id="selectModel" class="form-input">
-              <option value="gemini-3.5-flash-lite" data-i18n="modelLite" selected>gemini-3.5-flash-lite (Default — ultra-fast, highest free-tier quota)</option>
-              <option value="gemini-4-hydrogen" data-i18n="modelHydrogen">gemini-4-hydrogen (Fast, accurate Gemini 4)</option>
-              <option value="gemini-4-neon" data-i18n="modelNeon">gemini-4-neon (Higher reasoning for dense pages)</option>
-              <option value="gemini-helium" data-i18n="modelHelium">Gemini Helium</option>
+              <option value="gemini-3.5-flash-lite" data-i18n="modelLite" selected>Gemini 3.5 Flash-Lite (Default)</option>
+              <option value="gemini-4-hydrogen" data-i18n="modelHydrogen">Gemini 4 Hydrogen (Fast)</option>
+              <option value="gemini-helium" data-i18n="modelHelium">Gemini Helium (New · smarter)</option>
+              <option value="gemini-4-neon" data-i18n="modelNeon">Gemini 4 Neon (Dense pages)</option>
               <optgroup id="fetchedModelsGroup" label="Available on Your API Key" hidden></optgroup>
-              <option value="custom" data-i18n="modelCustom">Custom Model ID...</option>
+              <option value="custom" data-i18n="modelCustom">Custom model ID...</option>
             </select>
             <button id="btnRefreshModels" class="btn btn-sm btn-secondary" type="button" data-i18n-title="refreshModelsTooltip">
               <span aria-hidden="true">&#x21bb;</span>

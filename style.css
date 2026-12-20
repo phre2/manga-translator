@@ -156,6 +156,14 @@ body {
   gap: 6px;
 }
 
+.theme-toggle-btn {
+  margin-left: auto;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
 .brand-name {
   font-weight: 700;
   font-size: 14px;
@@ -875,7 +883,78 @@ body {
   display: flex;
   justify-content: center;
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 10px;
+}
+
+.btn-link {
+  background: none;
+  border: none;
+  padding: 2px 4px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.btn-link:hover {
+  color: var(--text-primary);
+}
+
+.empty-demo-link {
+  display: inline-block;
+  margin-bottom: 10px;
+}
+
+.empty-api-hint {
+  display: block;
+  margin: 0 auto 12px;
+  color: var(--accent, #2563eb);
+  font-weight: 500;
+}
+
+.empty-shortcuts-mobile {
+  display: none;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.context-disabled-card {
+  padding: 14px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-surface);
+  text-align: center;
+}
+
+.context-disabled-text {
+  margin: 0 0 10px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.context-disabled-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.context-lookup-form {
+  padding: 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-surface);
+}
+
+.context-lookup-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
 }
 
 .empty-shortcuts {
@@ -1540,16 +1619,21 @@ kbd {
     text-overflow: ellipsis;
   }
 
-  /* Row 2: Upload Image | Try Demo Page | AI Translate */
+  /* Row 2: Upload | AI Translate */
   .topbar-actions {
     width: 100%;
     display: grid;
-    grid-template-columns: 1fr 1fr 1.1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 6px;
+  }
+
+  .topbar-actions[hidden] {
+    display: none;
   }
 
   .topbar-actions .btn {
     width: 100%;
+    min-width: 0;
     padding: 0 6px;
     justify-content: center;
   }
@@ -1724,8 +1808,11 @@ kbd {
   }
 
   .empty-shortcuts {
-    padding-top: 10px;
-    gap: 6px 8px;
+    display: none;
+  }
+
+  .empty-shortcuts-mobile {
+    display: block;
   }
 
   .style-grid-compact {
