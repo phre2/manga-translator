@@ -207,6 +207,10 @@
       scanFilterBw: 'Manga B&W',
       scanStrengthLabel: 'Strength',
       scanResetBtn: 'Reset',
+      scanAutoBtn: 'Auto',
+      scanAutoAria: 'Auto-detect page edges',
+      scanAutoTooltip: 'Auto-detect page edges',
+      toastScanAutoNotFound: 'Page edges not detected. Adjust corners manually.',
       scanRotateLeftAria: 'Rotate left 90°',
       scanRotateRightAria: 'Rotate right 90°',
       scanUseAsIsBtn: 'Use As-Is',
@@ -409,6 +413,10 @@
       scanFilterBw: 'Manga B/N',
       scanStrengthLabel: 'Intensità',
       scanResetBtn: 'Ripristina',
+      scanAutoBtn: 'Auto',
+      scanAutoAria: 'Rileva automaticamente i bordi della pagina',
+      scanAutoTooltip: 'Rileva automaticamente i bordi della pagina',
+      toastScanAutoNotFound: 'Bordi pagina non rilevati. Regola gli angoli manualmente.',
       scanRotateLeftAria: 'Ruota a sinistra 90°',
       scanRotateRightAria: 'Ruota a destra 90°',
       scanUseAsIsBtn: 'Usa così',
@@ -664,6 +672,7 @@
     scanStrength: document.getElementById('scanStrength'),
     scanStrengthVal: document.getElementById('scanStrengthVal'),
     btnScanReset: document.getElementById('btnScanReset'),
+    btnScanAuto: document.getElementById('btnScanAuto'),
     btnScanRotateLeft: document.getElementById('btnScanRotateLeft'),
     btnScanRotateRight: document.getElementById('btnScanRotateRight'),
     btnScanUseAsIs: document.getElementById('btnScanUseAsIs'),
@@ -4921,6 +4930,8 @@ Return ONLY valid JSON matching this exact structure:
     filter: 'original',
     strength: 65,
     dragCorner: -1,
+    dragOffsetX: 0,
+    dragOffsetY: 0,
     activePointerId: null,
     rafId: 0,
     busy: false,
@@ -4954,14 +4965,147 @@ Return ONLY valid JSON matching this exact structure:
     const w = Math.max(1, scanState.previewWidth);
     const h = Math.max(1, scanState.previewHeight);
     dom.scanQuadSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const svgRect = dom.scanQuadSvg.getBoundingClientRect();
+    const pxScale = svgRect.width > 0 ? w / svgRect.width : 1;
+    const dotR = (9 * pxScale).toFixed(2);
+    const dotStroke = (2.5 * pxScale).toFixed(2);
+    const hitR = (28 * pxScale).toFixed(2);
+    const polyStroke = (2 * pxScale).toFixed(2);
     const pts = scanState.corners.map((c) => `${(c.x * w).toFixed(1)},${(c.y * h).toFixed(1)}`).join(' ');
     dom.scanQuadPoly.setAttribute('points', pts);
+    dom.scanQuadPoly.setAttribute('stroke-width', polyStroke);
     dom.scanQuadSvg.querySelectorAll('.scan-handle').forEach((g) => {
       const idx = Number(g.dataset.corner);
       const c = scanState.corners[idx];
       if (!c) return;
       g.setAttribute('transform', `translate(${(c.x * w).toFixed(1)}, ${(c.y * h).toFixed(1)})`);
+      const hit = g.querySelector('.scan-handle-hit');
+      const dot = g.querySelector('.scan-handle-dot');
+      if (hit) hit.setAttribute('r', hitR);
+      if (dot) {
+        dot.setAttribute('r', dotR);
+        dot.setAttribute('stroke-width', dotStroke);
+      }
     });
+  }
+
+  function detectScanPageCorners() {
+    const src = scanState.basePreviewData;
+    const sw = scanState.previewWidth;
+    const sh = scanState.previewHeight;
+    if (!src || sw < 16 || sh < 16) return null;
+    const scale = Math.min(1, 220 / Math.max(sw, sh));
+    const tw = Math.max(16, Math.round(sw * scale));
+    const th = Math.max(16, Math.round(sh * scale));
+    const n = tw * th;
+    let lum = new Float32Array(n);
+    let sat = new Float32Array(n);
+    let mask = new Uint8Array(n);
+    let visited = new Uint8Array(n);
+    let stack = new Int32Array(n);
+    try {
+      const d = src.data;
+      const mx = Math.max(2, Math.round(tw * 0.04));
+      const my = Math.max(2, Math.round(th * 0.04));
+      let bgSum = 0, bgSatSum = 0, bgCnt = 0;
+      for (let y = 0; y < th; y++) {
+        const sy = Math.min(sh - 1, Math.floor((y + 0.5) * sh / th));
+        for (let x = 0; x < tw; x++) {
+          const sx = Math.min(sw - 1, Math.floor((x + 0.5) * sw / tw));
+          const p = (sy * sw + sx) * 4;
+          const r = d[p], g = d[p + 1], b = d[p + 2];
+          const l = 0.299 * r + 0.587 * g + 0.114 * b;
+          const s = Math.max(r, g, b) - Math.min(r, g, b);
+          const idx = y * tw + x;
+          lum[idx] = l;
+          sat[idx] = s;
+          if (x < mx || x >= tw - mx || y < my || y >= th - my) {
+            bgSum += l;
+            bgSatSum += s;
+            bgCnt++;
+          }
+        }
+      }
+      const bgLum = bgCnt ? bgSum / bgCnt : 0;
+      const bgSat = bgCnt ? bgSatSum / bgCnt : 0;
+      let fg = 0;
+      for (let i = 0; i < n; i++) {
+        if (lum[i] > bgLum + 22 && sat[i] < bgSat + 35) { mask[i] = 1; fg++; }
+      }
+      if (fg / n < 0.12 || fg / n > 0.96) {
+        const hist = new Uint32Array(256);
+        for (let i = 0; i < n; i++) hist[Math.min(255, Math.max(0, lum[i] | 0))]++;
+        let total = 0, sumB = 0, wB = 0, maxVar = -1, thr = 128;
+        for (let i = 0; i < 256; i++) total += i * hist[i];
+        for (let i = 0; i < 256; i++) {
+          wB += hist[i];
+          if (!wB) continue;
+          const wF = n - wB;
+          if (!wF) break;
+          sumB += i * hist[i];
+          const mB = sumB / wB, mF = (total - sumB) / wF;
+          const v = wB * wF * (mB - mF) * (mB - mF);
+          if (v > maxVar) { maxVar = v; thr = i; }
+        }
+        const pickBright = bgLum <= thr;
+        for (let i = 0; i < n; i++) mask[i] = pickBright ? (lum[i] > thr ? 1 : 0) : (lum[i] < thr ? 1 : 0);
+      }
+      let bestId = -1, bestArea = 0;
+      const comp = new Int32Array(n);
+      let compId = 0;
+      for (let i = 0; i < n; i++) {
+        if (!mask[i] || visited[i]) continue;
+        compId++;
+        let sp = 0, area = 0;
+        stack[sp++] = i;
+        visited[i] = 1;
+        while (sp > 0) {
+          const cur = stack[--sp];
+          comp[cur] = compId;
+          area++;
+          const cx = cur % tw, cy = (cur - cx) / tw;
+          if (cx > 0 && mask[cur - 1] && !visited[cur - 1]) { visited[cur - 1] = 1; stack[sp++] = cur - 1; }
+          if (cx + 1 < tw && mask[cur + 1] && !visited[cur + 1]) { visited[cur + 1] = 1; stack[sp++] = cur + 1; }
+          if (cy > 0 && mask[cur - tw] && !visited[cur - tw]) { visited[cur - tw] = 1; stack[sp++] = cur - tw; }
+          if (cy + 1 < th && mask[cur + tw] && !visited[cur + tw]) { visited[cur + tw] = 1; stack[sp++] = cur + tw; }
+        }
+        if (area > bestArea) { bestArea = area; bestId = compId; }
+      }
+      const ratio = bestArea / n;
+      if (bestId < 0 || ratio < 0.15 || ratio > 0.96) return null;
+      let tlS = Infinity, trS = -Infinity, brS = -Infinity, blS = Infinity;
+      let tl = null, tr = null, br = null, bl = null;
+      for (let y = 0; y < th; y++) {
+        for (let x = 0; x < tw; x++) {
+          const i = y * tw + x;
+          if (comp[i] !== bestId) continue;
+          const isEdge = x === 0 || y === 0 || x === tw - 1 || y === th - 1
+            || comp[i - 1] !== bestId || comp[i + 1] !== bestId
+            || comp[i - tw] !== bestId || comp[i + tw] !== bestId;
+          if (!isEdge) continue;
+          const sum = x + y, diff = x - y;
+          if (sum < tlS) { tlS = sum; tl = { x: x / (tw - 1), y: y / (th - 1) }; }
+          if (diff > trS) { trS = diff; tr = { x: x / (tw - 1), y: y / (th - 1) }; }
+          if (sum > brS) { brS = sum; br = { x: x / (tw - 1), y: y / (th - 1) }; }
+          if (diff < blS) { blS = diff; bl = { x: x / (tw - 1), y: y / (th - 1) }; }
+        }
+      }
+      if (!tl || !tr || !br || !bl) return null;
+      const quad = [tl, tr, br, bl];
+      let area2 = 0;
+      for (let k = 0; k < 4; k++) {
+        const a = quad[k], b = quad[(k + 1) % 4];
+        if (Math.hypot(b.x - a.x, b.y - a.y) < 0.12) return null;
+        area2 += a.x * b.y - b.x * a.y;
+      }
+      return (area2 * 0.5) > 0.12 ? quad : null;
+    } finally {
+      lum = null;
+      sat = null;
+      mask = null;
+      visited = null;
+      stack = null;
+    }
   }
 
   /**
@@ -5544,6 +5688,17 @@ Return ONLY valid JSON matching this exact structure:
         updateScanQuadOverlay();
       });
     }
+    if (dom.btnScanAuto) {
+      dom.btnScanAuto.addEventListener('click', () => {
+        const found = detectScanPageCorners();
+        if (!found) {
+          showToast(t('toastScanAutoNotFound'), 'warning');
+          return;
+        }
+        scanState.corners = found;
+        updateScanQuadOverlay();
+      });
+    }
     if (dom.btnScanRotateLeft) dom.btnScanRotateLeft.addEventListener('click', () => rotateScanModal(-1));
     if (dom.btnScanRotateRight) dom.btnScanRotateRight.addEventListener('click', () => rotateScanModal(1));
     if (dom.btnScanUseAsIs) dom.btnScanUseAsIs.addEventListener('click', () => applyScanResult(true));
@@ -5572,10 +5727,27 @@ Return ONLY valid JSON matching this exact structure:
 
     if (dom.scanQuadSvg) {
       dom.scanQuadSvg.addEventListener('pointerdown', (e) => {
+        const rect = dom.scanQuadSvg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
         const handle = e.target.closest('.scan-handle');
-        if (!handle) return;
+        let cornerIdx = handle ? Number(handle.dataset.corner) : -1;
+        if (cornerIdx < 0) {
+          let bestDist = 44;
+          for (let i = 0; i < scanState.corners.length; i++) {
+            const c = scanState.corners[i];
+            const dist = Math.hypot(rect.left + c.x * rect.width - e.clientX, rect.top + c.y * rect.height - e.clientY);
+            if (dist <= bestDist) {
+              bestDist = dist;
+              cornerIdx = i;
+            }
+          }
+        }
+        if (cornerIdx < 0 || !scanState.corners[cornerIdx]) return;
         e.preventDefault();
-        scanState.dragCorner = Number(handle.dataset.corner);
+        const c = scanState.corners[cornerIdx];
+        scanState.dragCorner = cornerIdx;
+        scanState.dragOffsetX = (rect.left + c.x * rect.width - e.clientX) / rect.width;
+        scanState.dragOffsetY = (rect.top + c.y * rect.height - e.clientY) / rect.height;
         scanState.activePointerId = e.pointerId;
         try { dom.scanQuadSvg.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       });
@@ -5585,8 +5757,8 @@ Return ONLY valid JSON matching this exact structure:
         e.preventDefault();
         const rect = dom.scanQuadSvg.getBoundingClientRect();
         if (rect.width <= 0 || rect.height <= 0) return;
-        const nx = clamp((e.clientX - rect.left) / rect.width, 0, 1);
-        const ny = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+        const nx = clamp((e.clientX - rect.left) / rect.width + scanState.dragOffsetX, 0, 1);
+        const ny = clamp((e.clientY - rect.top) / rect.height + scanState.dragOffsetY, 0, 1);
         scanState.corners[scanState.dragCorner] = { x: nx, y: ny };
         updateScanQuadOverlay();
       });
@@ -5597,6 +5769,10 @@ Return ONLY valid JSON matching this exact structure:
       dom.scanQuadSvg.addEventListener('pointercancel', releaseScanDrag);
       dom.scanQuadSvg.addEventListener('lostpointercapture', releaseScanDrag);
     }
+
+    window.addEventListener('resize', () => {
+      if (scanState.open) updateScanQuadOverlay();
+    });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && scanState.dragCorner >= 0) releaseScanDrag();
