@@ -3,23 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Scanlate Studio — Context-Aware Manga &amp; Comic Page Translator</title>
-  <meta name="description" content="100% client-side, privacy-first manga and comic page translator, bubble cleaner, and interactive canvas typesetter for language study and independent creators. Powered by BYOK Google Gemini API.">
-  <link rel="icon" type="image/png" href="icon.png">
-  <link rel="apple-touch-icon" href="icon.png">
 
-  <!-- Open Graph / Social Sharing Preview -->
+  <!-- Open Graph / Universal Social Sharing Preview -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Scanlate Studio">
   <meta property="og:url" content="https://phre2.github.io/manga-translator/">
   <meta property="og:title" content="Scanlate Studio — Context-Aware Manga &amp; Comic Page Translator">
   <meta property="og:description" content="100% client-side manga &amp; comic page translator, smart bubble cleaner, and interactive canvas typesetter powered by BYOK Google Gemini API.">
-  <meta property="og:image" content="https://phre2.github.io/manga-translator/header.jpg">
+  <meta property="og:image" content="https://phre2.github.io/manga-translator/header.jpg?v=2">
+  <meta property="og:image:secure_url" content="https://phre2.github.io/manga-translator/header.jpg?v=2">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Scanlate Studio — Manga &amp; Comic Translator">
 
   <!-- X / Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Scanlate Studio — Context-Aware Manga &amp; Comic Page Translator">
   <meta name="twitter:description" content="100% client-side manga &amp; comic page translator, smart bubble cleaner, and interactive canvas typesetter powered by BYOK Google Gemini API.">
-  <meta name="twitter:image" content="https://phre2.github.io/manga-translator/header.jpg">
+  <meta name="twitter:image" content="https://phre2.github.io/manga-translator/header.jpg?v=2">
+  <meta name="twitter:image:alt" content="Scanlate Studio — Manga &amp; Comic Translator">
+
+  <title>Scanlate Studio — Context-Aware Manga &amp; Comic Page Translator</title>
+  <meta name="description" content="100% client-side, privacy-first manga and comic page translator, bubble cleaner, and interactive canvas typesetter for language study and independent creators. Powered by BYOK Google Gemini API.">
+  <link rel="canonical" href="https://phre2.github.io/manga-translator/">
+  <link rel="icon" type="image/png" href="icon.png?v=2">
+  <link rel="apple-touch-icon" type="image/png" href="icon.png?v=2">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,25 +40,33 @@
     <!-- Top Bar -->
     <header class="topbar" role="banner">
       <div class="topbar-group topbar-brand">
-        <div class="brand-mark" aria-hidden="true">
-          <img src="icon.png" alt="" class="brand-icon-img" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
-          <svg hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
-            <path d="M3 10h18"></path>
-            <path d="M12 10v11"></path>
-            <path d="M7 6.5h2"></path>
-          </svg>
-        </div>
-        <div class="brand-text">
-          <div class="brand-title-row">
-            <span class="brand-name">Scanlate</span>
-            <span class="brand-badge">STUDIO</span>
-            <button id="btnTheme" class="btn btn-icon-only theme-toggle-btn" type="button" data-i18n-title="themeTooltip" data-i18n-aria-label="themeTooltip" aria-label="Toggle theme" title="Toggle theme">
-              <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
-              <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            </button>
+        <div class="brand-identity">
+          <div class="brand-mark" aria-hidden="true">
+            <img src="icon.png" alt="" class="brand-icon-img" onerror="this.hidden=true;this.nextElementSibling.hidden=false;">
+            <svg hidden width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <path d="M3 10h18"></path>
+              <path d="M12 10v11"></path>
+              <path d="M7 6.5h2"></path>
+            </svg>
           </div>
-          <span class="brand-subtitle" data-i18n="brandSubtitle">Translate manga and comics easily</span>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <span class="brand-name">Scanlate</span>
+              <span class="brand-badge">STUDIO</span>
+            </div>
+            <span class="brand-subtitle" data-i18n="brandSubtitle">Translate manga and comics easily</span>
+          </div>
+        </div>
+        <div class="header-utils">
+          <div class="segmented-control" id="uiLangToggle" role="group" aria-label="Interface Language" data-i18n-aria-label="uiLangAria">
+            <button type="button" class="seg-btn active" data-uilang="en">EN</button>
+            <button type="button" class="seg-btn" data-uilang="it">IT</button>
+          </div>
+          <button id="btnTheme" class="btn btn-secondary btn-icon-only theme-toggle-btn" type="button" data-i18n-title="themeTooltip" data-i18n-aria-label="themeTooltip" aria-label="Toggle theme" title="Toggle theme">
+            <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+            <svg id="themeIconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </button>
         </div>
       </div>
 
@@ -106,11 +123,6 @@
       <div class="topbar-spacer"></div>
 
       <div class="topbar-group topbar-system">
-        <div class="segmented-control" id="uiLangToggle" role="group" aria-label="Interface Language" data-i18n-aria-label="uiLangAria">
-          <button type="button" class="seg-btn active" data-uilang="en">EN</button>
-          <button type="button" class="seg-btn" data-uilang="it">IT</button>
-        </div>
-
         <button id="btnApiSettings" class="btn btn-secondary" type="button" data-i18n-title="apiSettingsTooltip">
           <span id="apiStatusDot" class="status-dot offline" aria-hidden="true"></span>
           <span data-i18n="apiSettingsBtn">API Key</span>
@@ -230,7 +242,8 @@
                 </svg>
               </div>
               <h2 data-i18n="emptyTitle">Load a Manga or Comic Page</h2>
-              <p data-i18n="emptyDesc">Drop a PNG/JPG/WEBP page here, paste from clipboard (Ctrl+V), upload a file, or try the instant demo page with zero setup.</p>
+              <p class="empty-desc-desktop" data-i18n="emptyDesc">Drop a PNG/JPG/WEBP page here, paste from clipboard (Ctrl+V), or upload a file to start translating.</p>
+              <p class="empty-desc-mobile" data-i18n="emptyDescMobile">Upload a page or snap a photo to start translating.</p>
               <div class="empty-actions">
                 <button id="btnEmptyUpload" class="btn btn-primary" type="button" data-i18n="uploadBtn">Upload Image</button>
                 <button id="btnEmptyCamera" class="btn btn-secondary" type="button" data-i18n-aria-label="cameraCaptureAria" data-i18n-title="cameraCaptureTooltip">
@@ -325,7 +338,7 @@
 
           <div id="cardsList" class="cards-list">
             <div id="cardsEmpty" class="cards-empty">
-              <p data-i18n="cardsEmptyText">No text boxes yet. Click "AI Translate", "Try Demo Page", or "+ Add Box" to start editing manually.</p>
+              <p data-i18n="cardsEmptyText">No text boxes yet. Load a page and tap "AI Translate" or "+ Add Box" to start editing.</p>
             </div>
           </div>
         </div>
