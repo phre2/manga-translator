@@ -52,7 +52,7 @@
       <div class="topbar-divider" aria-hidden="true"></div>
 
       <div class="topbar-group topbar-actions">
-        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
+        <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
         <button id="btnUpload" class="btn btn-secondary" type="button" data-i18n-title="uploadTooltip">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span data-i18n="uploadBtn">Upload Image</span>
@@ -135,6 +135,13 @@
             <button type="button" class="dropdown-item" data-format="jpg" role="menuitem">
               <span data-i18n="exportJpg">Export JPG (92% Quality)</span>
             </button>
+            <div id="exportZipDivider" class="dropdown-divider" role="separator" hidden></div>
+            <button type="button" id="btnExportZipPng" class="dropdown-item" data-format="zip-png" role="menuitem" hidden>
+              <span data-i18n="exportAllZipPng">Export All as ZIP (PNG)</span>
+            </button>
+            <button type="button" id="btnExportZipJpg" class="dropdown-item" data-format="zip-jpg" role="menuitem" hidden>
+              <span data-i18n="exportAllZipJpg">Export All as ZIP (JPG 92%)</span>
+            </button>
           </div>
         </div>
       </div>
@@ -175,6 +182,41 @@
           </div>
         </div>
 
+        <!-- Compact Multi-Page Strip Bar -->
+        <div id="pageStripBar" class="page-strip-bar" hidden>
+          <div class="page-strip-left">
+            <button id="btnPrevPage" class="btn btn-xs btn-ghost page-nav-btn" type="button" aria-label="Previous page" data-i18n-aria-label="prevPageAria" data-i18n-title="prevPageAria">&lsaquo;</button>
+            <button id="btnPagePill" class="page-pill" type="button" aria-expanded="false" aria-controls="pageThumbDrawer" aria-label="Show or hide page thumbnails" data-i18n-aria-label="togglePagesAria" data-i18n-title="togglePagesAria">
+              <span id="activePageDot" class="page-status-dot pending" aria-hidden="true"></span>
+              <span id="pageCounterText" class="page-counter-text">1 / 1</span>
+              <span id="pagePillChevron" class="page-pill-chevron" aria-hidden="true">&#9662;</span>
+            </button>
+            <button id="btnNextPage" class="btn btn-xs btn-ghost page-nav-btn" type="button" aria-label="Next page" data-i18n-aria-label="nextPageAria" data-i18n-title="nextPageAria">&rsaquo;</button>
+          </div>
+
+          <div class="page-strip-center">
+            <button id="btnBatchTranslate" class="btn btn-xs btn-primary" type="button" data-i18n="batchTranslateBtn" data-i18n-title="batchTranslateTooltip" hidden>Batch AI</button>
+            <button id="btnBatchStopInline" class="btn btn-xs btn-danger-ghost" type="button" data-i18n="batchStopBtn" aria-label="Stop batch translation" data-i18n-aria-label="batchStopAria" hidden>Stop</button>
+          </div>
+
+          <div class="page-strip-right">
+            <button id="btnAddPages" class="btn btn-xs btn-secondary" type="button" aria-label="Add pages" data-i18n-aria-label="addPagesAria" data-i18n-title="addPagesAria">+</button>
+            <button id="btnRemovePage" class="btn btn-xs btn-danger-ghost" type="button" aria-label="Remove current page" data-i18n-aria-label="removePageAria" data-i18n-title="removePageAria">&times;</button>
+          </div>
+        </div>
+
+        <!-- Collapsible Thumbnail Drawer -->
+        <div id="pageThumbDrawer" class="page-thumb-drawer" hidden>
+          <div class="page-thumb-toolbar">
+            <div class="page-thumb-order-btns">
+              <button id="btnMovePageLeft" class="btn btn-xs btn-ghost" type="button" aria-label="Move page earlier" data-i18n-aria-label="movePageLeftAria" data-i18n-title="movePageLeftAria">&larr;</button>
+              <button id="btnMovePageRight" class="btn btn-xs btn-ghost" type="button" aria-label="Move page later" data-i18n-aria-label="movePageRightAria" data-i18n-title="movePageRightAria">&rarr;</button>
+            </div>
+            <button id="btnBatchRetry" class="btn btn-xs btn-secondary" type="button" hidden>Retry Failed (0)</button>
+          </div>
+          <div id="pageThumbList" class="page-thumb-list" role="list"></div>
+        </div>
+
         <div id="canvasViewport" class="canvas-viewport" tabindex="0">
           <!-- Empty state -->
           <div id="emptyState" class="empty-state">
@@ -211,8 +253,12 @@
           <div id="aiLoadingOverlay" class="loading-overlay" hidden>
             <div class="loading-card">
               <div class="spinner" aria-hidden="true"></div>
-              <div class="loading-title" data-i18n="aiLoadingTitle">Analyzing page with Gemini...</div>
+              <div class="loading-title" id="aiLoadingTitle" data-i18n="aiLoadingTitle">Analyzing page with Gemini...</div>
               <div class="loading-sub" id="aiLoadingSub" data-i18n="aiLoadingSub">Detecting bubbles, reading order, and context-aware translations</div>
+              <div id="batchProgressTrack" class="batch-progress-track" hidden>
+                <div id="batchProgressBar" class="batch-progress-bar"></div>
+              </div>
+              <button id="btnBatchCancel" class="btn btn-sm btn-secondary batch-cancel-btn" type="button" data-i18n="batchStopBtn" aria-label="Stop batch translation" data-i18n-aria-label="batchStopAria" hidden>Stop</button>
             </div>
           </div>
         </div>
