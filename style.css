@@ -1123,8 +1123,12 @@ kbd {
 }
 
 .modal-dialog {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   max-width: 500px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
   background: var(--bg-elevated);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-lg);
@@ -1152,11 +1156,12 @@ kbd {
 }
 
 .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 16px 18px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  max-height: 75vh;
   overflow-y: auto;
 }
 

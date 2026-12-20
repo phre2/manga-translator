@@ -102,7 +102,17 @@
       modelLite: 'gemini-3.5-flash-lite (Default — ultra-fast, highest free-tier quota)',
       modelHydrogen: 'gemini-4-hydrogen (Fast, accurate Gemini 4)',
       modelNeon: 'gemini-4-neon (Higher reasoning for dense pages)',
+      modelHelium: 'Gemini Helium',
       modelCustom: 'Custom Model ID...',
+      readingDirAria: 'Reading Direction',
+      sourceLangAria: 'Source Language',
+      targetLangAria: 'Target Language',
+      uiLangAria: 'Interface Language',
+      uppercaseToggleTooltip: 'Toggle Uppercase (AA / Aa)',
+      closeModalAria: 'Close',
+      moveUpAria: 'Move box up',
+      moveDownAria: 'Move box down',
+      deleteCharAria: 'Remove character',
       fetchedGroupLabel: 'Available on Your API Key',
       refreshModelsBtn: 'Refresh',
       refreshModelsTooltip: 'Fetch available Gemini models for your API key',
@@ -152,7 +162,11 @@
       errRateLimit: 'Quota exhausted (HTTP 429). Open API Settings and select "gemini-3.5-flash-lite" for the highest free-tier quota.',
       errModelNotFound: 'Model "{model}" not found (HTTP 404). Check Model ID in API Settings.',
       errBadJson: 'Gemini returned malformed JSON. Partial/raw recovery failed — please retry.',
-      errNetwork: 'Network error contacting Google Gemini API. Check your connection.'
+      errNetwork: 'Network error contacting Google Gemini API. Check your connection.',
+      errTimeout: 'Request timed out after {sec}s. Please retry.',
+      errFinishReason: 'Gemini stopped early ({reason}). Please retry or adjust the page.',
+      errInvalidImageType: 'PNG, JPG, or WEBP only.',
+      errReadImageData: 'Could not read image data.'
     },
     it: {
       brandSubtitle: 'Traduttore Contestuale di Tavole Manga e Fumetti',
@@ -246,7 +260,17 @@
       modelLite: 'gemini-3.5-flash-lite (Predefinito — ultra-veloce, quota gratuita massima)',
       modelHydrogen: 'gemini-4-hydrogen (Gemini 4 veloce e preciso)',
       modelNeon: 'gemini-4-neon (Ragionamento avanzato per pagine dense)',
+      modelHelium: 'Gemini Helium',
       modelCustom: 'ID Modello Personalizzato...',
+      readingDirAria: 'Ordine di lettura',
+      sourceLangAria: 'Lingua di origine',
+      targetLangAria: 'Lingua di destinazione',
+      uiLangAria: 'Lingua interfaccia',
+      uppercaseToggleTooltip: 'Alterna maiuscolo (AA / Aa)',
+      closeModalAria: 'Chiudi',
+      moveUpAria: 'Sposta box in alto',
+      moveDownAria: 'Sposta box in basso',
+      deleteCharAria: 'Rimuovi personaggio',
       fetchedGroupLabel: 'Disponibili sulla tua Chiave API',
       refreshModelsBtn: 'Aggiorna',
       refreshModelsTooltip: 'Recupera i modelli Gemini disponibili per la tua chiave API',
@@ -294,7 +318,11 @@
       errRateLimit: 'Quota API esaurita (HTTP 429). Apri Impostazioni API e seleziona "gemini-3.5-flash-lite" per avere la quota gratuita più alta.',
       errModelNotFound: 'Modello "{model}" non trovato (HTTP 404). Verifica l’ID modello nelle impostazioni.',
       errBadJson: 'Gemini ha restituito un JSON non valido. Riprova.',
-      errNetwork: 'Errore di rete nella connessione alle API Google Gemini.'
+      errNetwork: 'Errore di rete nella connessione alle API Google Gemini.',
+      errTimeout: 'Richiesta scaduta dopo {sec}s. Riprova.',
+      errFinishReason: 'Gemini si è interrotto ({reason}). Riprova o controlla la pagina.',
+      errInvalidImageType: 'Solo file PNG, JPG o WEBP.',
+      errReadImageData: 'Impossibile leggere i dati dell’immagine.'
     }
   };
 
@@ -315,6 +343,37 @@
   };
 
   const DEFAULT_MODEL_ID = 'gemini-3.5-flash-lite';
+  const CURATED_MODELS = new Set([
+    'gemini-3.5-flash-lite',
+    'gemini-4-hydrogen',
+    'gemini-4-neon',
+    'gemini-helium'
+  ]);
+
+  function safeStorageGet(key, fallback = '') {
+    try {
+      const val = localStorage.getItem(key);
+      return val === null ? fallback : val;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function safeStorageSet(key, value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // Ignore quota or restricted-storage errors
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      // Ignore restricted-storage errors
+    }
+  }
 
   const DEFAULT_CONTEXT = {
     seriesTitle: '',
@@ -328,15 +387,15 @@
   // 3. Application State
   // ------------------------------------------------------------------------
   const state = {
-    uiLang: localStorage.getItem(STORAGE_KEYS.UI_LANG) || 'en',
-    theme: localStorage.getItem(STORAGE_KEYS.THEME) || 'light',
-    readingDir: localStorage.getItem(STORAGE_KEYS.READING_DIR) || 'rtl',
-    sourceLang: localStorage.getItem(STORAGE_KEYS.SOURCE_LANG) || 'Auto',
-    targetLang: localStorage.getItem(STORAGE_KEYS.TARGET_LANG) || 'Italian',
+    uiLang: safeStorageGet(STORAGE_KEYS.UI_LANG, 'en'),
+    theme: safeStorageGet(STORAGE_KEYS.THEME, 'light'),
+    readingDir: safeStorageGet(STORAGE_KEYS.READING_DIR, 'rtl'),
+    sourceLang: safeStorageGet(STORAGE_KEYS.SOURCE_LANG, 'Auto'),
+    targetLang: safeStorageGet(STORAGE_KEYS.TARGET_LANG, 'Italian'),
 
-    apiKey: localStorage.getItem(STORAGE_KEYS.API_KEY) || '',
-    model: localStorage.getItem(STORAGE_KEYS.MODEL) || DEFAULT_MODEL_ID,
-    customModel: localStorage.getItem(STORAGE_KEYS.CUSTOM_MODEL) || '',
+    apiKey: safeStorageGet(STORAGE_KEYS.API_KEY, ''),
+    model: safeStorageGet(STORAGE_KEYS.MODEL, DEFAULT_MODEL_ID),
+    customModel: safeStorageGet(STORAGE_KEYS.CUSTOM_MODEL, ''),
     fetchedModels: loadFetchedModels(),
 
     context: loadSavedContext(),
@@ -506,6 +565,10 @@
       const key = el.getAttribute('data-i18n-placeholder');
       if (key) el.placeholder = t(key);
     });
+    document.querySelectorAll('[data-i18n-aria-label]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-aria-label');
+      if (key) el.setAttribute('aria-label', t(key));
+    });
     updateThemeUI();
     updatePageMeta();
     renderFetchedModelsGroup();
@@ -553,7 +616,7 @@
 
   function loadSavedContext() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEYS.CONTEXT);
+      const raw = safeStorageGet(STORAGE_KEYS.CONTEXT, '');
       if (!raw) return deepClone(DEFAULT_CONTEXT);
       const parsed = JSON.parse(raw);
       return {
@@ -572,15 +635,15 @@
 
   function persistContext() {
     try {
-      localStorage.setItem(STORAGE_KEYS.CONTEXT, JSON.stringify(state.context));
+      safeStorageSet(STORAGE_KEYS.CONTEXT, JSON.stringify(state.context));
     } catch {
-      // Ignore quota errors
+      // Ignore serialization errors
     }
   }
 
   function loadFetchedModels() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEYS.FETCHED_MODELS);
+      const raw = safeStorageGet(STORAGE_KEYS.FETCHED_MODELS, '');
       const parsed = raw ? JSON.parse(raw) : [];
       return Array.isArray(parsed) ? parsed.filter((m) => typeof m === 'string') : [];
     } catch {
@@ -593,8 +656,7 @@
     if (!group) return;
     group.label = t('fetchedGroupLabel');
     group.innerHTML = '';
-    const presets = new Set(['gemini-3.5-flash-lite', 'gemini-4-hydrogen', 'gemini-4-neon']);
-    const extras = state.fetchedModels.filter((m) => !presets.has(m));
+    const extras = state.fetchedModels.filter((m) => !CURATED_MODELS.has(m));
     if (!extras.length) {
       group.hidden = true;
       return;
@@ -628,13 +690,13 @@
 
   function toggleTheme() {
     state.theme = state.theme === 'light' ? 'amoled' : 'light';
-    localStorage.setItem(STORAGE_KEYS.THEME, state.theme);
+    safeStorageSet(STORAGE_KEYS.THEME, state.theme);
     updateThemeUI();
   }
 
   function setUiLang(lang) {
     state.uiLang = lang === 'it' ? 'it' : 'en';
-    localStorage.setItem(STORAGE_KEYS.UI_LANG, state.uiLang);
+    safeStorageSet(STORAGE_KEYS.UI_LANG, state.uiLang);
     dom.uiLangToggle.querySelectorAll('.seg-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.uilang === state.uiLang);
     });
@@ -643,7 +705,7 @@
 
   function setReadingDir(dir) {
     state.readingDir = dir === 'ltr' ? 'ltr' : 'rtl';
-    localStorage.setItem(STORAGE_KEYS.READING_DIR, state.readingDir);
+    safeStorageSet(STORAGE_KEYS.READING_DIR, state.readingDir);
     dom.readingDirToggle.querySelectorAll('.seg-btn').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.dir === state.readingDir);
     });
@@ -754,7 +816,7 @@
     if (!file) return;
     const validTypes = ['image/png', 'image/jpeg', 'image/webp'];
     if (!validTypes.includes(file.type)) {
-      showToast('PNG, JPG, or WEBP only.', 'error');
+      showToast(t('errInvalidImageType'), 'error');
       return;
     }
     const reader = new FileReader();
@@ -2102,6 +2164,21 @@
 
   dom.canvasViewport.addEventListener('pointerup', finishPointerOp);
   dom.canvasViewport.addEventListener('pointercancel', finishPointerOp);
+  dom.canvasViewport.addEventListener('lostpointercapture', finishPointerOp);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) return;
+    activePointers.clear();
+    if (pointerOp) {
+      if (pointerOp.mode === 'pan') {
+        dom.canvasViewport.classList.remove('panning-active');
+      } else if (pointerOp.changed && pointerOp.snapshot) {
+        state.history.push(pointerOp.snapshot);
+        if (state.history.length > 40) state.history.shift();
+        updateToolbarButtons();
+      }
+      pointerOp = null;
+    }
+  });
 
   dom.canvasViewport.addEventListener('wheel', (e) => {
     if (!state.image) return;
@@ -2238,6 +2315,8 @@
       btnUp.type = 'button';
       btnUp.className = 'btn btn-xs btn-ghost';
       btnUp.textContent = '↑';
+      btnUp.title = t('moveUpAria');
+      btnUp.setAttribute('aria-label', t('moveUpAria'));
       btnUp.disabled = index === 0;
       btnUp.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2252,6 +2331,8 @@
       btnDown.type = 'button';
       btnDown.className = 'btn btn-xs btn-ghost';
       btnDown.textContent = '↓';
+      btnDown.title = t('moveDownAria');
+      btnDown.setAttribute('aria-label', t('moveDownAria'));
       btnDown.disabled = index === state.boxes.length - 1;
       btnDown.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -2267,6 +2348,7 @@
       btnDel.className = 'btn btn-xs btn-danger-ghost';
       btnDel.textContent = '×';
       btnDel.title = t('deleteBtn');
+      btnDel.setAttribute('aria-label', t('deleteBtn'));
       btnDel.addEventListener('click', (e) => {
         e.stopPropagation();
         deleteBoxById(item.id);
@@ -2277,10 +2359,13 @@
 
       // Original Text
       const origWrap = document.createElement('div');
-      const origLbl = document.createElement('span');
+      const origId = `orig_${item.id}`;
+      const origLbl = document.createElement('label');
       origLbl.className = 'card-field-label';
+      origLbl.htmlFor = origId;
       origLbl.textContent = t('originalLabel');
       const origInput = document.createElement('input');
+      origInput.id = origId;
       origInput.type = 'text';
       origInput.className = 'card-input';
       origInput.value = item.originalText || '';
@@ -2298,10 +2383,13 @@
 
       // Translated Text
       const transWrap = document.createElement('div');
-      const transLbl = document.createElement('span');
+      const transId = `trans_${item.id}`;
+      const transLbl = document.createElement('label');
       transLbl.className = 'card-field-label';
+      transLbl.htmlFor = transId;
       transLbl.textContent = t('translationLabel');
       const transArea = document.createElement('textarea');
+      transArea.id = transId;
       transArea.rows = 2;
       transArea.className = 'card-textarea';
       transArea.value = item.translatedText || '';
@@ -2561,6 +2649,8 @@
       delBtn.type = 'button';
       delBtn.className = 'btn btn-xs btn-danger-ghost';
       delBtn.textContent = '×';
+      delBtn.title = t('deleteCharAria');
+      delBtn.setAttribute('aria-label', t('deleteCharAria'));
       delBtn.addEventListener('click', () => {
         state.context.glossary.splice(idx, 1);
         persistContext();
@@ -3057,16 +3147,28 @@ Return ONLY valid JSON matching this exact structure:
   }
 
   async function callGeminiApi(payload, modelId) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(state.apiKey.trim())}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent`;
+    const timeoutMs = 90000;
+    const controller = typeof AbortController === 'function' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
     let res;
     try {
       res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': state.apiKey.trim()
+        },
+        body: JSON.stringify(payload),
+        signal: controller ? controller.signal : undefined
       });
-    } catch {
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        throw new Error(t('errTimeout', { sec: Math.round(timeoutMs / 1000) }));
+      }
       throw new Error(t('errNetwork'));
+    } finally {
+      if (timeoutId !== null) clearTimeout(timeoutId);
     }
 
     if (!res.ok) {
@@ -3109,10 +3211,15 @@ Return ONLY valid JSON matching this exact structure:
     dom.modelFetchStatus.textContent = t('toastTestingApi');
 
     try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(tempKey)}`);
+      const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models', {
+        headers: { 'x-goog-api-key': tempKey }
+      });
       if (!res.ok) {
         if (res.status === 400 || res.status === 401 || res.status === 403) {
           throw new Error(t('errInvalidKey', { code: res.status }));
+        }
+        if (res.status === 429) {
+          throw new Error(t('errRateLimit'));
         }
         throw new Error(`HTTP ${res.status}`);
       }
@@ -3132,7 +3239,7 @@ Return ONLY valid JSON matching this exact structure:
         .sort();
 
       state.fetchedModels = filtered;
-      localStorage.setItem(STORAGE_KEYS.FETCHED_MODELS, JSON.stringify(filtered));
+      safeStorageSet(STORAGE_KEYS.FETCHED_MODELS, JSON.stringify(filtered));
       renderFetchedModelsGroup();
 
       const hasCurrent = Array.from(dom.selectModel.options).some((opt) => opt.value === state.model);
@@ -3199,7 +3306,7 @@ Return ONLY valid JSON matching this exact structure:
     const modelId = getActiveModel();
     const base64Data = state.imageDataUrl.split(',')[1];
     if (!base64Data) {
-      showToast('Could not read image data.', 'error');
+      showToast(t('errReadImageData'), 'error');
       return;
     }
 
@@ -3207,6 +3314,47 @@ Return ONLY valid JSON matching this exact structure:
     dom.btnTranslateAI.disabled = true;
 
     try {
+      const isHelium = modelId.toLowerCase() === 'gemini-helium';
+      const generationConfig = {
+        responseMimeType: 'application/json',
+        responseSchema: {
+          type: 'OBJECT',
+          properties: {
+            items: {
+              type: 'ARRAY',
+              items: {
+                type: 'OBJECT',
+                properties: {
+                  box_2d: {
+                    type: 'ARRAY',
+                    items: { type: 'INTEGER' }
+                  },
+                  bubble_box: {
+                    type: 'ARRAY',
+                    items: { type: 'INTEGER' }
+                  },
+                  type: {
+                    type: 'STRING',
+                    enum: ['dialogue', 'thought', 'narration', 'sfx']
+                  },
+                  original_text: { type: 'STRING' },
+                  translated_text: { type: 'STRING' }
+                },
+                required: ['box_2d', 'bubble_box', 'type', 'original_text', 'translated_text']
+              }
+            },
+            page_summary: { type: 'STRING' }
+          },
+          required: ['items', 'page_summary']
+        }
+      };
+
+      if (isHelium) {
+        generationConfig.maxOutputTokens = 16384;
+      } else {
+        generationConfig.temperature = 0.2;
+      }
+
       const payload = {
         contents: [
           {
@@ -3221,47 +3369,18 @@ Return ONLY valid JSON matching this exact structure:
             ]
           }
         ],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              items: {
-                type: 'ARRAY',
-                items: {
-                  type: 'OBJECT',
-                  properties: {
-                    box_2d: {
-                      type: 'ARRAY',
-                      items: { type: 'INTEGER' }
-                    },
-                    bubble_box: {
-                      type: 'ARRAY',
-                      items: { type: 'INTEGER' }
-                    },
-                    type: {
-                      type: 'STRING',
-                      enum: ['dialogue', 'thought', 'narration', 'sfx']
-                    },
-                    original_text: { type: 'STRING' },
-                    translated_text: { type: 'STRING' }
-                  },
-                  required: ['box_2d', 'bubble_box', 'type', 'original_text', 'translated_text']
-                }
-              },
-              page_summary: { type: 'STRING' }
-            },
-            required: ['items', 'page_summary']
-          }
-        }
+        generationConfig
       };
 
       const data = await callGeminiApi(payload, modelId);
+      const finishReason = data?.candidates?.[0]?.finishReason;
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const parsed = parseGeminiJson(rawText);
 
       if (!parsed || !Array.isArray(parsed.items)) {
+        if (finishReason && finishReason !== 'STOP') {
+          throw new Error(t('errFinishReason', { reason: finishReason }));
+        }
         throw new Error(t('errBadJson'));
       }
 
@@ -3429,16 +3548,22 @@ Return ONLY valid JSON matching this exact structure:
     const baseName = (!state.imageName || state.isDemo)
       ? 'scanlate-studio-page'
       : state.imageName.replace(/\.[^.]+$/, '');
-    const dataUrl = isJpg ? dom.pageCanvas.toDataURL(mime, 0.92) : dom.pageCanvas.toDataURL(mime);
-
-    const a = document.createElement('a');
-    a.href = dataUrl;
-    a.download = `${baseName}.${ext}`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-
-    showToast(t('toastExported', { fmt: ext.toUpperCase() }), 'success');
+    const quality = isJpg ? 0.92 : undefined;
+    dom.pageCanvas.toBlob((blob) => {
+      if (!blob) {
+        showToast(t('errReadImageData'), 'error');
+        return;
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${baseName}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(t('toastExported', { fmt: ext.toUpperCase() }), 'success');
+    }, mime, quality);
   }
 
   // ------------------------------------------------------------------------
@@ -3470,6 +3595,9 @@ Return ONLY valid JSON matching this exact structure:
 
   function closeApiModal() {
     dom.apiModal.hidden = true;
+    if (dom.btnApiSettings && typeof dom.btnApiSettings.focus === 'function') {
+      dom.btnApiSettings.focus();
+    }
   }
 
   // ------------------------------------------------------------------------
@@ -3534,15 +3662,15 @@ Return ONLY valid JSON matching this exact structure:
         dom.targetLang.value = prevSrc;
         state.sourceLang = prevTgt;
         state.targetLang = prevSrc;
-        localStorage.setItem(STORAGE_KEYS.SOURCE_LANG, state.sourceLang);
-        localStorage.setItem(STORAGE_KEYS.TARGET_LANG, state.targetLang);
+        safeStorageSet(STORAGE_KEYS.SOURCE_LANG, state.sourceLang);
+        safeStorageSet(STORAGE_KEYS.TARGET_LANG, state.targetLang);
         updateSwapLangButtonState();
       });
     }
 
     dom.sourceLang.addEventListener('change', () => {
       state.sourceLang = dom.sourceLang.value;
-      localStorage.setItem(STORAGE_KEYS.SOURCE_LANG, state.sourceLang);
+      safeStorageSet(STORAGE_KEYS.SOURCE_LANG, state.sourceLang);
       updateSwapLangButtonState();
     });
 
@@ -3552,7 +3680,7 @@ Return ONLY valid JSON matching this exact structure:
 
     dom.targetLang.addEventListener('change', () => {
       state.targetLang = dom.targetLang.value;
-      localStorage.setItem(STORAGE_KEYS.TARGET_LANG, state.targetLang);
+      safeStorageSet(STORAGE_KEYS.TARGET_LANG, state.targetLang);
     });
 
     dom.uiLangToggle.addEventListener('click', (e) => {
@@ -3774,9 +3902,9 @@ Return ONLY valid JSON matching this exact structure:
       state.model = dom.selectModel.value;
       state.customModel = dom.inputCustomModel.value.trim();
 
-      localStorage.setItem(STORAGE_KEYS.API_KEY, state.apiKey);
-      localStorage.setItem(STORAGE_KEYS.MODEL, state.model);
-      localStorage.setItem(STORAGE_KEYS.CUSTOM_MODEL, state.customModel);
+      safeStorageSet(STORAGE_KEYS.API_KEY, state.apiKey);
+      safeStorageSet(STORAGE_KEYS.MODEL, state.model);
+      safeStorageSet(STORAGE_KEYS.CUSTOM_MODEL, state.customModel);
 
       updateApiStatusDot();
       closeApiModal();
@@ -3786,7 +3914,7 @@ Return ONLY valid JSON matching this exact structure:
     dom.btnClearApiKey.addEventListener('click', () => {
       state.apiKey = '';
       dom.inputApiKey.value = '';
-      localStorage.removeItem(STORAGE_KEYS.API_KEY);
+      safeStorageRemove(STORAGE_KEYS.API_KEY);
       updateApiStatusDot();
       dom.apiTestStatus.textContent = '';
       showToast(t('toastApiRemoved'), 'info');
@@ -3802,6 +3930,24 @@ Return ONLY valid JSON matching this exact structure:
 
       if (e.key === 'Escape' && !dom.apiModal.hidden) {
         closeApiModal();
+        return;
+      }
+
+      if (e.key === 'Tab' && !dom.apiModal.hidden) {
+        const focusables = Array.from(
+          dom.apiModal.querySelectorAll('a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
         return;
       }
 

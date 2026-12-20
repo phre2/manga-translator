@@ -8,7 +8,7 @@ A lightweight, zero-backend, client-side web application for **manga & comic pag
 
 - **Zero Build & Zero Backend:** Open `index.html` locally or host on GitHub Pages — no Node.js, npm, or server required.
 - **Three Operating Modes:**
-  1. **Context-Aware AI Translation (BYOK):** Bring your own free [Google AI Studio Gemini API key](https://aistudio.google.com/apikey) (stored strictly in `localStorage`). Sends the page image, reading direction (`RTL Manga` / `LTR Comic`), Series Context & Character Glossary, and Previous Page Summary in a single structured `generateContent` request (`gemini-4-hydrogen` default, `gemini-3.5-flash-lite`, `gemini-4-neon`, dynamic model list refresh, or custom model ID).
+  1. **Context-Aware AI Translation (BYOK):** Bring your own free [Google AI Studio Gemini API key](https://aistudio.google.com/apikey) (stored strictly in `localStorage`). Sends the page image, reading direction (`RTL Manga` / `LTR Comic`), Series Context & Character Glossary, and Previous Page Summary in a single structured `generateContent` request (`gemini-3.5-flash-lite` default, `gemini-4-hydrogen`, `gemini-4-neon`, `gemini-helium`, dynamic model list refresh, or custom model ID).
   2. **Instant Demo Mode:** Click **Try Demo Page** in the top bar to procedurally generate a 3-panel black-and-white manga page with pre-analyzed bounding boxes and translations in English/Italian.
   3. **100% Offline Manual Editor:** Upload (`PNG`, `JPG`, `WEBP`), drag & drop, or paste (`Ctrl+V`) any page, then manually add, move, resize, clean bubbles, typeset text, and export without an API key.
 - **WYSIWYG Bubble Cleaning & Auto-Fit Typesetting:** Bounded flood-fill bubble interior detection (preserving spiky/curved ink borders while erasing enclosed source text), smart word-boundary wrapping, and per-bubble auto-fit font sizing (`Comic Neue`, `Bangers`, `Noto Sans`, font size, line height, color, outline stroke).
@@ -37,5 +37,5 @@ A lightweight, zero-backend, client-side web application for **manga & comic pag
 * **Source Code:** Licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0). You may inspect, fork, modify, and share this code for personal, educational, or noncommercial purposes, provided you keep the required attribution notice intact. Commercial use is strictly prohibited.
 * **Data & Original Assets:** Licensed under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
-**Required Notice:** `Copyright 2026 Al Zullino (@phre) — https://github.com/phre2/manga-translator`
+**Required Notice:** `Copyright 2026 @phre — https://github.com/phre2/manga-translator`
 
