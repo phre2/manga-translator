@@ -53,6 +53,7 @@
 
       <div class="topbar-group topbar-actions">
         <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" multiple hidden>
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden>
         <button id="btnUpload" class="btn btn-secondary" type="button" data-i18n-title="uploadTooltip">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span data-i18n="uploadBtn">Upload Image</span>
@@ -200,6 +201,9 @@
           </div>
 
           <div class="page-strip-right">
+            <button id="btnCameraAdd" class="btn btn-xs btn-secondary btn-icon-only" type="button" aria-label="Capture page with camera" data-i18n-aria-label="cameraCaptureAria" data-i18n-title="cameraCaptureTooltip">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            </button>
             <button id="btnAddPages" class="btn btn-xs btn-secondary" type="button" aria-label="Add pages" data-i18n-aria-label="addPagesAria" data-i18n-title="addPagesAria">+</button>
             <button id="btnRemovePage" class="btn btn-xs btn-danger-ghost" type="button" aria-label="Remove current page" data-i18n-aria-label="removePageAria" data-i18n-title="removePageAria">&times;</button>
           </div>
@@ -211,6 +215,10 @@
             <div class="page-thumb-order-btns">
               <button id="btnMovePageLeft" class="btn btn-xs btn-ghost" type="button" aria-label="Move page earlier" data-i18n-aria-label="movePageLeftAria" data-i18n-title="movePageLeftAria">&larr;</button>
               <button id="btnMovePageRight" class="btn btn-xs btn-ghost" type="button" aria-label="Move page later" data-i18n-aria-label="movePageRightAria" data-i18n-title="movePageRightAria">&rarr;</button>
+              <button id="btnScanActivePage" class="btn btn-xs btn-secondary" type="button" aria-label="Scan or crop active page" data-i18n-aria-label="scanCropAria" data-i18n-title="scanCropTooltip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>
+                <span data-i18n="scanCropBtn">Scan / Crop</span>
+              </button>
             </div>
             <button id="btnBatchRetry" class="btn btn-xs btn-secondary" type="button" hidden>Retry Failed (0)</button>
           </div>
@@ -232,6 +240,9 @@
               <p data-i18n="emptyDesc">Drop a PNG/JPG/WEBP page here, paste from clipboard (Ctrl+V), upload a file, or try the instant demo page with zero setup.</p>
               <div class="empty-actions">
                 <button id="btnEmptyUpload" class="btn btn-secondary" type="button" data-i18n="uploadBtn">Upload Image</button>
+                <button id="btnEmptyCamera" class="btn btn-secondary btn-icon-only" type="button" aria-label="Capture page with camera" data-i18n-aria-label="cameraCaptureAria" data-i18n-title="cameraCaptureTooltip">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                </button>
                 <button id="btnEmptyDemo" class="btn btn-primary" type="button" data-i18n="demoBtn">Try Demo Page</button>
               </div>
               <div class="empty-shortcuts">
@@ -448,6 +459,64 @@
         <div class="modal-footer-right">
           <button id="btnCancelModal" class="btn btn-secondary" type="button" data-i18n="cancelBtn">Cancel</button>
           <button id="btnSaveApi" class="btn btn-primary" type="button" data-i18n="saveBtn">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Camera Scan / Perspective Crop Modal -->
+  <div id="scanModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle" hidden>
+    <div class="modal-dialog scan-modal-dialog">
+      <div class="modal-header">
+        <h2 id="scanModalTitle" data-i18n="scanModalTitle">Scan &amp; Perspective Crop</h2>
+        <button id="btnCloseScanModal" class="btn btn-sm btn-ghost modal-close" type="button" aria-label="Close" data-i18n-aria-label="closeModalAria">&times;</button>
+      </div>
+
+      <div class="modal-body scan-modal-body">
+        <div id="scanStageWrap" class="scan-stage-wrap">
+          <div id="scanCanvasHolder" class="scan-canvas-holder">
+            <canvas id="scanPreviewCanvas"></canvas>
+            <svg id="scanQuadSvg" class="scan-quad-svg" aria-hidden="true">
+              <polygon id="scanQuadPoly" class="scan-quad-poly"></polygon>
+              <g class="scan-handle" data-corner="0" role="slider" aria-label="Top left corner">
+                <circle class="scan-handle-hit" r="24"></circle>
+                <circle class="scan-handle-dot" r="9"></circle>
+              </g>
+              <g class="scan-handle" data-corner="1" role="slider" aria-label="Top right corner">
+                <circle class="scan-handle-hit" r="24"></circle>
+                <circle class="scan-handle-dot" r="9"></circle>
+              </g>
+              <g class="scan-handle" data-corner="2" role="slider" aria-label="Bottom right corner">
+                <circle class="scan-handle-hit" r="24"></circle>
+                <circle class="scan-handle-dot" r="9"></circle>
+              </g>
+              <g class="scan-handle" data-corner="3" role="slider" aria-label="Bottom left corner">
+                <circle class="scan-handle-hit" r="24"></circle>
+                <circle class="scan-handle-dot" r="9"></circle>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="scan-controls">
+          <div class="segmented-control scan-filter-toggle" id="scanFilterToggle" role="group" aria-label="Scanner filter" data-i18n-aria-label="scanFilterAria">
+            <button type="button" class="seg-btn active" data-filter="original" data-i18n="scanFilterOriginal">Original</button>
+            <button type="button" class="seg-btn" data-filter="color" data-i18n="scanFilterColor">Color Clean</button>
+            <button type="button" class="seg-btn" data-filter="bw" data-i18n="scanFilterBw">Manga B&amp;W</button>
+          </div>
+          <label class="scan-strength-row" for="scanStrength">
+            <span data-i18n="scanStrengthLabel">Strength</span>
+            <input id="scanStrength" type="range" min="0" max="100" value="65">
+            <span id="scanStrengthVal" class="mono-meta">65%</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="modal-footer scan-modal-footer">
+        <button id="btnScanReset" class="btn btn-secondary" type="button" data-i18n="scanResetBtn">Reset</button>
+        <div class="modal-footer-right">
+          <button id="btnScanUseAsIs" class="btn btn-secondary" type="button" data-i18n="scanUseAsIsBtn">Use As-Is</button>
+          <button id="btnScanApply" class="btn btn-primary" type="button" data-i18n="scanApplyBtn">Apply</button>
         </div>
       </div>
     </div>

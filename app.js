@@ -194,7 +194,23 @@
       exportAllZipPng: 'Export All as ZIP (PNG)',
       exportAllZipJpg: 'Export All as ZIP (JPG 92%)',
       zipProgressMsg: 'Building ZIP archive ({cur}/{total})...',
-      toastZipExported: 'Exported {n} pages as ZIP ({fmt}).'
+      toastZipExported: 'Exported {n} pages as ZIP ({fmt}).',
+      cameraCaptureAria: 'Capture page with camera',
+      cameraCaptureTooltip: 'Take a photo with camera and crop/clean it',
+      scanCropBtn: 'Scan / Crop',
+      scanCropAria: 'Scan or crop active page',
+      scanCropTooltip: 'Perspective crop and clean the active page',
+      scanModalTitle: 'Scan & Perspective Crop',
+      scanFilterAria: 'Scanner filter preset',
+      scanFilterOriginal: 'Original',
+      scanFilterColor: 'Color Clean',
+      scanFilterBw: 'Manga B&W',
+      scanStrengthLabel: 'Strength',
+      scanResetBtn: 'Reset',
+      scanUseAsIsBtn: 'Use As-Is',
+      scanApplyBtn: 'Apply',
+      confirmRescanReplace: 'Replacing this page image will clear its existing text boxes and history. Continue?',
+      toastPageRescanned: 'Page updated from scan.'
     },
     it: {
       brandSubtitle: 'Traduttore Contestuale di Tavole Manga e Fumetti',
@@ -378,7 +394,23 @@
       exportAllZipPng: 'Esporta tutte in ZIP (PNG)',
       exportAllZipJpg: 'Esporta tutte in ZIP (JPG 92%)',
       zipProgressMsg: 'Creazione archivio ZIP ({cur}/{total})...',
-      toastZipExported: 'Esportate {n} pagine in ZIP ({fmt}).'
+      toastZipExported: 'Esportate {n} pagine in ZIP ({fmt}).',
+      cameraCaptureAria: 'Scatta pagina con fotocamera',
+      cameraCaptureTooltip: 'Scatta una foto e ritaglia/pulisci la pagina',
+      scanCropBtn: 'Scansione / Ritaglio',
+      scanCropAria: 'Scansiona o ritaglia la pagina attiva',
+      scanCropTooltip: 'Raddrizza prospettiva e pulisci la pagina attiva',
+      scanModalTitle: 'Scansione e Ritaglio Prospettico',
+      scanFilterAria: 'Preset filtro scanner',
+      scanFilterOriginal: 'Originale',
+      scanFilterColor: 'Colore Pulito',
+      scanFilterBw: 'Manga B/N',
+      scanStrengthLabel: 'Intensità',
+      scanResetBtn: 'Ripristina',
+      scanUseAsIsBtn: 'Usa così',
+      scanApplyBtn: 'Applica',
+      confirmRescanReplace: 'Sostituire questa immagine cancellerà i box di testo e la cronologia esistenti. Continuare?',
+      toastPageRescanned: 'Pagina aggiornata dalla scansione.'
     }
   };
 
@@ -504,8 +536,10 @@
   // ------------------------------------------------------------------------
   const dom = {
     fileInput: document.getElementById('fileInput'),
+    cameraInput: document.getElementById('cameraInput'),
     btnUpload: document.getElementById('btnUpload'),
     btnEmptyUpload: document.getElementById('btnEmptyUpload'),
+    btnEmptyCamera: document.getElementById('btnEmptyCamera'),
     btnDemo: document.getElementById('btnDemo'),
     btnEmptyDemo: document.getElementById('btnEmptyDemo'),
     btnTranslateAI: document.getElementById('btnTranslateAI'),
@@ -539,11 +573,13 @@
     btnNextPage: document.getElementById('btnNextPage'),
     btnBatchTranslate: document.getElementById('btnBatchTranslate'),
     btnBatchStopInline: document.getElementById('btnBatchStopInline'),
+    btnCameraAdd: document.getElementById('btnCameraAdd'),
     btnAddPages: document.getElementById('btnAddPages'),
     btnRemovePage: document.getElementById('btnRemovePage'),
     pageThumbDrawer: document.getElementById('pageThumbDrawer'),
     btnMovePageLeft: document.getElementById('btnMovePageLeft'),
     btnMovePageRight: document.getElementById('btnMovePageRight'),
+    btnScanActivePage: document.getElementById('btnScanActivePage'),
     btnBatchRetry: document.getElementById('btnBatchRetry'),
     pageThumbList: document.getElementById('pageThumbList'),
 
@@ -613,6 +649,19 @@
     inputCustomModel: document.getElementById('inputCustomModel'),
     btnTestApi: document.getElementById('btnTestApi'),
     apiTestStatus: document.getElementById('apiTestStatus'),
+
+    scanModal: document.getElementById('scanModal'),
+    btnCloseScanModal: document.getElementById('btnCloseScanModal'),
+    scanStageWrap: document.getElementById('scanStageWrap'),
+    scanPreviewCanvas: document.getElementById('scanPreviewCanvas'),
+    scanQuadSvg: document.getElementById('scanQuadSvg'),
+    scanQuadPoly: document.getElementById('scanQuadPoly'),
+    scanFilterToggle: document.getElementById('scanFilterToggle'),
+    scanStrength: document.getElementById('scanStrength'),
+    scanStrengthVal: document.getElementById('scanStrengthVal'),
+    btnScanReset: document.getElementById('btnScanReset'),
+    btnScanUseAsIs: document.getElementById('btnScanUseAsIs'),
+    btnScanApply: document.getElementById('btnScanApply'),
 
     toastContainer: document.getElementById('toastContainer')
   };
@@ -863,6 +912,8 @@
 
     if (dom.btnRemovePage) dom.btnRemovePage.disabled = busy || state.pages.length === 0;
     if (dom.btnAddPages) dom.btnAddPages.disabled = busy;
+    if (dom.btnCameraAdd) dom.btnCameraAdd.disabled = busy;
+    if (dom.btnScanActivePage) dom.btnScanActivePage.disabled = busy || state.pages.length === 0;
     if (dom.btnMovePageLeft) dom.btnMovePageLeft.disabled = busy || state.activePageIndex <= 0;
     if (dom.btnMovePageRight) dom.btnMovePageRight.disabled = busy || state.activePageIndex < 0 || state.activePageIndex >= state.pages.length - 1;
   }
@@ -1420,6 +1471,7 @@
     dom.btnNextPage.disabled = state.activePageIndex >= total - 1;
     dom.btnRemovePage.disabled = busy;
     dom.btnAddPages.disabled = busy;
+    if (dom.btnCameraAdd) dom.btnCameraAdd.disabled = busy;
 
     const pendingCount = state.pages.filter((p) => p.status === 'pending').length;
     const errorCount = state.pages.filter((p) => p.status === 'error').length;
@@ -4839,6 +4891,657 @@ Return ONLY valid JSON matching this exact structure:
   }
 
   // ------------------------------------------------------------------------
+  // 17b. Camera Capture, Perspective Crop & Lightweight Scanner Filters
+  // ------------------------------------------------------------------------
+  const SCAN_PREVIEW_MAX_EDGE = 1280;
+  const scanState = {
+    open: false,
+    mode: 'new', // 'new' | 'replace'
+    decoded: null,
+    fileName: 'scan.jpg',
+    mimeType: 'image/jpeg',
+    srcWidth: 0,
+    srcHeight: 0,
+    previewWidth: 0,
+    previewHeight: 0,
+    basePreviewData: null,
+    corners: [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 1, y: 1 },
+      { x: 0, y: 1 }
+    ],
+    filter: 'original',
+    strength: 65,
+    dragCorner: -1,
+    activePointerId: null,
+    rafId: 0,
+    busy: false,
+    lastFocusEl: null
+  };
+
+  function defaultScanCorners() {
+    return [
+      { x: 0, y: 0 },
+      { x: 1, y: 0 },
+      { x: 1, y: 1 },
+      { x: 0, y: 1 }
+    ];
+  }
+
+  function resetScanFilterUI() {
+    scanState.filter = 'original';
+    scanState.strength = 65;
+    if (dom.scanStrength) dom.scanStrength.value = '65';
+    if (dom.scanStrengthVal) dom.scanStrengthVal.textContent = '65%';
+    if (dom.scanFilterToggle) {
+      dom.scanFilterToggle.querySelectorAll('.seg-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.filter === 'original');
+      });
+    }
+    if (dom.scanStrength) dom.scanStrength.disabled = true;
+  }
+
+  function updateScanQuadOverlay() {
+    if (!dom.scanQuadSvg || !dom.scanQuadPoly) return;
+    const w = Math.max(1, scanState.previewWidth);
+    const h = Math.max(1, scanState.previewHeight);
+    dom.scanQuadSvg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const pts = scanState.corners.map((c) => `${(c.x * w).toFixed(1)},${(c.y * h).toFixed(1)}`).join(' ');
+    dom.scanQuadPoly.setAttribute('points', pts);
+    dom.scanQuadSvg.querySelectorAll('.scan-handle').forEach((g) => {
+      const idx = Number(g.dataset.corner);
+      const c = scanState.corners[idx];
+      if (!c) return;
+      g.setAttribute('transform', `translate(${(c.x * w).toFixed(1)}, ${(c.y * h).toFixed(1)})`);
+    });
+  }
+
+  /**
+   * 2-pass separable box blur on a Float32Array (in-place via scratch buffer).
+   */
+  function boxBlur2Pass(arr, w, h, radius) {
+    const tmp = new Float32Array(w * h);
+    const r = Math.max(1, radius | 0);
+    // Horizontal
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      let sum = 0;
+      let count = 0;
+      for (let x = 0; x <= Math.min(w - 1, r); x++) {
+        sum += arr[row + x];
+        count++;
+      }
+      for (let x = 0; x < w; x++) {
+        tmp[row + x] = sum / count;
+        const removeIdx = x - r;
+        const addIdx = x + r + 1;
+        if (removeIdx >= 0) { sum -= arr[row + removeIdx]; count--; }
+        if (addIdx < w) { sum += arr[row + addIdx]; count++; }
+      }
+    }
+    // Vertical
+    for (let x = 0; x < w; x++) {
+      let sum = 0;
+      let count = 0;
+      for (let y = 0; y <= Math.min(h - 1, r); y++) {
+        sum += tmp[y * w + x];
+        count++;
+      }
+      for (let y = 0; y < h; y++) {
+        arr[y * w + x] = sum / count;
+        const removeIdx = y - r;
+        const addIdx = y + r + 1;
+        if (removeIdx >= 0) { sum -= tmp[removeIdx * w + x]; count--; }
+        if (addIdx < h) { sum += tmp[addIdx * w + x]; count++; }
+      }
+    }
+  }
+
+  /**
+   * Computes a smooth illumination/background map at ~48px width using a
+   * 2-pass separable box blur (pure JS TypedArray, zero ctx.filter).
+   */
+  function buildBackgroundLumaMap(data, w, h) {
+    const smallW = Math.min(48, Math.max(8, w));
+    const smallH = Math.max(8, Math.round(h * (smallW / w)));
+    const bg = new Float32Array(smallW * smallH);
+    const sx = w / smallW;
+    const sy = h / smallH;
+
+    for (let by = 0; by < smallH; by++) {
+      const y0 = Math.min(h - 1, Math.floor((by + 0.5) * sy));
+      const rowOff = y0 * w * 4;
+      for (let bx = 0; bx < smallW; bx++) {
+        const x0 = Math.min(w - 1, Math.floor((bx + 0.5) * sx));
+        const idx = rowOff + x0 * 4;
+        bg[by * smallW + bx] = 0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2];
+      }
+    }
+    const radius = Math.max(2, Math.round(smallW * 0.08));
+    boxBlur2Pass(bg, smallW, smallH, radius);
+    return { bg, smallW, smallH };
+  }
+
+  function sampleBilinearLuma(map, nx, ny) {
+    const { bg, smallW, smallH } = map;
+    const fx = clamp(nx * (smallW - 1), 0, smallW - 1);
+    const fy = clamp(ny * (smallH - 1), 0, smallH - 1);
+    const x0 = Math.floor(fx);
+    const y0 = Math.floor(fy);
+    const x1 = Math.min(smallW - 1, x0 + 1);
+    const y1 = Math.min(smallH - 1, y0 + 1);
+    const dx = fx - x0;
+    const dy = fy - y0;
+    const v00 = bg[y0 * smallW + x0];
+    const v10 = bg[y0 * smallW + x1];
+    const v01 = bg[y1 * smallW + x0];
+    const v11 = bg[y1 * smallW + x1];
+    const top = v00 + (v10 - v00) * dx;
+    const bot = v01 + (v11 - v01) * dx;
+    return top + (bot - top) * dy;
+  }
+
+  /**
+   * Applies lightweight scanner filter directly to an ImageData RGBA buffer.
+   */
+  function applyScanFilterInPlace(imgData, filter, strength) {
+    const tNorm = clamp((Number(strength) || 0) / 100, 0, 1);
+    if (filter === 'original' || tNorm <= 0) return;
+
+    const data = imgData.data;
+    const w = imgData.width;
+    const h = imgData.height;
+    const { bg, smallW, smallH } = buildBackgroundLumaMap(data, w, h);
+    const map = { bg, smallW, smallH };
+
+    if (filter === 'color') {
+      const invW = w > 1 ? 1 / (w - 1) : 0;
+      const invH = h > 1 ? 1 / (h - 1) : 0;
+      const contrast = 1 + tNorm * 0.22;
+      const blend = tNorm * 0.72;
+      for (let y = 0; y < h; y++) {
+        const ny = y * invH;
+        const rowOff = y * w * 4;
+        for (let x = 0; x < w; x++) {
+          const i = rowOff + x * 4;
+          const lumBg = Math.max(48, sampleBilinearLuma(map, x * invW, ny));
+          const gain = clamp(244 / lumBg, 0.85, 1.85);
+          const factor = 1 + (gain - 1) * blend;
+          let r = data[i] * factor;
+          let g = data[i + 1] * factor;
+          let b = data[i + 2] * factor;
+          // Mild contrast curve around midtone
+          r = (r - 128) * contrast + 128 + tNorm * 8;
+          g = (g - 128) * contrast + 128 + tNorm * 8;
+          b = (b - 128) * contrast + 128 + tNorm * 8;
+          data[i] = r < 0 ? 0 : (r > 255 ? 255 : r);
+          data[i + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+          data[i + 2] = b < 0 ? 0 : (b > 255 ? 255 : b);
+        }
+      }
+      return;
+    }
+
+    if (filter === 'bw') {
+      const invW = w > 1 ? 1 / (w - 1) : 0;
+      const invH = h > 1 ? 1 / (h - 1) : 0;
+      // Black/white stretch points scaled by strength
+      const blackPt = 35 + tNorm * 95;
+      const whitePt = 248 - tNorm * 26;
+      const span = Math.max(24, whitePt - blackPt);
+      for (let y = 0; y < h; y++) {
+        const ny = y * invH;
+        const rowOff = y * w * 4;
+        for (let x = 0; x < w; x++) {
+          const i = rowOff + x * 4;
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          const lumBg = Math.max(28, sampleBilinearLuma(map, x * invW, ny));
+          // Divide original luma by local blurred background to remove lamp/spine shadows
+          const norm = clamp((lum / lumBg) * 238, 0, 255);
+          const stretched = clamp(((norm - blackPt) / span) * 255, 0, 255);
+          const out = Math.round(norm + (stretched - norm) * (0.35 + tNorm * 0.65));
+          data[i] = out;
+          data[i + 1] = out;
+          data[i + 2] = out;
+        }
+      }
+    }
+  }
+
+  /**
+   * Solves an 8x8 linear system A * x = b via Gaussian elimination with partial pivoting.
+   * Used for exact 3x3 inverse homography computation.
+   */
+  function solveLinearSystem8x8(A, b) {
+    const n = 8;
+    const M = A.map((row, i) => [...row, b[i]]);
+    for (let col = 0; col < n; col++) {
+      let pivotRow = col;
+      let maxAbs = Math.abs(M[col][col]);
+      for (let r = col + 1; r < n; r++) {
+        const v = Math.abs(M[r][col]);
+        if (v > maxAbs) {
+          maxAbs = v;
+          pivotRow = r;
+        }
+      }
+      if (maxAbs < 1e-10) return null;
+      if (pivotRow !== col) {
+        const tmp = M[col];
+        M[col] = M[pivotRow];
+        M[pivotRow] = tmp;
+      }
+      const diag = M[col][col];
+      for (let r = col + 1; r < n; r++) {
+        const factor = M[r][col] / diag;
+        for (let c = col; c <= n; c++) {
+          M[r][c] -= factor * M[col][c];
+        }
+      }
+    }
+    const x = new Array(n).fill(0);
+    for (let r = n - 1; r >= 0; r--) {
+      let sum = M[r][n];
+      for (let c = r + 1; c < n; c++) {
+        sum -= M[r][c] * x[c];
+      }
+      x[r] = sum / M[r][r];
+    }
+    return x;
+  }
+
+  /**
+   * Computes 3x3 projective homography mapping destination rectangle (0,0)-(outW,outH)
+   * to source quad points [TL, TR, BR, BL] in pixel coordinates.
+   */
+  function computeDestToSrcHomography(outW, outH, srcQuad) {
+    const dst = [
+      { x: 0, y: 0 },
+      { x: outW, y: 0 },
+      { x: outW, y: outH },
+      { x: 0, y: outH }
+    ];
+    const A = [];
+    const b = [];
+    for (let i = 0; i < 4; i++) {
+      const xd = dst[i].x;
+      const yd = dst[i].y;
+      const xs = srcQuad[i].x;
+      const ys = srcQuad[i].y;
+      A.push([xd, yd, 1, 0, 0, 0, -xd * xs, -yd * xs]);
+      b.push(xs);
+      A.push([0, 0, 0, xd, yd, 1, -xd * ys, -yd * ys]);
+      b.push(ys);
+    }
+    return solveLinearSystem8x8(A, b);
+  }
+
+  function cornersAreFullFrame(corners, srcW, srcH, epsPx = 2) {
+    const ex = epsPx / Math.max(1, srcW);
+    const ey = epsPx / Math.max(1, srcH);
+    return (
+      Math.abs(corners[0].x - 0) <= ex && Math.abs(corners[0].y - 0) <= ey &&
+      Math.abs(corners[1].x - 1) <= ex && Math.abs(corners[1].y - 0) <= ey &&
+      Math.abs(corners[2].x - 1) <= ex && Math.abs(corners[2].y - 1) <= ey &&
+      Math.abs(corners[3].x - 0) <= ex && Math.abs(corners[3].y - 1) <= ey
+    );
+  }
+
+  /**
+   * Warps srcImageData into a new canvas using inverse homography + bilinear interpolation.
+   */
+  function warpPerspectiveToCanvas(srcCanvas, corners, maxEdge = MAX_IMAGE_EDGE) {
+    const srcW = srcCanvas.width;
+    const srcH = srcCanvas.height;
+    const sq = corners.map((c) => ({
+      x: clamp(c.x, 0, 1) * srcW,
+      y: clamp(c.y, 0, 1) * srcH
+    }));
+    const dist = (a, b) => Math.hypot(b.x - a.x, b.y - a.y);
+    let outW = Math.max(16, Math.round(Math.max(dist(sq[0], sq[1]), dist(sq[3], sq[2]))));
+    let outH = Math.max(16, Math.round(Math.max(dist(sq[0], sq[3]), dist(sq[1], sq[2]))));
+    const longEdge = Math.max(outW, outH);
+    if (longEdge > maxEdge) {
+      const s = maxEdge / longEdge;
+      outW = Math.max(16, Math.round(outW * s));
+      outH = Math.max(16, Math.round(outH * s));
+    }
+
+    const H = computeDestToSrcHomography(outW - 1, outH - 1, sq.map((p) => ({
+      x: clamp(p.x, 0, srcW - 1),
+      y: clamp(p.y, 0, srcH - 1)
+    })));
+    if (!H) return null;
+
+    const srcCtx = srcCanvas.getContext('2d', { willReadFrequently: true });
+    const srcData = srcCtx.getImageData(0, 0, srcW, srcH).data;
+    const outCanvas = document.createElement('canvas');
+    outCanvas.width = outW;
+    outCanvas.height = outH;
+    const outCtx = outCanvas.getContext('2d');
+    const outImg = outCtx.createImageData(outW, outH);
+    const dstData = outImg.data;
+
+    const [h0, h1, h2, h3, h4, h5, h6, h7] = H;
+    const maxX = srcW - 1;
+    const maxY = srcH - 1;
+
+    for (let y = 0; y < outH; y++) {
+      const rowOff = y * outW * 4;
+      const wy = h1 * y + h2;
+      const uy = h4 * y + h5;
+      const dy = h7 * y + 1;
+      for (let x = 0; x < outW; x++) {
+        const denom = h6 * x + dy;
+        const sx = clamp((h0 * x + wy) / denom, 0, maxX);
+        const sy = clamp((h3 * x + uy) / denom, 0, maxY);
+        const x0 = Math.floor(sx);
+        const y0 = Math.floor(sy);
+        const x1 = x0 < maxX ? x0 + 1 : x0;
+        const y1 = y0 < maxY ? y0 + 1 : y0;
+        const fx = sx - x0;
+        const fy = sy - y0;
+        const w00 = (1 - fx) * (1 - fy);
+        const w10 = fx * (1 - fy);
+        const w01 = (1 - fx) * fy;
+        const w11 = fx * fy;
+
+        const i00 = (y0 * srcW + x0) * 4;
+        const i10 = (y0 * srcW + x1) * 4;
+        const i01 = (y1 * srcW + x0) * 4;
+        const i11 = (y1 * srcW + x1) * 4;
+        const oi = rowOff + x * 4;
+
+        dstData[oi] = srcData[i00] * w00 + srcData[i10] * w10 + srcData[i01] * w01 + srcData[i11] * w11;
+        dstData[oi + 1] = srcData[i00 + 1] * w00 + srcData[i10 + 1] * w10 + srcData[i01 + 1] * w01 + srcData[i11 + 1] * w11;
+        dstData[oi + 2] = srcData[i00 + 2] * w00 + srcData[i10 + 2] * w10 + srcData[i01 + 2] * w01 + srcData[i11 + 2] * w11;
+        dstData[oi + 3] = 255;
+      }
+    }
+    outCtx.putImageData(outImg, 0, 0);
+    return outCanvas;
+  }
+
+  function scheduleScanPreviewRender() {
+    if (!scanState.open || scanState.rafId) return;
+    scanState.rafId = requestAnimationFrame(() => {
+      scanState.rafId = 0;
+      if (!scanState.open || !scanState.basePreviewData || !dom.scanPreviewCanvas) return;
+      const pCtx = dom.scanPreviewCanvas.getContext('2d');
+      const copy = new Uint8ClampedArray(scanState.basePreviewData.data);
+      const working = new ImageData(copy, scanState.previewWidth, scanState.previewHeight);
+      applyScanFilterInPlace(working, scanState.filter, scanState.strength);
+      pCtx.putImageData(working, 0, 0);
+    });
+  }
+
+  async function openScanModalWithBlob(blob, meta = {}) {
+    if (!blob || scanState.open) return;
+    const validTypes = ['image/png', 'image/jpeg', 'image/webp'];
+    const mimeType = validTypes.includes(blob.type) ? blob.type : (validTypes.includes(meta.mimeType) ? meta.mimeType : 'image/jpeg');
+    let decoded = null;
+    try {
+      decoded = await decodeImageFromBlob(blob);
+    } catch {
+      showToast(t('errReadImageData'), 'error');
+      return;
+    }
+
+    scanState.lastFocusEl = document.activeElement;
+    scanState.open = true;
+    scanState.mode = meta.mode === 'replace' ? 'replace' : 'new';
+    scanState.decoded = decoded;
+    scanState.fileName = meta.name || blob.name || 'scan.jpg';
+    scanState.mimeType = mimeType;
+    scanState.srcWidth = decoded.width;
+    scanState.srcHeight = decoded.height;
+    scanState.corners = defaultScanCorners();
+    scanState.dragCorner = -1;
+    scanState.activePointerId = null;
+
+    const longEdge = Math.max(1, Math.max(decoded.width, decoded.height));
+    const scale = Math.min(1, SCAN_PREVIEW_MAX_EDGE / longEdge);
+    const pw = Math.max(1, Math.round(decoded.width * scale));
+    const ph = Math.max(1, Math.round(decoded.height * scale));
+    scanState.previewWidth = pw;
+    scanState.previewHeight = ph;
+
+    dom.scanPreviewCanvas.width = pw;
+    dom.scanPreviewCanvas.height = ph;
+    const pCtx = dom.scanPreviewCanvas.getContext('2d', { willReadFrequently: true });
+    pCtx.drawImage(decoded.source, 0, 0, pw, ph);
+    scanState.basePreviewData = pCtx.getImageData(0, 0, pw, ph);
+
+    resetScanFilterUI();
+    updateScanQuadOverlay();
+    dom.scanModal.hidden = false;
+    if (dom.btnScanApply) dom.btnScanApply.focus();
+  }
+
+  function closeScanModal() {
+    if (scanState.rafId) {
+      cancelAnimationFrame(scanState.rafId);
+      scanState.rafId = 0;
+    }
+    scanState.open = false;
+    scanState.dragCorner = -1;
+    scanState.activePointerId = null;
+    scanState.basePreviewData = null;
+    if (scanState.decoded) {
+      releaseDecodedImage(scanState.decoded);
+      scanState.decoded = null;
+    }
+    resetCanvasMemory(dom.scanPreviewCanvas);
+    if (dom.scanModal) dom.scanModal.hidden = true;
+    const prev = scanState.lastFocusEl;
+    scanState.lastFocusEl = null;
+    if (prev && typeof prev.focus === 'function') {
+      try { prev.focus(); } catch { /* ignore */ }
+    }
+  }
+
+  async function applyScanResult(useAsIs = false) {
+    if (!scanState.open || !scanState.decoded || scanState.busy) return;
+    const mode = scanState.mode;
+    const activePage = mode === 'replace' ? getActivePage() : null;
+
+    if (mode === 'replace' && activePage && state.boxes.length > 0) {
+      const ok = window.confirm(t('confirmRescanReplace'));
+      if (!ok) return;
+    }
+
+    scanState.busy = true;
+    if (dom.btnScanApply) dom.btnScanApply.disabled = true;
+    if (dom.btnScanUseAsIs) dom.btnScanUseAsIs.disabled = true;
+
+    let workCanvas = null;
+    let outCanvas = null;
+    try {
+      const decoded = scanState.decoded;
+      const longEdge = Math.max(decoded.width, decoded.height);
+      const scale = Math.min(1, MAX_IMAGE_EDGE / Math.max(1, longEdge));
+      const fullW = Math.max(1, Math.round(decoded.width * scale));
+      const fullH = Math.max(1, Math.round(decoded.height * scale));
+
+      workCanvas = document.createElement('canvas');
+      workCanvas.width = fullW;
+      workCanvas.height = fullH;
+      const wCtx = workCanvas.getContext('2d', { willReadFrequently: true });
+      wCtx.drawImage(decoded.source, 0, 0, fullW, fullH);
+
+      if (!useAsIs && !cornersAreFullFrame(scanState.corners, fullW, fullH, 2)) {
+        outCanvas = warpPerspectiveToCanvas(workCanvas, scanState.corners, MAX_IMAGE_EDGE);
+      }
+      const targetCanvas = outCanvas || workCanvas;
+
+      if (!useAsIs && scanState.filter !== 'original' && scanState.strength > 0) {
+        const tCtx = targetCanvas.getContext('2d', { willReadFrequently: true });
+        const imgData = tCtx.getImageData(0, 0, targetCanvas.width, targetCanvas.height);
+        applyScanFilterInPlace(imgData, scanState.filter, scanState.strength);
+        tCtx.putImageData(imgData, 0, 0);
+      }
+
+      const outMime = (scanState.mimeType === 'image/png' || scanState.mimeType === 'image/webp')
+        ? scanState.mimeType
+        : 'image/jpeg';
+      const { record } = await ingestImageSource(targetCanvas, {
+        name: scanState.fileName,
+        mimeType: outMime
+      });
+
+      closeScanModal();
+
+      if (mode === 'replace' && activePage) {
+        if (activePage.thumbUrl) URL.revokeObjectURL(activePage.thumbUrl);
+        activePage.sourceBlob = record.sourceBlob;
+        activePage.mimeType = record.mimeType;
+        activePage.width = record.width;
+        activePage.height = record.height;
+        activePage.thumbUrl = record.thumbUrl;
+        activePage.boxes = [];
+        activePage.selectedId = null;
+        activePage.history = [];
+        activePage.status = 'pending';
+        activePage.errorMessage = '';
+        activePage.summary = '';
+        await switchToPage(state.activePageIndex, { skipSave: true, forceFit: true });
+        showToast(t('toastPageRescanned'), 'success');
+      } else {
+        const replacingDemo = state.pages.length === 1 && state.pages[0].isDemo;
+        if (replacingDemo) {
+          const old = state.pages[0];
+          if (old.thumbUrl) URL.revokeObjectURL(old.thumbUrl);
+          state.pages = [];
+          state.activePageIndex = -1;
+        }
+        const newIdx = state.pages.length;
+        state.pages.push(record);
+        await switchToPage(newIdx, { skipSave: replacingDemo || newIdx === 0, forceFit: true });
+        showToast(t('toastImageLoaded'), 'success');
+      }
+    } catch {
+      showToast(t('errReadImageData'), 'error');
+    } finally {
+      resetCanvasMemory(workCanvas);
+      resetCanvasMemory(outCanvas);
+      scanState.busy = false;
+      if (dom.btnScanApply) dom.btnScanApply.disabled = false;
+      if (dom.btnScanUseAsIs) dom.btnScanUseAsIs.disabled = false;
+    }
+  }
+
+  function releaseScanDrag() {
+    if (scanState.activePointerId !== null && dom.scanQuadSvg) {
+      try {
+        if (dom.scanQuadSvg.hasPointerCapture(scanState.activePointerId)) {
+          dom.scanQuadSvg.releasePointerCapture(scanState.activePointerId);
+        }
+      } catch { /* ignore */ }
+    }
+    scanState.dragCorner = -1;
+    scanState.activePointerId = null;
+  }
+
+  function bindScanEvents() {
+    const triggerCamera = () => {
+      if (state.batch.running || !dom.cameraInput) return;
+      dom.cameraInput.click();
+    };
+    if (dom.btnEmptyCamera) dom.btnEmptyCamera.addEventListener('click', triggerCamera);
+    if (dom.btnCameraAdd) dom.btnCameraAdd.addEventListener('click', triggerCamera);
+
+    if (dom.cameraInput) {
+      dom.cameraInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        openScanModalWithBlob(file, { name: file.name || 'camera_page.jpg', mimeType: file.type, mode: 'new' });
+      });
+    }
+
+    if (dom.btnScanActivePage) {
+      dom.btnScanActivePage.addEventListener('click', () => {
+        const active = getActivePage();
+        if (!active || !active.sourceBlob) {
+          showToast(t('toastNoImage'), 'warning');
+          return;
+        }
+        openScanModalWithBlob(active.sourceBlob, { name: active.name, mimeType: active.mimeType, mode: 'replace' });
+      });
+    }
+
+    if (dom.btnCloseScanModal) dom.btnCloseScanModal.addEventListener('click', closeScanModal);
+    if (dom.scanModal) {
+      dom.scanModal.addEventListener('click', (e) => {
+        if (e.target === dom.scanModal) closeScanModal();
+      });
+    }
+
+    if (dom.btnScanReset) {
+      dom.btnScanReset.addEventListener('click', () => {
+        scanState.corners = defaultScanCorners();
+        updateScanQuadOverlay();
+      });
+    }
+    if (dom.btnScanUseAsIs) dom.btnScanUseAsIs.addEventListener('click', () => applyScanResult(true));
+    if (dom.btnScanApply) dom.btnScanApply.addEventListener('click', () => applyScanResult(false));
+
+    if (dom.scanFilterToggle) {
+      dom.scanFilterToggle.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        scanState.filter = btn.dataset.filter || 'original';
+        dom.scanFilterToggle.querySelectorAll('.seg-btn').forEach((b) => {
+          b.classList.toggle('active', b === btn);
+        });
+        if (dom.scanStrength) dom.scanStrength.disabled = scanState.filter === 'original';
+        scheduleScanPreviewRender();
+      });
+    }
+
+    if (dom.scanStrength) {
+      dom.scanStrength.addEventListener('input', () => {
+        scanState.strength = clamp(Number(dom.scanStrength.value) || 0, 0, 100);
+        if (dom.scanStrengthVal) dom.scanStrengthVal.textContent = `${scanState.strength}%`;
+        scheduleScanPreviewRender();
+      });
+    }
+
+    if (dom.scanQuadSvg) {
+      dom.scanQuadSvg.addEventListener('pointerdown', (e) => {
+        const handle = e.target.closest('.scan-handle');
+        if (!handle) return;
+        e.preventDefault();
+        scanState.dragCorner = Number(handle.dataset.corner);
+        scanState.activePointerId = e.pointerId;
+        try { dom.scanQuadSvg.setPointerCapture(e.pointerId); } catch { /* ignore */ }
+      });
+
+      dom.scanQuadSvg.addEventListener('pointermove', (e) => {
+        if (scanState.dragCorner < 0 || e.pointerId !== scanState.activePointerId) return;
+        e.preventDefault();
+        const rect = dom.scanQuadSvg.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
+        const nx = clamp((e.clientX - rect.left) / rect.width, 0, 1);
+        const ny = clamp((e.clientY - rect.top) / rect.height, 0, 1);
+        scanState.corners[scanState.dragCorner] = { x: nx, y: ny };
+        updateScanQuadOverlay();
+      });
+
+      dom.scanQuadSvg.addEventListener('pointerup', (e) => {
+        if (e.pointerId === scanState.activePointerId) releaseScanDrag();
+      });
+      dom.scanQuadSvg.addEventListener('pointercancel', releaseScanDrag);
+      dom.scanQuadSvg.addEventListener('lostpointercapture', releaseScanDrag);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && scanState.dragCorner >= 0) releaseScanDrag();
+    });
+  }
+
+  // ------------------------------------------------------------------------
   // 18. Event Bindings
   // ------------------------------------------------------------------------
   function bindEvents() {
@@ -5209,6 +5912,29 @@ Return ONLY valid JSON matching this exact structure:
         dom.canvasViewport.classList.add('panning');
       }
 
+      if (e.key === 'Escape' && dom.scanModal && !dom.scanModal.hidden) {
+        closeScanModal();
+        return;
+      }
+
+      if (e.key === 'Tab' && dom.scanModal && !dom.scanModal.hidden) {
+        const focusables = Array.from(
+          dom.scanModal.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => el.offsetParent !== null);
+        if (focusables.length) {
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+        return;
+      }
+
       if (e.key === 'Escape' && !dom.apiModal.hidden) {
         closeApiModal();
         return;
@@ -5270,6 +5996,7 @@ Return ONLY valid JSON matching this exact structure:
     renderThumbDrawer();
     updateToolbarButtons();
     bindEvents();
+    bindScanEvents();
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(() => {
         if (state.image) renderCanvas();
