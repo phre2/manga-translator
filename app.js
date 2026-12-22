@@ -796,6 +796,20 @@
     }, durationMs);
   }
 
+  function trackEvent(eventName, eventData) {
+    try {
+      if (typeof window !== 'undefined' && window.umami && typeof window.umami.track === 'function') {
+        if (eventData && typeof eventData === 'object') {
+          window.umami.track(eventName, eventData);
+        } else {
+          window.umami.track(eventName);
+        }
+      }
+    } catch {
+      // Ignore analytics errors (e.g., ad blockers)
+    }
+  }
+
   function uid() {
     return 'bx_' + Math.random().toString(36).slice(2, 9);
   }
@@ -3494,6 +3508,7 @@
       persistContext();
       syncContextToUI();
       showToast(t('ctxVerifyNotice'), 'info', 5500);
+      trackEvent('scanlate_context_lookup');
     } catch (err) {
       showToast(err.message || t('ctxLookupFailErr'), 'error', 6000);
     } finally {
@@ -3954,6 +3969,7 @@
           await switchToPage(state.pages.length - 1, { forceFit: true });
         }
         showToast(t('toastDemoLoaded'), 'success');
+        trackEvent('scanlate_demo_load');
       } catch (err) {
         showToast(err.message || t('errReadImageData'), 'error');
       } finally {
@@ -4544,6 +4560,7 @@ Return ONLY valid JSON matching this exact structure:
       renderPageStrip();
       renderThumbDrawer();
       showToast(t('toastAiDone', { n: newBoxes.length }), 'success');
+      trackEvent('scanlate_ai_translate', { targetLang: state.targetLang });
     } catch (err) {
       const pageNow = state.pages.find((p) => p.id === targetPageId);
       if (pageNow) {
@@ -4764,6 +4781,9 @@ Return ONLY valid JSON matching this exact structure:
       showToast(t('toastBatchCancelled', { done: state.batch.done, total: state.batch.total }), 'warning', 5000);
     } else {
       showToast(t('toastBatchDone', { done: state.batch.done, total: state.batch.total }), state.batch.done === state.batch.total ? 'success' : 'warning', 5500);
+      if (state.batch.done > 0) {
+        trackEvent('scanlate_ai_batch', { pageCount: state.batch.done });
+      }
     }
   }
 
@@ -4973,6 +4993,7 @@ Return ONLY valid JSON matching this exact structure:
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
       showToast(t('toastZipExported', { n: entries.length, fmt: ext.toUpperCase() }), 'success');
+      trackEvent('scanlate_export', { format: `zip-${ext}` });
     } catch (err) {
       showToast(err.message || t('errReadImageData'), 'error');
     } finally {
@@ -5017,6 +5038,7 @@ Return ONLY valid JSON matching this exact structure:
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast(t('toastExported', { fmt: ext.toUpperCase() }), 'success');
+      trackEvent('scanlate_export', { format: ext });
     }, mime, quality);
   }
 
@@ -5773,6 +5795,7 @@ Return ONLY valid JSON matching this exact structure:
         await switchToPage(newIdx, { skipSave: replacingDemo || newIdx === 0, forceFit: true });
         showToast(t('toastImageLoaded'), 'success');
       }
+      trackEvent('scanlate_camera_scan');
     } catch {
       showToast(t('errReadImageData'), 'error');
     } finally {
